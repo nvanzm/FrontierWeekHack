@@ -1,0 +1,6822 @@
+{
+ "meta": {
+  "synthetic": true,
+  "seed": 42,
+  "generated_by": "generate_mock_data.py",
+  "window": [
+   "2026-06-01",
+   "2026-11-30"
+  ],
+  "warning": "SYNTHETISCHE DATA - fictieve bedrijven en personen; geen marktinzicht."
+ },
+ "vacancies": {
+  "V-0001": {
+   "role": "oracle_apex_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0002": {
+   "role": "oracle_apex_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0003": {
+   "role": "data_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0004": {
+   "role": "salesforce_consultant",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0005": {
+   "role": "java_developer",
+   "seniority": "lead",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0006": {
+   "role": "python_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0007": {
+   "role": "data_engineer",
+   "seniority": "lead",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0008": {
+   "role": "cloud_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0009": {
+   "role": "cloud_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "skill-opsomming"
+   ]
+  },
+  "V-0010": {
+   "role": "cloud_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0011": {
+   "role": "python_developer",
+   "seniority": "medior",
+   "dup_of": "V-0639",
+   "dup_type": "repost",
+   "notes": [
+    "duplicaat"
+   ]
+  },
+  "V-0012": {
+   "role": "solution_architect",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0013": {
+   "role": "data_scientist",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0014": {
+   "role": "test_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0015": {
+   "role": "cloud_engineer",
+   "seniority": "lead",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0016": {
+   "role": "business_analyst",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0017": {
+   "role": "devops_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0018": {
+   "role": "oracle_apex_developer",
+   "seniority": "senior",
+   "dup_of": "V-0001",
+   "dup_type": "repost",
+   "notes": [
+    "duplicaat"
+   ]
+  },
+  "V-0019": {
+   "role": "ai_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0020": {
+   "role": "frontend_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0021": {
+   "role": "business_analyst",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0022": {
+   "role": "data_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0023": {
+   "role": "java_developer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0024": {
+   "role": "ai_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0025": {
+   "role": "devops_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0026": {
+   "role": "dotnet_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0027": {
+   "role": "frontend_developer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0028": {
+   "role": "python_developer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0029": {
+   "role": "business_analyst",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0030": {
+   "role": "dotnet_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0031": {
+   "role": "test_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0032": {
+   "role": "data_scientist",
+   "seniority": "onbekend",
+   "dup_of": "V-0558",
+   "dup_type": "repost",
+   "notes": [
+    "duplicaat"
+   ]
+  },
+  "V-0033": {
+   "role": "devops_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0034": {
+   "role": "data_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0035": {
+   "role": "java_developer",
+   "seniority": "medior",
+   "dup_of": "V-0023",
+   "dup_type": "repost",
+   "notes": [
+    "duplicaat"
+   ]
+  },
+  "V-0036": {
+   "role": "integration_specialist",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0037": {
+   "role": "data_scientist",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0038": {
+   "role": "cloud_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0039": {
+   "role": "oracle_apex_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0040": {
+   "role": "frontend_developer",
+   "seniority": "senior",
+   "dup_of": "V-0234",
+   "dup_type": "repost",
+   "notes": [
+    "duplicaat"
+   ]
+  },
+  "V-0041": {
+   "role": "frontend_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0042": {
+   "role": "frontend_developer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0043": {
+   "role": "java_developer",
+   "seniority": "onbekend",
+   "dup_of": "V-0266",
+   "dup_type": "repost",
+   "notes": [
+    "pii",
+    "duplicaat"
+   ]
+  },
+  "V-0044": {
+   "role": "ai_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0045": {
+   "role": "cloud_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0046": {
+   "role": "python_developer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0047": {
+   "role": "data_engineer",
+   "seniority": "lead",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0048": {
+   "role": "java_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0049": {
+   "role": "data_scientist",
+   "seniority": "lead",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0050": {
+   "role": "java_developer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0051": {
+   "role": "solution_architect",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "recruiter"
+   ]
+  },
+  "V-0052": {
+   "role": "data_scientist",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0053": {
+   "role": "oracle_apex_developer",
+   "seniority": "senior",
+   "dup_of": "V-0263",
+   "dup_type": "repost",
+   "notes": [
+    "duplicaat"
+   ]
+  },
+  "V-0054": {
+   "role": "dotnet_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0055": {
+   "role": null,
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "creatieve titel + vage tekst"
+   ]
+  },
+  "V-0056": {
+   "role": "integration_specialist",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0057": {
+   "role": "cloud_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0058": {
+   "role": "data_engineer",
+   "seniority": "lead",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0059": {
+   "role": "ai_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0060": {
+   "role": "java_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0061": {
+   "role": "dotnet_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0062": {
+   "role": "data_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0063": {
+   "role": "data_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0064": {
+   "role": "business_analyst",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "onrealistisch salarisveld"
+   ]
+  },
+  "V-0065": {
+   "role": "java_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0066": {
+   "role": "security_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0067": {
+   "role": "solution_architect",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0068": {
+   "role": "dotnet_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0069": {
+   "role": "data_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0070": {
+   "role": "ai_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0071": {
+   "role": "frontend_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0072": {
+   "role": "java_developer",
+   "seniority": "lead",
+   "dup_of": "V-0005",
+   "dup_type": "repost",
+   "notes": [
+    "duplicaat"
+   ]
+  },
+  "V-0073": {
+   "role": "ai_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "creatieve titel"
+   ]
+  },
+  "V-0074": {
+   "role": "java_developer",
+   "seniority": "senior",
+   "dup_of": "V-0065",
+   "dup_type": "repost",
+   "notes": [
+    "pii",
+    "duplicaat",
+    "tegenstrijdig salaris"
+   ]
+  },
+  "V-0075": {
+   "role": "salesforce_consultant",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "recruiter"
+   ]
+  },
+  "V-0076": {
+   "role": "integration_specialist",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0077": {
+   "role": "data_scientist",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0078": {
+   "role": "security_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0079": {
+   "role": "solution_architect",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0080": {
+   "role": "devops_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0081": {
+   "role": "data_engineer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0082": {
+   "role": "devops_engineer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0083": {
+   "role": null,
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "creatieve titel + vage tekst"
+   ]
+  },
+  "V-0084": {
+   "role": "data_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0085": {
+   "role": "ai_engineer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "evergreen"
+   ]
+  },
+  "V-0086": {
+   "role": "frontend_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0087": {
+   "role": "ai_engineer",
+   "seniority": "senior",
+   "dup_of": "V-0649",
+   "dup_type": "repost",
+   "notes": [
+    "pii",
+    "duplicaat"
+   ]
+  },
+  "V-0088": {
+   "role": "data_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0089": {
+   "role": "business_analyst",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0090": {
+   "role": "salesforce_consultant",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0091": {
+   "role": "frontend_developer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0092": {
+   "role": "business_analyst",
+   "seniority": "lead",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "skill-opsomming"
+   ]
+  },
+  "V-0093": {
+   "role": "python_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0094": {
+   "role": "ai_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0095": {
+   "role": "solution_architect",
+   "seniority": "medior",
+   "dup_of": "V-0377",
+   "dup_type": "repost",
+   "notes": [
+    "pii",
+    "duplicaat"
+   ]
+  },
+  "V-0096": {
+   "role": "devops_engineer",
+   "seniority": "lead",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0097": {
+   "role": "business_analyst",
+   "seniority": "senior",
+   "dup_of": "V-0452",
+   "dup_type": "repost",
+   "notes": [
+    "duplicaat"
+   ]
+  },
+  "V-0098": {
+   "role": "ai_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0099": {
+   "role": "data_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0100": {
+   "role": "data_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0101": {
+   "role": "dotnet_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0102": {
+   "role": "solution_architect",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0103": {
+   "role": "java_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0104": {
+   "role": "java_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0105": {
+   "role": "cloud_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0106": {
+   "role": "integration_specialist",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0107": {
+   "role": "business_analyst",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0108": {
+   "role": "salesforce_consultant",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0109": {
+   "role": "cloud_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0110": {
+   "role": "devops_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0111": {
+   "role": "security_engineer",
+   "seniority": "lead",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0112": {
+   "role": "devops_engineer",
+   "seniority": "junior",
+   "dup_of": "V-0520",
+   "dup_type": "repost",
+   "notes": [
+    "duplicaat"
+   ]
+  },
+  "V-0113": {
+   "role": "devops_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0114": {
+   "role": "test_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "evergreen",
+    "pii"
+   ]
+  },
+  "V-0115": {
+   "role": "python_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0116": {
+   "role": "frontend_developer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0117": {
+   "role": "cloud_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0118": {
+   "role": "java_developer",
+   "seniority": "medior",
+   "dup_of": "V-0445",
+   "dup_type": "recruiter_repost",
+   "notes": [
+    "recruiter-herplaatsing"
+   ]
+  },
+  "V-0119": {
+   "role": "python_developer",
+   "seniority": "onbekend",
+   "dup_of": "V-0604",
+   "dup_type": "repost",
+   "notes": [
+    "pii",
+    "duplicaat"
+   ]
+  },
+  "V-0120": {
+   "role": "ai_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0121": {
+   "role": "data_scientist",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0122": {
+   "role": "ai_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "prompt-injectie"
+   ]
+  },
+  "V-0123": {
+   "role": "data_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0124": {
+   "role": "cloud_engineer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0125": {
+   "role": "frontend_developer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0126": {
+   "role": "oracle_apex_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0127": {
+   "role": "ai_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0128": {
+   "role": "dotnet_developer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0129": {
+   "role": "test_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0130": {
+   "role": "python_developer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0131": {
+   "role": "ai_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0132": {
+   "role": "cloud_engineer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0133": {
+   "role": "data_engineer",
+   "seniority": "lead",
+   "dup_of": "V-0047",
+   "dup_type": "repost",
+   "notes": [
+    "duplicaat"
+   ]
+  },
+  "V-0134": {
+   "role": "business_analyst",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "evergreen"
+   ]
+  },
+  "V-0135": {
+   "role": "java_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "evergreen"
+   ]
+  },
+  "V-0136": {
+   "role": "salesforce_consultant",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0137": {
+   "role": "security_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0138": {
+   "role": "solution_architect",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0139": {
+   "role": "data_scientist",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0140": {
+   "role": "ai_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0141": {
+   "role": "ai_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0142": {
+   "role": "data_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0143": {
+   "role": "data_engineer",
+   "seniority": "senior",
+   "dup_of": "V-0159",
+   "dup_type": "repost",
+   "notes": [
+    "duplicaat",
+    "tegenstrijdig salaris"
+   ]
+  },
+  "V-0144": {
+   "role": "frontend_developer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0145": {
+   "role": "java_developer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0146": {
+   "role": "java_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0147": {
+   "role": "ai_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0148": {
+   "role": "security_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "recruiter"
+   ]
+  },
+  "V-0149": {
+   "role": "java_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0150": {
+   "role": "data_scientist",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "recruiter"
+   ]
+  },
+  "V-0151": {
+   "role": "java_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0152": {
+   "role": "devops_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0153": {
+   "role": "business_analyst",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0154": {
+   "role": "cloud_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0155": {
+   "role": "integration_specialist",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0156": {
+   "role": "data_scientist",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0157": {
+   "role": "data_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0158": {
+   "role": "solution_architect",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0159": {
+   "role": "data_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0160": {
+   "role": "data_scientist",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0161": {
+   "role": "security_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0162": {
+   "role": "cloud_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "creatieve titel"
+   ]
+  },
+  "V-0163": {
+   "role": "salesforce_consultant",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0164": {
+   "role": "data_scientist",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0165": {
+   "role": "solution_architect",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0166": {
+   "role": "java_developer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0167": {
+   "role": "devops_engineer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0168": {
+   "role": "cloud_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0169": {
+   "role": "ai_engineer",
+   "seniority": "lead",
+   "dup_of": "V-0283",
+   "dup_type": "recruiter_repost",
+   "notes": [
+    "recruiter-herplaatsing"
+   ]
+  },
+  "V-0170": {
+   "role": "python_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0171": {
+   "role": "java_developer",
+   "seniority": "senior",
+   "dup_of": "V-0301",
+   "dup_type": "repost",
+   "notes": [
+    "duplicaat"
+   ]
+  },
+  "V-0172": {
+   "role": "solution_architect",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0173": {
+   "role": "frontend_developer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0174": {
+   "role": "dotnet_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0175": {
+   "role": "business_analyst",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0176": {
+   "role": "devops_engineer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0177": {
+   "role": "dotnet_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "evergreen"
+   ]
+  },
+  "V-0178": {
+   "role": "python_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0179": {
+   "role": "devops_engineer",
+   "seniority": "junior",
+   "dup_of": "V-0167",
+   "dup_type": "repost",
+   "notes": [
+    "pii",
+    "duplicaat"
+   ]
+  },
+  "V-0180": {
+   "role": "oracle_apex_developer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0181": {
+   "role": "security_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0182": {
+   "role": "devops_engineer",
+   "seniority": "lead",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0183": {
+   "role": "data_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0184": {
+   "role": "devops_engineer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0185": {
+   "role": "cloud_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0186": {
+   "role": "solution_architect",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0187": {
+   "role": "oracle_apex_developer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0188": {
+   "role": "oracle_apex_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0189": {
+   "role": "dotnet_developer",
+   "seniority": "senior",
+   "dup_of": "V-0224",
+   "dup_type": "repost",
+   "notes": [
+    "duplicaat"
+   ]
+  },
+  "V-0190": {
+   "role": "cloud_engineer",
+   "seniority": "junior",
+   "dup_of": "V-0590",
+   "dup_type": "repost",
+   "notes": [
+    "duplicaat"
+   ]
+  },
+  "V-0191": {
+   "role": "frontend_developer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0192": {
+   "role": "python_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0193": {
+   "role": "test_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0194": {
+   "role": "data_engineer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0195": {
+   "role": "java_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0196": {
+   "role": "solution_architect",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0197": {
+   "role": "ai_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0198": {
+   "role": "security_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0199": {
+   "role": "java_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0200": {
+   "role": "python_developer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0201": {
+   "role": "python_developer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0202": {
+   "role": "security_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0203": {
+   "role": "java_developer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0204": {
+   "role": "ai_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0205": {
+   "role": "oracle_apex_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0206": {
+   "role": "dotnet_developer",
+   "seniority": "onbekend",
+   "dup_of": "V-0251",
+   "dup_type": "repost",
+   "notes": [
+    "duplicaat"
+   ]
+  },
+  "V-0207": {
+   "role": "oracle_apex_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0208": {
+   "role": "cloud_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0209": {
+   "role": "python_developer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0210": {
+   "role": "cloud_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0211": {
+   "role": "ai_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0212": {
+   "role": "security_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0213": {
+   "role": "solution_architect",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0214": {
+   "role": "data_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0215": {
+   "role": "cloud_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0216": {
+   "role": "python_developer",
+   "seniority": "lead",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "recruiter"
+   ]
+  },
+  "V-0217": {
+   "role": "ai_engineer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "skill-opsomming"
+   ]
+  },
+  "V-0218": {
+   "role": "frontend_developer",
+   "seniority": "onbekend",
+   "dup_of": "V-0582",
+   "dup_type": "repost",
+   "notes": [
+    "duplicaat"
+   ]
+  },
+  "V-0219": {
+   "role": "test_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "creatieve titel",
+    "pii"
+   ]
+  },
+  "V-0220": {
+   "role": "ai_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0221": {
+   "role": "dotnet_developer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0222": {
+   "role": "frontend_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0223": {
+   "role": null,
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "creatieve titel + vage tekst"
+   ]
+  },
+  "V-0224": {
+   "role": "dotnet_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0225": {
+   "role": "python_developer",
+   "seniority": "lead",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0226": {
+   "role": "frontend_developer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0227": {
+   "role": "data_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0228": {
+   "role": "integration_specialist",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0229": {
+   "role": "ai_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0230": {
+   "role": "cloud_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0231": {
+   "role": "frontend_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0232": {
+   "role": "devops_engineer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0233": {
+   "role": "data_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0234": {
+   "role": "frontend_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0235": {
+   "role": "business_analyst",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0236": {
+   "role": "integration_specialist",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0237": {
+   "role": "solution_architect",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0238": {
+   "role": "security_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0239": {
+   "role": "cloud_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0240": {
+   "role": "business_analyst",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0241": {
+   "role": "frontend_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0242": {
+   "role": "data_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0243": {
+   "role": "cloud_engineer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0244": {
+   "role": "business_analyst",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0245": {
+   "role": "test_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0246": {
+   "role": "devops_engineer",
+   "seniority": "lead",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0247": {
+   "role": "business_analyst",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0248": {
+   "role": "security_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0249": {
+   "role": "java_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0250": {
+   "role": "security_engineer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0251": {
+   "role": "dotnet_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0252": {
+   "role": "salesforce_consultant",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0253": {
+   "role": "business_analyst",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0254": {
+   "role": "ai_engineer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0255": {
+   "role": "data_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0256": {
+   "role": "solution_architect",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0257": {
+   "role": "security_engineer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "skill-opsomming"
+   ]
+  },
+  "V-0258": {
+   "role": "test_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0259": {
+   "role": "cloud_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "evergreen"
+   ]
+  },
+  "V-0260": {
+   "role": "cloud_engineer",
+   "seniority": "onbekend",
+   "dup_of": "V-0325",
+   "dup_type": "repost",
+   "notes": [
+    "duplicaat"
+   ]
+  },
+  "V-0261": {
+   "role": "ai_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0262": {
+   "role": "dotnet_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0263": {
+   "role": "oracle_apex_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0264": {
+   "role": "java_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0265": {
+   "role": "data_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0266": {
+   "role": "java_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0267": {
+   "role": "ai_engineer",
+   "seniority": "lead",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "evergreen",
+    "pii"
+   ]
+  },
+  "V-0268": {
+   "role": "ai_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0269": {
+   "role": "frontend_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0270": {
+   "role": "cloud_engineer",
+   "seniority": "senior",
+   "dup_of": "V-0057",
+   "dup_type": "repost",
+   "notes": [
+    "duplicaat"
+   ]
+  },
+  "V-0271": {
+   "role": "python_developer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0272": {
+   "role": "cloud_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0273": {
+   "role": "security_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0274": {
+   "role": "java_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0275": {
+   "role": "security_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0276": {
+   "role": "cloud_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0277": {
+   "role": "cloud_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0278": {
+   "role": "business_analyst",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0279": {
+   "role": "python_developer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "evergreen"
+   ]
+  },
+  "V-0280": {
+   "role": "business_analyst",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0281": {
+   "role": "data_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0282": {
+   "role": "java_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0283": {
+   "role": "ai_engineer",
+   "seniority": "lead",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0284": {
+   "role": "data_engineer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0285": {
+   "role": "data_scientist",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0286": {
+   "role": "security_engineer",
+   "seniority": "junior",
+   "dup_of": "V-0666",
+   "dup_type": "recruiter_repost",
+   "notes": [
+    "recruiter-herplaatsing"
+   ]
+  },
+  "V-0287": {
+   "role": "cloud_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0288": {
+   "role": "business_analyst",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0289": {
+   "role": "ai_engineer",
+   "seniority": "senior",
+   "dup_of": "V-0439",
+   "dup_type": "recruiter_repost",
+   "notes": [
+    "recruiter-herplaatsing"
+   ]
+  },
+  "V-0290": {
+   "role": "test_engineer",
+   "seniority": "medior",
+   "dup_of": "V-0554",
+   "dup_type": "repost",
+   "notes": [
+    "duplicaat"
+   ]
+  },
+  "V-0291": {
+   "role": "devops_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0292": {
+   "role": "integration_specialist",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "recruiter"
+   ]
+  },
+  "V-0293": {
+   "role": "java_developer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0294": {
+   "role": "frontend_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "recruiter"
+   ]
+  },
+  "V-0295": {
+   "role": "java_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0296": {
+   "role": "dotnet_developer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0297": {
+   "role": "test_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0298": {
+   "role": "cloud_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0299": {
+   "role": "business_analyst",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0300": {
+   "role": "ai_engineer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0301": {
+   "role": "java_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0302": {
+   "role": "security_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0303": {
+   "role": "business_analyst",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "skill-opsomming"
+   ]
+  },
+  "V-0304": {
+   "role": "java_developer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0305": {
+   "role": "solution_architect",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "recruiter"
+   ]
+  },
+  "V-0306": {
+   "role": "dotnet_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0307": {
+   "role": "python_developer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0308": {
+   "role": "cloud_engineer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0309": {
+   "role": "integration_specialist",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0310": {
+   "role": "cloud_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0311": {
+   "role": "ai_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0312": {
+   "role": null,
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "creatieve titel + vage tekst"
+   ]
+  },
+  "V-0313": {
+   "role": "dotnet_developer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0314": {
+   "role": "integration_specialist",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0315": {
+   "role": "dotnet_developer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0316": {
+   "role": "devops_engineer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0317": {
+   "role": "security_engineer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "evergreen"
+   ]
+  },
+  "V-0318": {
+   "role": "ai_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0319": {
+   "role": "data_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0320": {
+   "role": "security_engineer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0321": {
+   "role": "ai_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0322": {
+   "role": "java_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0323": {
+   "role": "solution_architect",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "recruiter"
+   ]
+  },
+  "V-0324": {
+   "role": "dotnet_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0325": {
+   "role": "cloud_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0326": {
+   "role": "oracle_apex_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0327": {
+   "role": "cloud_engineer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0328": {
+   "role": "data_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0329": {
+   "role": "cloud_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0330": {
+   "role": "business_analyst",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "skill-opsomming"
+   ]
+  },
+  "V-0331": {
+   "role": "solution_architect",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0332": {
+   "role": "cloud_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0333": {
+   "role": "devops_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0334": {
+   "role": "frontend_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0335": {
+   "role": "ai_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0336": {
+   "role": "ai_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0337": {
+   "role": "devops_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0338": {
+   "role": "salesforce_consultant",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0339": {
+   "role": "oracle_apex_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0340": {
+   "role": "ai_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "creatieve titel",
+    "pii"
+   ]
+  },
+  "V-0341": {
+   "role": "python_developer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0342": {
+   "role": "integration_specialist",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0343": {
+   "role": "solution_architect",
+   "seniority": "lead",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0344": {
+   "role": "ai_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0345": {
+   "role": "data_scientist",
+   "seniority": "lead",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0346": {
+   "role": "oracle_apex_developer",
+   "seniority": "lead",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0347": {
+   "role": "frontend_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "evergreen"
+   ]
+  },
+  "V-0348": {
+   "role": "ai_engineer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0349": {
+   "role": "security_engineer",
+   "seniority": "lead",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0350": {
+   "role": "dotnet_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0351": {
+   "role": "data_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "skill-opsomming"
+   ]
+  },
+  "V-0352": {
+   "role": "cloud_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0353": {
+   "role": "java_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0354": {
+   "role": "data_scientist",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0355": {
+   "role": "data_scientist",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0356": {
+   "role": "cloud_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0357": {
+   "role": "cloud_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0358": {
+   "role": "java_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0359": {
+   "role": "cloud_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0360": {
+   "role": "data_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0361": {
+   "role": "cloud_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0362": {
+   "role": "solution_architect",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0363": {
+   "role": "dotnet_developer",
+   "seniority": "onbekend",
+   "dup_of": "V-0262",
+   "dup_type": "repost",
+   "notes": [
+    "duplicaat"
+   ]
+  },
+  "V-0364": {
+   "role": "dotnet_developer",
+   "seniority": "lead",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0365": {
+   "role": "security_engineer",
+   "seniority": "senior",
+   "dup_of": "V-0488",
+   "dup_type": "repost",
+   "notes": [
+    "duplicaat"
+   ]
+  },
+  "V-0366": {
+   "role": "frontend_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0367": {
+   "role": "test_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0368": {
+   "role": "python_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0369": {
+   "role": "ai_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0370": {
+   "role": "data_scientist",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "evergreen"
+   ]
+  },
+  "V-0371": {
+   "role": "dotnet_developer",
+   "seniority": "medior",
+   "dup_of": "V-0221",
+   "dup_type": "recruiter_repost",
+   "notes": [
+    "recruiter-herplaatsing"
+   ]
+  },
+  "V-0372": {
+   "role": "dotnet_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0373": {
+   "role": "solution_architect",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "evergreen"
+   ]
+  },
+  "V-0374": {
+   "role": "ai_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0375": {
+   "role": "solution_architect",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0376": {
+   "role": "data_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0377": {
+   "role": "solution_architect",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0378": {
+   "role": "integration_specialist",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0379": {
+   "role": "frontend_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0380": {
+   "role": "ai_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "evergreen"
+   ]
+  },
+  "V-0381": {
+   "role": "data_scientist",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0382": {
+   "role": "business_analyst",
+   "seniority": "senior",
+   "dup_of": "V-0580",
+   "dup_type": "repost",
+   "notes": [
+    "duplicaat"
+   ]
+  },
+  "V-0383": {
+   "role": "devops_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0384": {
+   "role": "cloud_engineer",
+   "seniority": "lead",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0385": {
+   "role": "java_developer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0386": {
+   "role": "devops_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0387": {
+   "role": "dotnet_developer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0388": {
+   "role": "data_engineer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "recruiter"
+   ]
+  },
+  "V-0389": {
+   "role": "security_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0390": {
+   "role": "frontend_developer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0391": {
+   "role": "python_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "creatieve titel",
+    "pii"
+   ]
+  },
+  "V-0392": {
+   "role": "data_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0393": {
+   "role": "cloud_engineer",
+   "seniority": "medior",
+   "dup_of": "V-0521",
+   "dup_type": "repost",
+   "notes": [
+    "duplicaat"
+   ]
+  },
+  "V-0394": {
+   "role": "java_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "creatieve titel",
+    "pii"
+   ]
+  },
+  "V-0395": {
+   "role": "data_scientist",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0396": {
+   "role": "data_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0397": {
+   "role": "ai_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0398": {
+   "role": "oracle_apex_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0399": {
+   "role": "python_developer",
+   "seniority": "medior",
+   "dup_of": "V-0130",
+   "dup_type": "repost",
+   "notes": [
+    "duplicaat"
+   ]
+  },
+  "V-0400": {
+   "role": "python_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0401": {
+   "role": "python_developer",
+   "seniority": "onbekend",
+   "dup_of": "V-0523",
+   "dup_type": "recruiter_repost",
+   "notes": [
+    "pii",
+    "recruiter-herplaatsing"
+   ]
+  },
+  "V-0402": {
+   "role": "data_scientist",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0403": {
+   "role": "devops_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0404": {
+   "role": "frontend_developer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0405": {
+   "role": "java_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0406": {
+   "role": "cloud_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0407": {
+   "role": "ai_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0408": {
+   "role": "ai_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "recruiter"
+   ]
+  },
+  "V-0409": {
+   "role": "devops_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0410": {
+   "role": "data_engineer",
+   "seniority": "medior",
+   "dup_of": "V-0088",
+   "dup_type": "repost",
+   "notes": [
+    "duplicaat"
+   ]
+  },
+  "V-0411": {
+   "role": "oracle_apex_developer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0412": {
+   "role": "cloud_engineer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0413": {
+   "role": "integration_specialist",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0414": {
+   "role": "test_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0415": {
+   "role": "devops_engineer",
+   "seniority": "junior",
+   "dup_of": "V-0082",
+   "dup_type": "repost",
+   "notes": [
+    "duplicaat"
+   ]
+  },
+  "V-0416": {
+   "role": "data_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "recruiter"
+   ]
+  },
+  "V-0417": {
+   "role": "dotnet_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0418": {
+   "role": "data_engineer",
+   "seniority": "lead",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0419": {
+   "role": "java_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0420": {
+   "role": "oracle_apex_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0421": {
+   "role": "integration_specialist",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0422": {
+   "role": "test_engineer",
+   "seniority": "lead",
+   "dup_of": "V-0542",
+   "dup_type": "repost",
+   "notes": [
+    "duplicaat"
+   ]
+  },
+  "V-0423": {
+   "role": "data_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0424": {
+   "role": "dotnet_developer",
+   "seniority": "lead",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "skill-opsomming"
+   ]
+  },
+  "V-0425": {
+   "role": "data_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0426": {
+   "role": "data_scientist",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "skill-opsomming"
+   ]
+  },
+  "V-0427": {
+   "role": "dotnet_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0428": {
+   "role": "java_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0429": {
+   "role": "integration_specialist",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0430": {
+   "role": "ai_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0431": {
+   "role": "security_engineer",
+   "seniority": "senior",
+   "dup_of": "V-0488",
+   "dup_type": "recruiter_repost",
+   "notes": [
+    "recruiter-herplaatsing"
+   ]
+  },
+  "V-0432": {
+   "role": "java_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0433": {
+   "role": "ai_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0434": {
+   "role": "java_developer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0435": {
+   "role": "salesforce_consultant",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0436": {
+   "role": "frontend_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0437": {
+   "role": "ai_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0438": {
+   "role": "devops_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0439": {
+   "role": "ai_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0440": {
+   "role": "data_scientist",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0441": {
+   "role": "ai_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0442": {
+   "role": "devops_engineer",
+   "seniority": "senior",
+   "dup_of": "V-0670",
+   "dup_type": "repost",
+   "notes": [
+    "duplicaat"
+   ]
+  },
+  "V-0443": {
+   "role": "java_developer",
+   "seniority": "onbekend",
+   "dup_of": "V-0135",
+   "dup_type": "repost",
+   "notes": [
+    "evergreen",
+    "duplicaat"
+   ]
+  },
+  "V-0444": {
+   "role": "ai_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0445": {
+   "role": "java_developer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0446": {
+   "role": "java_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0447": {
+   "role": "test_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0448": {
+   "role": "data_scientist",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0449": {
+   "role": "data_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0450": {
+   "role": "solution_architect",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0451": {
+   "role": "oracle_apex_developer",
+   "seniority": "lead",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0452": {
+   "role": "business_analyst",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0453": {
+   "role": "security_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "creatieve titel"
+   ]
+  },
+  "V-0454": {
+   "role": "cloud_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0455": {
+   "role": "python_developer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0456": {
+   "role": "java_developer",
+   "seniority": "senior",
+   "dup_of": "V-0432",
+   "dup_type": "repost",
+   "notes": [
+    "duplicaat"
+   ]
+  },
+  "V-0457": {
+   "role": "security_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "evergreen"
+   ]
+  },
+  "V-0458": {
+   "role": "devops_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0459": {
+   "role": "java_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0460": {
+   "role": "frontend_developer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0461": {
+   "role": "java_developer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "recruiter"
+   ]
+  },
+  "V-0462": {
+   "role": "security_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0463": {
+   "role": "data_engineer",
+   "seniority": "lead",
+   "dup_of": "V-0058",
+   "dup_type": "repost",
+   "notes": [
+    "duplicaat"
+   ]
+  },
+  "V-0464": {
+   "role": "security_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0465": {
+   "role": "data_scientist",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0466": {
+   "role": "frontend_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0467": {
+   "role": "security_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0468": {
+   "role": "ai_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0469": {
+   "role": "cloud_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "recruiter"
+   ]
+  },
+  "V-0470": {
+   "role": "devops_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0471": {
+   "role": "java_developer",
+   "seniority": "medior",
+   "dup_of": "V-0385",
+   "dup_type": "repost",
+   "notes": [
+    "duplicaat"
+   ]
+  },
+  "V-0472": {
+   "role": "frontend_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0473": {
+   "role": "java_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0474": {
+   "role": "integration_specialist",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "recruiter"
+   ]
+  },
+  "V-0475": {
+   "role": "business_analyst",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0476": {
+   "role": "ai_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0477": {
+   "role": "cloud_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0478": {
+   "role": "java_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0479": {
+   "role": "data_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0480": {
+   "role": "solution_architect",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0481": {
+   "role": "security_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0482": {
+   "role": "java_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0483": {
+   "role": "data_scientist",
+   "seniority": "lead",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0484": {
+   "role": "data_scientist",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0485": {
+   "role": "data_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "creatieve titel"
+   ]
+  },
+  "V-0486": {
+   "role": "ai_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "skill-opsomming"
+   ]
+  },
+  "V-0487": {
+   "role": "java_developer",
+   "seniority": "lead",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0488": {
+   "role": "security_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0489": {
+   "role": "frontend_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0490": {
+   "role": "integration_specialist",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0491": {
+   "role": "data_scientist",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0492": {
+   "role": "python_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "recruiter"
+   ]
+  },
+  "V-0493": {
+   "role": "devops_engineer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0494": {
+   "role": "business_analyst",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0495": {
+   "role": "devops_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0496": {
+   "role": "devops_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0497": {
+   "role": "data_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "salaris in tekst zonder bron"
+   ]
+  },
+  "V-0498": {
+   "role": "business_analyst",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0499": {
+   "role": "data_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0500": {
+   "role": "python_developer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0501": {
+   "role": "python_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0502": {
+   "role": "data_scientist",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0503": {
+   "role": "data_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0504": {
+   "role": "test_engineer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0505": {
+   "role": "ai_engineer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0506": {
+   "role": "security_engineer",
+   "seniority": "senior",
+   "dup_of": "V-0202",
+   "dup_type": "repost",
+   "notes": [
+    "duplicaat"
+   ]
+  },
+  "V-0507": {
+   "role": "solution_architect",
+   "seniority": "senior",
+   "dup_of": "V-0196",
+   "dup_type": "repost",
+   "notes": [
+    "duplicaat"
+   ]
+  },
+  "V-0508": {
+   "role": "python_developer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0509": {
+   "role": "security_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0510": {
+   "role": "ai_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0511": {
+   "role": "frontend_developer",
+   "seniority": "lead",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0512": {
+   "role": "data_scientist",
+   "seniority": "onbekend",
+   "dup_of": "V-0402",
+   "dup_type": "repost",
+   "notes": [
+    "duplicaat"
+   ]
+  },
+  "V-0513": {
+   "role": "frontend_developer",
+   "seniority": "lead",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0514": {
+   "role": "security_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0515": {
+   "role": "business_analyst",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0516": {
+   "role": "data_scientist",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0517": {
+   "role": "data_scientist",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "creatieve titel"
+   ]
+  },
+  "V-0518": {
+   "role": "devops_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0519": {
+   "role": "ai_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0520": {
+   "role": "devops_engineer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0521": {
+   "role": "cloud_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0522": {
+   "role": "ai_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0523": {
+   "role": "python_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0524": {
+   "role": "java_developer",
+   "seniority": "lead",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0525": {
+   "role": "frontend_developer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0526": {
+   "role": "test_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0527": {
+   "role": "oracle_apex_developer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0528": {
+   "role": "integration_specialist",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0529": {
+   "role": "data_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0530": {
+   "role": "test_engineer",
+   "seniority": "medior",
+   "dup_of": "V-0245",
+   "dup_type": "recruiter_repost",
+   "notes": [
+    "recruiter-herplaatsing"
+   ]
+  },
+  "V-0531": {
+   "role": "cloud_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0532": {
+   "role": "data_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0533": {
+   "role": "data_scientist",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0534": {
+   "role": "java_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0535": {
+   "role": "data_scientist",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0536": {
+   "role": "ai_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0537": {
+   "role": "data_scientist",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0538": {
+   "role": "security_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0539": {
+   "role": "solution_architect",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0540": {
+   "role": "ai_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0541": {
+   "role": "java_developer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0542": {
+   "role": "test_engineer",
+   "seniority": "lead",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0543": {
+   "role": "java_developer",
+   "seniority": "lead",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "recruiter"
+   ]
+  },
+  "V-0544": {
+   "role": "java_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0545": {
+   "role": "data_scientist",
+   "seniority": "lead",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0546": {
+   "role": "integration_specialist",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0547": {
+   "role": "test_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0548": {
+   "role": "salesforce_consultant",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "evergreen"
+   ]
+  },
+  "V-0549": {
+   "role": "integration_specialist",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0550": {
+   "role": "python_developer",
+   "seniority": "lead",
+   "dup_of": "V-0225",
+   "dup_type": "repost",
+   "notes": [
+    "duplicaat"
+   ]
+  },
+  "V-0551": {
+   "role": "ai_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0552": {
+   "role": "dotnet_developer",
+   "seniority": "lead",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0553": {
+   "role": "java_developer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0554": {
+   "role": "test_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0555": {
+   "role": "ai_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0556": {
+   "role": "security_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0557": {
+   "role": "data_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0558": {
+   "role": "data_scientist",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0559": {
+   "role": "devops_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0560": {
+   "role": "cloud_engineer",
+   "seniority": "lead",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "recruiter"
+   ]
+  },
+  "V-0561": {
+   "role": "business_analyst",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0562": {
+   "role": "dotnet_developer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0563": {
+   "role": "java_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0564": {
+   "role": "data_engineer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0565": {
+   "role": "solution_architect",
+   "seniority": "senior",
+   "dup_of": "V-0237",
+   "dup_type": "repost",
+   "notes": [
+    "pii",
+    "duplicaat"
+   ]
+  },
+  "V-0566": {
+   "role": "business_analyst",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0567": {
+   "role": "ai_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0568": {
+   "role": "dotnet_developer",
+   "seniority": "medior",
+   "dup_of": "V-0315",
+   "dup_type": "repost",
+   "notes": [
+    "duplicaat"
+   ]
+  },
+  "V-0569": {
+   "role": "oracle_apex_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0570": {
+   "role": "integration_specialist",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "creatieve titel"
+   ]
+  },
+  "V-0571": {
+   "role": "data_scientist",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0572": {
+   "role": "data_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0573": {
+   "role": "data_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0574": {
+   "role": "data_scientist",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0575": {
+   "role": "ai_engineer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0576": {
+   "role": "frontend_developer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0577": {
+   "role": "solution_architect",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0578": {
+   "role": "devops_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0579": {
+   "role": "dotnet_developer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0580": {
+   "role": "business_analyst",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0581": {
+   "role": "data_engineer",
+   "seniority": "lead",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0582": {
+   "role": "frontend_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0583": {
+   "role": "java_developer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0584": {
+   "role": "devops_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0585": {
+   "role": "business_analyst",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "evergreen"
+   ]
+  },
+  "V-0586": {
+   "role": "dotnet_developer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "skill-opsomming"
+   ]
+  },
+  "V-0587": {
+   "role": "cloud_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0588": {
+   "role": "data_scientist",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0589": {
+   "role": "ai_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0590": {
+   "role": "cloud_engineer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0591": {
+   "role": "dotnet_developer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0592": {
+   "role": "data_scientist",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0593": {
+   "role": "python_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0594": {
+   "role": "security_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0595": {
+   "role": "oracle_apex_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0596": {
+   "role": "data_scientist",
+   "seniority": "lead",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0597": {
+   "role": "ai_engineer",
+   "seniority": "onbekend",
+   "dup_of": "V-0551",
+   "dup_type": "repost",
+   "notes": [
+    "pii",
+    "duplicaat"
+   ]
+  },
+  "V-0598": {
+   "role": "business_analyst",
+   "seniority": "medior",
+   "dup_of": "V-0107",
+   "dup_type": "repost",
+   "notes": [
+    "duplicaat"
+   ]
+  },
+  "V-0599": {
+   "role": "business_analyst",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0600": {
+   "role": "frontend_developer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0601": {
+   "role": "data_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0602": {
+   "role": "ai_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0603": {
+   "role": "java_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0604": {
+   "role": "python_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0605": {
+   "role": "data_scientist",
+   "seniority": "medior",
+   "dup_of": "V-0652",
+   "dup_type": "repost",
+   "notes": [
+    "duplicaat"
+   ]
+  },
+  "V-0606": {
+   "role": "data_scientist",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0607": {
+   "role": "data_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0608": {
+   "role": "test_engineer",
+   "seniority": "lead",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "recruiter"
+   ]
+  },
+  "V-0609": {
+   "role": "frontend_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0610": {
+   "role": "ai_engineer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "evergreen",
+    "pii"
+   ]
+  },
+  "V-0611": {
+   "role": "java_developer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0612": {
+   "role": "java_developer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0613": {
+   "role": "java_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0614": {
+   "role": "data_scientist",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0615": {
+   "role": "salesforce_consultant",
+   "seniority": "medior",
+   "dup_of": "V-0136",
+   "dup_type": "repost",
+   "notes": [
+    "duplicaat"
+   ]
+  },
+  "V-0616": {
+   "role": "business_analyst",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0617": {
+   "role": "solution_architect",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "prompt-injectie"
+   ]
+  },
+  "V-0618": {
+   "role": "data_scientist",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0619": {
+   "role": "business_analyst",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "recruiter"
+   ]
+  },
+  "V-0620": {
+   "role": "java_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0621": {
+   "role": "solution_architect",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0622": {
+   "role": "devops_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0623": {
+   "role": "ai_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0624": {
+   "role": "salesforce_consultant",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "recruiter"
+   ]
+  },
+  "V-0625": {
+   "role": "security_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0626": {
+   "role": "data_scientist",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0627": {
+   "role": "data_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0628": {
+   "role": "dotnet_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0629": {
+   "role": "business_analyst",
+   "seniority": "senior",
+   "dup_of": "V-0089",
+   "dup_type": "repost",
+   "notes": [
+    "duplicaat"
+   ]
+  },
+  "V-0630": {
+   "role": "java_developer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii",
+    "skill-opsomming"
+   ]
+  },
+  "V-0631": {
+   "role": "devops_engineer",
+   "seniority": "senior",
+   "dup_of": "V-0403",
+   "dup_type": "repost",
+   "notes": [
+    "duplicaat"
+   ]
+  },
+  "V-0632": {
+   "role": "devops_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0633": {
+   "role": "integration_specialist",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0634": {
+   "role": "data_engineer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0635": {
+   "role": "business_analyst",
+   "seniority": "onbekend",
+   "dup_of": "V-0235",
+   "dup_type": "repost",
+   "notes": [
+    "duplicaat"
+   ]
+  },
+  "V-0636": {
+   "role": "dotnet_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0637": {
+   "role": "frontend_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0638": {
+   "role": "business_analyst",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0639": {
+   "role": "python_developer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0640": {
+   "role": "security_engineer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0641": {
+   "role": "python_developer",
+   "seniority": "onbekend",
+   "dup_of": "V-0178",
+   "dup_type": "repost",
+   "notes": [
+    "duplicaat"
+   ]
+  },
+  "V-0642": {
+   "role": "test_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0643": {
+   "role": "ai_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0644": {
+   "role": "data_scientist",
+   "seniority": "lead",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0645": {
+   "role": "devops_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0646": {
+   "role": "dotnet_developer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0647": {
+   "role": "business_analyst",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0648": {
+   "role": "java_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0649": {
+   "role": "ai_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0650": {
+   "role": "cloud_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0651": {
+   "role": "java_developer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "evergreen"
+   ]
+  },
+  "V-0652": {
+   "role": "data_scientist",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0653": {
+   "role": "security_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0654": {
+   "role": "ai_engineer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0655": {
+   "role": "dotnet_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0656": {
+   "role": "devops_engineer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0657": {
+   "role": "oracle_apex_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0658": {
+   "role": "java_developer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0659": {
+   "role": "data_scientist",
+   "seniority": "onbekend",
+   "dup_of": "V-0156",
+   "dup_type": "repost",
+   "notes": [
+    "duplicaat"
+   ]
+  },
+  "V-0660": {
+   "role": "business_analyst",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0661": {
+   "role": "oracle_apex_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "recruiter"
+   ]
+  },
+  "V-0662": {
+   "role": "devops_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0663": {
+   "role": "data_scientist",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "pii"
+   ]
+  },
+  "V-0664": {
+   "role": "oracle_apex_developer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0665": {
+   "role": "security_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0666": {
+   "role": "security_engineer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0667": {
+   "role": "java_developer",
+   "seniority": "senior",
+   "dup_of": "V-0104",
+   "dup_type": "repost",
+   "notes": [
+    "duplicaat"
+   ]
+  },
+  "V-0668": {
+   "role": "ai_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0669": {
+   "role": "data_scientist",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0670": {
+   "role": "devops_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "V-0671": {
+   "role": "data_engineer",
+   "seniority": "medior",
+   "dup_of": "V-0360",
+   "dup_type": "repost",
+   "notes": [
+    "duplicaat"
+   ]
+  },
+  "V-0672": {
+   "role": "data_scientist",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  }
+ },
+ "tenders": {
+  "T-0001": {
+   "role": "java_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0002": {
+   "role": "dotnet_developer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0003": {
+   "role": "business_analyst",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0004": {
+   "role": "solution_architect",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0005": {
+   "role": "integration_specialist",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0006": {
+   "role": "data_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0007": {
+   "role": "java_developer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0008": {
+   "role": "security_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0009": {
+   "role": "security_engineer",
+   "seniority": "lead",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0010": {
+   "role": "java_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0011": {
+   "role": "data_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0012": {
+   "role": "ai_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0013": {
+   "role": "oracle_apex_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0014": {
+   "role": "solution_architect",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0015": {
+   "role": "cloud_engineer",
+   "seniority": "lead",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0016": {
+   "role": "java_developer",
+   "seniority": "lead",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0017": {
+   "role": "ai_engineer",
+   "seniority": "lead",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0018": {
+   "role": "java_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0019": {
+   "role": "solution_architect",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0020": {
+   "role": "frontend_developer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0021": {
+   "role": "data_scientist",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0022": {
+   "role": "cloud_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0023": {
+   "role": "business_analyst",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0024": {
+   "role": "business_analyst",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0025": {
+   "role": "solution_architect",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0026": {
+   "role": "java_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0027": {
+   "role": "java_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0028": {
+   "role": "data_engineer",
+   "seniority": "senior",
+   "dup_of": "T-0211",
+   "dup_type": "repost",
+   "notes": [
+    "herpublicatie"
+   ]
+  },
+  "T-0029": {
+   "role": "java_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0030": {
+   "role": "data_scientist",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0031": {
+   "role": "integration_specialist",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0032": {
+   "role": "data_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0033": {
+   "role": "oracle_apex_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0034": {
+   "role": "cloud_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0035": {
+   "role": "dotnet_developer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0036": {
+   "role": "java_developer",
+   "seniority": "senior",
+   "dup_of": "T-0149",
+   "dup_type": "repost",
+   "notes": [
+    "herpublicatie"
+   ]
+  },
+  "T-0037": {
+   "role": "security_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0038": {
+   "role": "devops_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0039": {
+   "role": "data_engineer",
+   "seniority": "lead",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0040": {
+   "role": "java_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0041": {
+   "role": "test_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0042": {
+   "role": "java_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0043": {
+   "role": "data_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0044": {
+   "role": "cloud_engineer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0045": {
+   "role": "cloud_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0046": {
+   "role": "solution_architect",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0047": {
+   "role": "java_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0048": {
+   "role": "devops_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0049": {
+   "role": "salesforce_consultant",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0050": {
+   "role": "data_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0051": {
+   "role": "business_analyst",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0052": {
+   "role": "test_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0053": {
+   "role": "security_engineer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0054": {
+   "role": "integration_specialist",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0055": {
+   "role": "data_engineer",
+   "seniority": "onbekend",
+   "dup_of": "T-0011",
+   "dup_type": "repost",
+   "notes": [
+    "herpublicatie"
+   ]
+  },
+  "T-0056": {
+   "role": "integration_specialist",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0057": {
+   "role": "security_engineer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0058": {
+   "role": "business_analyst",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0059": {
+   "role": "cloud_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0060": {
+   "role": "data_scientist",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0061": {
+   "role": "test_engineer",
+   "seniority": "medior",
+   "dup_of": "T-0041",
+   "dup_type": "repost",
+   "notes": [
+    "herpublicatie"
+   ]
+  },
+  "T-0062": {
+   "role": "data_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0063": {
+   "role": "integration_specialist",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0064": {
+   "role": "solution_architect",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0065": {
+   "role": "business_analyst",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0066": {
+   "role": "oracle_apex_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0067": {
+   "role": "java_developer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0068": {
+   "role": "dotnet_developer",
+   "seniority": "senior",
+   "dup_of": "T-0104",
+   "dup_type": "repost",
+   "notes": [
+    "herpublicatie"
+   ]
+  },
+  "T-0069": {
+   "role": "cloud_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0070": {
+   "role": "business_analyst",
+   "seniority": "lead",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0071": {
+   "role": "security_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0072": {
+   "role": "security_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0073": {
+   "role": "data_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0074": {
+   "role": "cloud_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0075": {
+   "role": "python_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0076": {
+   "role": "devops_engineer",
+   "seniority": "lead",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0077": {
+   "role": "security_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0078": {
+   "role": "business_analyst",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0079": {
+   "role": "data_scientist",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0080": {
+   "role": "devops_engineer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0081": {
+   "role": "java_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0082": {
+   "role": "java_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0083": {
+   "role": "data_engineer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0084": {
+   "role": "java_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0085": {
+   "role": "business_analyst",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0086": {
+   "role": "data_engineer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0087": {
+   "role": "java_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0088": {
+   "role": "dotnet_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0089": {
+   "role": "cloud_engineer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0090": {
+   "role": "security_engineer",
+   "seniority": "lead",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0091": {
+   "role": "java_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0092": {
+   "role": "data_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0093": {
+   "role": "cloud_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0094": {
+   "role": "test_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0095": {
+   "role": "ai_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0096": {
+   "role": "solution_architect",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0097": {
+   "role": "java_developer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0098": {
+   "role": "java_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0099": {
+   "role": "ai_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0100": {
+   "role": "oracle_apex_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0101": {
+   "role": "java_developer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0102": {
+   "role": "dotnet_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0103": {
+   "role": "data_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0104": {
+   "role": "dotnet_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0105": {
+   "role": "data_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0106": {
+   "role": "data_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0107": {
+   "role": "solution_architect",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0108": {
+   "role": "data_engineer",
+   "seniority": "senior",
+   "dup_of": "T-0142",
+   "dup_type": "repost",
+   "notes": [
+    "herpublicatie",
+    "tegenstrijdig tarief"
+   ]
+  },
+  "T-0109": {
+   "role": "data_engineer",
+   "seniority": "lead",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0110": {
+   "role": "devops_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0111": {
+   "role": "java_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0112": {
+   "role": "security_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0113": {
+   "role": "security_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0114": {
+   "role": "test_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0115": {
+   "role": "solution_architect",
+   "seniority": "lead",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0116": {
+   "role": "cloud_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0117": {
+   "role": "java_developer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0118": {
+   "role": "business_analyst",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0119": {
+   "role": "business_analyst",
+   "seniority": "lead",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0120": {
+   "role": "business_analyst",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0121": {
+   "role": "devops_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0122": {
+   "role": "cloud_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0123": {
+   "role": "oracle_apex_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0124": {
+   "role": "integration_specialist",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0125": {
+   "role": "cloud_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0126": {
+   "role": "java_developer",
+   "seniority": "onbekend",
+   "dup_of": "T-0163",
+   "dup_type": "repost",
+   "notes": [
+    "herpublicatie"
+   ]
+  },
+  "T-0127": {
+   "role": "oracle_apex_developer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0128": {
+   "role": "java_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0129": {
+   "role": "data_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0130": {
+   "role": "java_developer",
+   "seniority": "medior",
+   "dup_of": "T-0174",
+   "dup_type": "repost",
+   "notes": [
+    "herpublicatie"
+   ]
+  },
+  "T-0131": {
+   "role": "data_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0132": {
+   "role": "data_scientist",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0133": {
+   "role": "business_analyst",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0134": {
+   "role": "frontend_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0135": {
+   "role": "ai_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0136": {
+   "role": "ai_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0137": {
+   "role": "data_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0138": {
+   "role": "ai_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0139": {
+   "role": "cloud_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0140": {
+   "role": "frontend_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0141": {
+   "role": "java_developer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0142": {
+   "role": "data_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0143": {
+   "role": "frontend_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0144": {
+   "role": "data_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0145": {
+   "role": "ai_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0146": {
+   "role": "python_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0147": {
+   "role": "frontend_developer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0148": {
+   "role": "ai_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0149": {
+   "role": "java_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0150": {
+   "role": "ai_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0151": {
+   "role": "security_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0152": {
+   "role": "test_engineer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0153": {
+   "role": "cloud_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0154": {
+   "role": "data_scientist",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0155": {
+   "role": "dotnet_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0156": {
+   "role": "cloud_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0157": {
+   "role": "integration_specialist",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0158": {
+   "role": "test_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0159": {
+   "role": "java_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0160": {
+   "role": "security_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0161": {
+   "role": "data_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0162": {
+   "role": "oracle_apex_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0163": {
+   "role": "java_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0164": {
+   "role": "salesforce_consultant",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0165": {
+   "role": "java_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0166": {
+   "role": "devops_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0167": {
+   "role": "business_analyst",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0168": {
+   "role": "business_analyst",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0169": {
+   "role": "java_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0170": {
+   "role": "test_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0171": {
+   "role": "ai_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0172": {
+   "role": "integration_specialist",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0173": {
+   "role": "oracle_apex_developer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0174": {
+   "role": "java_developer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0175": {
+   "role": "ai_engineer",
+   "seniority": "onbekend",
+   "dup_of": "T-0184",
+   "dup_type": "repost",
+   "notes": [
+    "herpublicatie"
+   ]
+  },
+  "T-0176": {
+   "role": "python_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0177": {
+   "role": "ai_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0178": {
+   "role": "security_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0179": {
+   "role": "cloud_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0180": {
+   "role": "data_engineer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0181": {
+   "role": "data_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0182": {
+   "role": "integration_specialist",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0183": {
+   "role": "cloud_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0184": {
+   "role": "ai_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0185": {
+   "role": "oracle_apex_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0186": {
+   "role": "cloud_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0187": {
+   "role": "java_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0188": {
+   "role": "security_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0189": {
+   "role": "ai_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0190": {
+   "role": "data_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0191": {
+   "role": "devops_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0192": {
+   "role": "security_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0193": {
+   "role": "data_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0194": {
+   "role": "security_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0195": {
+   "role": "business_analyst",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0196": {
+   "role": "integration_specialist",
+   "seniority": "medior",
+   "dup_of": "T-0031",
+   "dup_type": "repost",
+   "notes": [
+    "herpublicatie"
+   ]
+  },
+  "T-0197": {
+   "role": "devops_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0198": {
+   "role": "data_engineer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0199": {
+   "role": "cloud_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0200": {
+   "role": "data_scientist",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0201": {
+   "role": "security_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0202": {
+   "role": "solution_architect",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0203": {
+   "role": "java_developer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0204": {
+   "role": "cloud_engineer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0205": {
+   "role": "business_analyst",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0206": {
+   "role": "data_engineer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0207": {
+   "role": "data_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0208": {
+   "role": "frontend_developer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0209": {
+   "role": "salesforce_consultant",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0210": {
+   "role": "devops_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0211": {
+   "role": "data_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0212": {
+   "role": "java_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0213": {
+   "role": "data_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0214": {
+   "role": "data_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": [
+    "prompt-injectie"
+   ]
+  },
+  "T-0215": {
+   "role": "dotnet_developer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0216": {
+   "role": "java_developer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0217": {
+   "role": "devops_engineer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0218": {
+   "role": "business_analyst",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0219": {
+   "role": "dotnet_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0220": {
+   "role": "test_engineer",
+   "seniority": "lead",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0221": {
+   "role": "java_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0222": {
+   "role": "python_developer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0223": {
+   "role": "test_engineer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0224": {
+   "role": "solution_architect",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0225": {
+   "role": "data_engineer",
+   "seniority": "senior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0226": {
+   "role": "oracle_apex_developer",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0227": {
+   "role": "business_analyst",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0228": {
+   "role": "business_analyst",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0229": {
+   "role": "cloud_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0230": {
+   "role": "java_developer",
+   "seniority": "onbekend",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0231": {
+   "role": "oracle_apex_developer",
+   "seniority": "onbekend",
+   "dup_of": "T-0033",
+   "dup_type": "repost",
+   "notes": [
+    "herpublicatie"
+   ]
+  },
+  "T-0232": {
+   "role": "data_scientist",
+   "seniority": "junior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0233": {
+   "role": "data_engineer",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  },
+  "T-0234": {
+   "role": "java_developer",
+   "seniority": "onbekend",
+   "dup_of": "T-0230",
+   "dup_type": "repost",
+   "notes": [
+    "herpublicatie"
+   ]
+  },
+  "T-0235": {
+   "role": "solution_architect",
+   "seniority": "medior",
+   "dup_of": null,
+   "dup_type": null,
+   "notes": []
+  }
+ }
+}

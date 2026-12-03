@@ -1,0 +1,52 @@
+{
+  "version": "1.0",
+  "label": "indicatief/aanname",
+  "_comment": "ALLE waarden hieronder zijn PLACEHOLDER-AANNAMES, geen metingen en geen interne Qualogy-data. Vervang ze door echte cijfers van Finance/Sales vóór gebruik. Bedragen zijn nooit bewijs van commerciële haalbaarheid. Elke waarde heeft een ID (A-<pad>) waar claims naar verwijzen.",
+  "global": {
+    "hours_per_year": 1720,
+    "overhead_pct": 0.30,
+    "utilisation": 0.80,
+    "evergreen_weight": 0.0,
+    "recruiter_weight": 0.5
+  },
+  "scenarios": {
+    "low":  {"rate_factor": 0.90, "utilisation_delta": -0.10},
+    "base": {"rate_factor": 1.00, "utilisation_delta": 0.00},
+    "high": {"rate_factor": 1.05, "utilisation_delta": 0.05}
+  },
+  "roles": {
+    "ai_engineer":            {"rate_eur_h": 115, "salary_eur_year": 85000},
+    "data_engineer":          {"rate_eur_h": 100, "salary_eur_year": 75000},
+    "data_scientist":         {"rate_eur_h": 100, "salary_eur_year": 78000},
+    "java_developer":         {"rate_eur_h": 95,  "salary_eur_year": 70000},
+    "cloud_engineer":         {"rate_eur_h": 100, "salary_eur_year": 74000},
+    "devops_engineer":        {"rate_eur_h": 98,  "salary_eur_year": 72000},
+    "security_engineer":      {"rate_eur_h": 105, "salary_eur_year": 78000},
+    "frontend_developer":     {"rate_eur_h": 85,  "salary_eur_year": 62000},
+    "dotnet_developer":       {"rate_eur_h": 90,  "salary_eur_year": 66000},
+    "python_developer":       {"rate_eur_h": 92,  "salary_eur_year": 68000},
+    "solution_architect":     {"rate_eur_h": 120, "salary_eur_year": 92000},
+    "business_analyst":       {"rate_eur_h": 90,  "salary_eur_year": 66000},
+    "oracle_apex_developer":  {"rate_eur_h": 90,  "salary_eur_year": 64000},
+    "integration_specialist": {"rate_eur_h": 98,  "salary_eur_year": 72000},
+    "test_engineer":          {"rate_eur_h": 80,  "salary_eur_year": 58000},
+    "salesforce_consultant":  {"rate_eur_h": 105, "salary_eur_year": 76000}
+  },
+  "rules": {
+    "growth_hire_pct": 15,
+    "growth_decline_pct": -10,
+    "min_margin_pct": 10
+  },
+  "analysis": {
+    "min_trend_n": 30,
+    "min_half_n": 5,
+    "min_salary_n": 10,
+    "min_rate_n": 5,
+    "max_skills_per_record": 10,
+    "page_size": 30,
+    "max_pages": 3,
+    "max_iterations": 2,
+    "dedupe_title_similarity": 0.88,
+    "dedupe_max_days": 45
+  }
+}

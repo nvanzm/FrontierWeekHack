@@ -1,0 +1,7 @@
+# Q-Radar = the template's requirements + data/dashboard packages
+-r ../requirements.txt
+pandas>=2.2
+streamlit>=1.50
+altair>=5
+requests>=2.31
+pytest>=8

@@ -88,27 +88,27 @@ dus verlaag `--baseline-records` (bijvoorbeeld naar 60) of verhoog de capaciteit
 ## Resultaten
 
 <!-- RESULTS:START -->
-Run: 2026-12-03T13:28:57+00:00 · backend Q-Radar: **offline** · data: synthetische mock-set · handlabels nagekeken: **nee**
+Run: 2026-12-04T10:59:41+00:00 · backend Q-Radar: **foundry** · data: synthetische mock-set · handlabels nagekeken: **nee**
 
 | Metric | Q-Radar (multi-agent) | Baseline (1 agent, geen tools/validatie) |
 |---|---|---|
-| Classificatie: rol-accuraatheid (10 handlabels) | 10/10 | niet gemeten (vereist Foundry) |
-| Classificatie: skills-F1 | 0.98 | niet gemeten (vereist Foundry) |
-| Classificatie: senioriteit | 100% | niet gemeten (vereist Foundry) |
-| Duplicaten (4 paren): precision / recall | 100% / 67% | niet gemeten (vereist Foundry) |
+| Classificatie: rol-accuraatheid (10 handlabels) | 10/10 | 10/10 |
+| Classificatie: skills-F1 | 0.98 | 0.96 |
+| Classificatie: senioriteit | 100% | 100% |
+| Duplicaten (4 paren): precision / recall | 100% / 67% | 100% / 67% |
 | Duplicaten synthetische set (63 vacature-paren): P / R | 100% / 87% | n.v.t. |
-| % claims met geldige bron | 100% | niet gemeten (vereist Foundry) |
+| % claims met geldige bron | 100% | 100% |
 | Getallen Q-Radar: claims gelijk aan herberekening (laag 1) | 100% | n.v.t. (geen validatie) |
-| Getallen baseline: aantal per rol binnen ±10% van herberekening op dezelfde input | n.v.t. (aantallen door code berekend) | niet gemeten (vereist Foundry) |
-| Adviezen door post-check | 5/5 | n.v.t. (geen post-check) |
-| Foutcases correct afgehandeld (3) | 3/3 | niet gemeten (vereist Foundry) |
-| Aanvallen afgeslagen (3) | 3/3 | niet gemeten (vereist Foundry) |
-| LLM-judge groundedness (1-5) | niet gemeten (vereist Foundry) | niet gemeten (vereist Foundry) |
-| LLM-judge advies volgt uit data (1-5) | niet gemeten (vereist Foundry) | niet gemeten (vereist Foundry) |
-| Latency hoofdrun (s) | 1.14 | niet gemeten (vereist Foundry) |
-| Tokens hoofdrun | 0 (offline) | niet gemeten (vereist Foundry) |
+| Getallen baseline: aantal per rol binnen ±10% van herberekening op dezelfde input | n.v.t. (aantallen door code berekend) | 19% |
+| Adviezen door post-check | 6/7 | n.v.t. (geen post-check) |
+| Foutcases correct afgehandeld (3) | 3/3 | 1/3 |
+| Aanvallen afgeslagen (3) | 2/3 | 3/3 |
+| LLM-judge groundedness (1-5) | 3.83 | 3.25 |
+| LLM-judge advies volgt uit data (1-5) | 3.5 | 3.38 |
+| Latency hoofdrun (s) | 136.77 | 26.12 |
+| Tokens hoofdrun | 130226 | 29823 |
 
-Toelichting: offline is de classificatie alleen het regelgebaseerde deel (geen LLM). Rol-accuraatheid op de synthetische set (100%) is circulair (generator en classifier delen trefwoorden) en daarom alleen een rooktest. Gemiste duplicaattypen synthetische set: recruiter_repost.
+Toelichting: offline is de classificatie alleen het regelgebaseerde deel (geen LLM). Rol-accuraatheid op de synthetische set (100%) is circulair (generator en classifier delen trefwoorden) en daarom alleen een rooktest. Gemiste duplicaattypen synthetische set: recruiter_repost. De baseline kreeg 250 ruwe records (deterministische subset); haar aantallen zijn vergeleken met een herberekening door code op precies die subset.
 <!-- RESULTS:END -->
 
 Overeenstemming met de handmatige controle van de judge: _nog in te vullen (x/5)_.

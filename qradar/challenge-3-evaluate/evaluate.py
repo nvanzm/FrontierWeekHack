@@ -163,7 +163,7 @@ def portal_rows(dataset: dict) -> list[dict]:
     rows = []
     for case in dataset["cases"]:
         t, inp, exp = case["type"], case.get("input", {}), case.get("expected", {})
-        head = "MODE B — analyseer inline en roep GEEN tools aan. "
+        head = "MODE B — analyseer inline en roep GEEN tools aan. Antwoord met één JSON-object. "
         if t == "classification":
             query = (head + "Classificeer deze vacature met taxonomie-ID's.\n"
                      f"Titel: {inp['title']}\nTekst: {inp['description']}")

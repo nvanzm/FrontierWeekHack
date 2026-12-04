@@ -85,11 +85,24 @@ en zorgt dat persoonsgegevens en injectieteksten het model niet bereiken.
 | # | Challenge | Wat je doet | Bestanden |
 |---|---|---|---|
 | 0 | [Setup](./challenge-0-setup/README.md) | Foundry, model en App Insights uitrollen | `deploy.sh`, `.env.template` |
-| 1 | [Build Agents](./challenge-1-build/README.md) | Market Research + Trend Analysis Agent op mock-data | `agents.py`, `tools.py`, `data/` |
+| 1 | [Build Agents](./challenge-1-build/README.md) | Market Research + Trend Analysis Agent op mock-data | `agents.py`, `qradar_core/`, `data/` |
 | 2 | [Monitor](./challenge-2-monitor/README.md) | Volledige Q-Radar-run traceren: bewering → toolaanroep | `monitor.py` |
 | 3 | [Evaluate](./challenge-3-evaluate/README.md) | Harde metrics + LLM-judge + baseline; portal-evaluatie | `evaluate.py`, `eval_portal.jsonl` |
-| 4 | [Production Workflow](./challenge-4-deploy/README.md) | Volledige orkestratie + lineaire portal-workflow | `deploy.py`, `evaluation_dataset.json` |
+| 4 | [Production Workflow](./challenge-4-deploy/README.md) | Volledige orkestratie + lineaire portal-workflow | `pipeline.py`, `deploy.py`, `evaluation_dataset.json` |
 | — | Dashboard | Streamlit-app voor de demo | `app/dashboard.py` |
+
+## Repository-overzicht: wat staat waar
+
+| Map | Wat |
+|---|---|
+| `qradar/` | Het project: de pipeline, de agents, evaluatie, het dashboard en de tests |
+| `qradar/challenge-1-build/qradar_core/` | De deterministische kern (tools, claims, validatie). Geen Azure, geen LLM |
+| `qradar/challenge-4-deploy/pipeline.py` | De Q-Radar-run (`QRadarRun`, `run_qradar`): de **enige** implementatie van de stroom |
+| `qradar-workflow/` | Q-Radar als visuele workflow in de Agent Framework DevUI, plus het slogan-voorbeeldproject van de template |
+| `qradar/reports/`, `qradar/research_notes/` | Onderzoeksnotities over databronnen; geen code |
+| `factory/`, `claims/`, `callcenter/` | De template-scenario's, ongewijzigd |
+
+**Meerdere workflows?** Er is één pipeline met drie manieren om hem te bekijken of te starten. `run_qradar()` (CLI, dashboard, evaluatie) en de DevUI-graaf roepen dezelfde stappen aan. De lineaire portal-workflow (Part B) is een aparte, vereenvoudigde variant in Foundry, optioneel en mogelijk uitgefaseerd.
 
 ## Snelstart
 
@@ -104,6 +117,7 @@ python qradar/challenge-4-deploy/deploy.py --offline --inject-error
 python qradar/challenge-2-monitor/monitor.py --local
 python qradar/challenge-3-evaluate/evaluate.py --offline
 pytest qradar/tests -q
+ruff check qradar                  # lint (configuratie in qradar/pyproject.toml)
 streamlit run qradar/app/dashboard.py
 
 # 2. Met Microsoft Foundry: eerst challenge 0 (maakt Azure-resources aan, kost geld)
@@ -179,8 +193,8 @@ ongeveer 1 seconde. Via **Laad laatste opgeslagen run** heb je ook altijd een ee
 
 | Rol | Taken | Startpunt |
 |---|---|---|
-| A: Data/tools | bronnencheck (`check_sources.py --live`), Adzuna/TenderNed-koppeling, cache, unit tests | `challenge-1-build/tools.py`, `check_sources.py`, `tests/` |
-| B: Agents/orkestratie | prompts, `create_version`, tool-loop, parallelle tak, feedbackloop | `agents.py`, `challenge-4-deploy/deploy.py` |
+| A: Data/tools | bronnencheck (`check_sources.py --live`), Adzuna/TenderNed-koppeling, cache, unit tests | `challenge-1-build/qradar_core/`, `check_sources.py`, `tests/` |
+| B: Agents/orkestratie | prompts, `create_version`, tool-loop, parallelle tak, feedbackloop | `agents.py`, `agent_output.py`, `challenge-4-deploy/pipeline.py` |
 | C: Evaluatie | handlabels nakijken, `evaluate.py` in Foundry, judge-oordelen handmatig checken | `challenge-3-evaluate/` |
 | D: Dashboard | Streamlit, voortgang, schuifjes, goedkeuringsknop | `app/dashboard.py` |
 | E: Pitch/risico | demo-script, handmatige tijd meten, bronnen- en ethiekverhaal | deze README |

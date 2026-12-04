@@ -49,7 +49,7 @@ bash challenge-0-setup/deploy.sh
 
 Het script maakt de resource group, de Foundry-resource, het project, de modeldeployment, Log Analytics en
 App Insights aan. Daarna schrijft het **`qradar/.env`**. Alle Q-Radar-scripts vinden dat bestand automatisch
-(`_find_repo_root()`).
+(`env.find_repo_root()`: de dichtstbijzijnde map met een `.env`).
 
 ### Q-Radar-instellingen toevoegen
 

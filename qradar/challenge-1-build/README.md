@@ -19,8 +19,9 @@ challenge 4.
 | Bestand | Inhoud |
 |---|---|
 | [agents.py](./agents.py) | Prompts, `AgentSpec` voor alle 6 agents, `AgentRunner` (Foundry-tool-loop + offline-modus) |
-| [tools.py](./tools.py) | Alle deterministische tools, de run-context, claims en validatielaag 1 |
-| [telemetry.py](./telemetry.py) | OpenTelemetry-spans (no-op zonder tracing; challenge 2 zet tracing aan) |
+| [agent_output.py](./agent_output.py) | Het uitvoercontract per agent: `normalize_output()` dwingt de vorm af van wat een LLM teruggeeft |
+| [env.py](./env.py) | Vindt de repo-root en laadt `.env` (één keer, in plaats van een kopie per script) |
+| [qradar_core/](./qradar_core/) | **De deterministische kern**: tools, run-context, claims, validatie (zie hieronder) |
 | [check_sources.py](./check_sources.py) | **Stap 1: haalbaarheidscheck van de databronnen** (zonder `--live` geen netwerk) |
 | [generate_mock_data.py](./generate_mock_data.py) | Maakt de synthetische dataset (seed 42) |
 | `data/taxonomy.json` | 16 rollen, 44 skills, synoniemen en aangrenzende rollen |
@@ -28,6 +29,21 @@ challenge 4.
 | `data/mock_vacancies.json`, `data/mock_tenders.json` | 672 vacatures en 235 inhuuropdrachten, **synthetisch** |
 | `data/mock_truth.json` | Ground truth van de generator (rol, duplicaat-van), gebruikt in challenge 3 |
 | `data/cache/` | Cache van live API-resultaten (wordt automatisch gevuld in data-modus `live`) |
+
+### De deterministische kern (`qradar_core/`)
+
+Geen Azure en geen LLM. Een module importeert alleen uit modules die hoger in deze tabel staan.
+
+| Module | Inhoud |
+|---|---|
+| `config`, `shapes`, `formatting`, `telemetry` | Paden en constanten; coercion van LLM-waarden; Nederlandse getalopmaak; OpenTelemetry-spans |
+| `taxonomy`, `hygiene`, `dedupe`, `classification` | Vaste taxonomie; PII-stripping, injectie-neutralisatie en bias-vlaggen bij inname; fuzzy ontdubbelen; regelgebaseerde classificatie |
+| `context` | `RunContext`: alle state van één run (records, tool-calllog, budgetten, aannames) |
+| `providers`, `stats`, `financial` | Data ophalen (live → cache → mock); pandas-statistieken en claims; indicatieve marges |
+| `numguard`, `validation` | Getallencontrole op LLM-tekst; validatielaag 1 en de post-check van het advies |
+| `toolbox` | De tools die de agents aanroepen, hun register en JSON-schema's |
+
+`import qradar_core as T` geeft de namen die scripts en tests gebruiken; al het andere importeer je uit de eigen module.
 
 De mock-data bevat bewust de problemen van echte vacaturedata: 55 herplaatsingen, 8 herplaatsingen door
 recruiters, 19 evergreen-vacatures, persoonsgegevens in 89 teksten, skill-opsommingen, creatieve titels,

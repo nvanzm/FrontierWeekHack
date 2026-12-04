@@ -12,7 +12,16 @@ een **vereenvoudigde, lineaire workflow** in de Foundry-portal.
 - Het verschil begrijpen tussen wat de portal-workflow kan en wat Q-Radar nodig heeft
 - Eén consolidatierapport (JSON) maken dat het dashboard en de evaluatie gebruiken
 
-## Part A: volledige orkestratie (`deploy.py`)
+## Part A: volledige orkestratie (`pipeline.py`, gestart via `deploy.py`)
+
+| Bestand | Inhoud |
+|---|---|
+| `pipeline.py` | De run zelf: de klasse `QRadarRun` (één methode per stap) en `run_qradar()` (de lus eromheen) |
+| `portal_workflow.py` | Part B: de lineaire portal-workflow (optioneel, mogelijk uitgefaseerd) |
+| `deploy.py` | De CLI: agents uitrollen, `run_qradar()` aanroepen, rapport tonen |
+
+`QRadarRun` bestaat uit losse stappen, zodat een andere orkestrator ze kan aanroepen: de Agent Framework-workflow in
+`qradar-workflow/` doet dat. Er is dus één implementatie van de logica.
 
 ```
 ensure_agents_deployed()                      ← alle 6 agents (qradar-*), create_version bij een nieuwe hash

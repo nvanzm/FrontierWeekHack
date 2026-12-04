@@ -10,7 +10,7 @@ de nodes, de parallelle tak, de feedbackloop en het eindrapport. De slogan-voorb
 | `src/agent-framework-workflows-responses/main_qradar_visualizer.py` | Start de DevUI met die workflow (zelfde opties als jouw `main_visualizer.py`) |
 | `src/agent-framework-workflows-responses/tests/test_qradar_workflow.py` | 12 tests: structuur van de graaf en end-to-end runs |
 | `src/agent-framework-workflows-responses/requirements-qradar-devui.txt` | Extra pakketten (pandas, devui, pytest) |
-| `../../qradar/challenge-4-deploy/deploy.py` | **Gerefactord**: `run_qradar()` is nu opgebouwd uit losse stappen in de klasse `QRadarRun` |
+| `../../qradar/challenge-4-deploy/pipeline.py` | `run_qradar()` is opgebouwd uit losse stappen in de klasse `QRadarRun`; deze workflow roept dezelfde stappen aan |
 
 ## Starten
 
@@ -102,5 +102,3 @@ Overige instellingen: `QRADAR_DEVUI_PORT` (standaard 8090), `QRADAR_DEVUI_OPEN=f
   (en dus buiten de Docker-context van `azd`) valt. Voor deployen moet `qradar/` mee in het project.
 - `agent-framework-devui` upgradet `agent-framework-core` in deze `.venv` (zie `requirements-qradar-devui.txt`). De
   hosted-agent-template (`main.py`) is daarna niet opnieuw getest. `pyproject.toml` en `uv.lock` zijn niet gewijzigd.
-- De wijziging in `qradar/challenge-4-deploy/deploy.py` en de nieuwe test staan lokaal op branch
-  `feature/qradar-devui` en zijn nog niet gecommit.

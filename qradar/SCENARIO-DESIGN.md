@@ -356,20 +356,34 @@ workflows is Microsoft Agent Framework.
 
 # Presenting the work
 
+## Submission rules (from the organisers' Q&A)
+
+| Item | Rule |
+|---|---|
+| Where / deadline | Founderz platform (learn.founderz.com), Activities, at the end of the pre-learning. **10 December 2026, 11:59 pm Pacific time.** A submission can be edited or re-uploaded until then. |
+| Video | **Maximum 3 minutes and 150 MB, .mp4 or .mov.** A screen recording of the working agent is ideal; subtitles are optional. |
+| Short description + title | Entered on the Founderz form. |
+| Supporting document | PPTX, PDF, DOCX, DOC, PPT or TXT; no template and no length limit, but be concise. Explain the purpose and audience, how it was built and refined, screenshots and example interactions, and the lessons learned. |
+| What judges see | **Only the video and the document**: they cannot access the agent, so it does not have to keep running. They score **Innovation, Usability (reliable and intuitive) and Impact**. A **working prototype** is expected; a design document alone is not enough. |
+
 ## Deliverables
 
 - **Document (PDF or Word):** this file, with the diagrams rendered and 4-6 screenshots (below). Convert this
   Markdown to Word or PDF at the end, once the last numbers are in.
-- **Short recorded presentation (suggested 5-6 minutes):**
+- **Demo video, 3 minutes at most** (the working prototype, not the build process):
 
 | Time | Content | Show |
 |---|---|---|
-| 0:00-0:45 | The problem and the user; why numbers need sources | Slide with the problem and the users |
-| 0:45-1:45 | Architecture: one orchestrator, five specialists, tools and data per agent | Architecture diagram |
-| 1:45-3:15 | Live run with the demo error switched on: progress per agent, the feedback iterations, the demand chart with uncertainty, recommendations | Dashboard |
-| 3:15-4:15 | Trust: validation catches the inflated number, then claim to tool call in the trace; approve a recommendation with a reason | Dashboard (validation banner, Trace tab) |
-| 4:15-5:15 | Production readiness: evaluation table (with what is not yet measured), monitoring metrics, governance | Evaluation README table, trace |
-| 5:15-6:00 | Reflection: how the course concepts (agents with tools, tracing, evaluation, workflows) turned a prototype idea into a production-ready design, and the next steps | Closing slide |
+| 0:00-0:20 | The problem and the user; why numbers need sources | One slide or the dashboard header |
+| 0:20-0:50 | Architecture in one picture: one orchestrator, five specialists, tools per agent | Architecture diagram |
+| 0:50-1:50 | **Live run** with the demo error switched on: progress per agent, the feedback loop, the demand chart with uncertainty, the recommendations | Dashboard (and the DevUI graph) |
+| 1:50-2:30 | **Trust**: validation catches the inflated number; claim to tool call in the trace; approve a recommendation with a reason | Dashboard (validation banner, Trace tab) |
+| 2:30-2:50 | Production readiness: the evaluation table, honestly marking what is not yet measured | Evaluation README table |
+| 2:50-3:00 | Reflection in one sentence, and the route to a product | Closing slide |
+
+The 3-minute limit means the live run carries the video; governance, monitoring and the evaluation approach go in
+the document, not in the recording. Record the run with the Foundry backend if possible, so the video shows real
+agents (and the Foundry traces), and keep the offline run as the fallback.
 
 ## Screenshots to include
 

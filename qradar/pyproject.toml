@@ -1,0 +1,32 @@
+# Tooling configuration for Q-Radar (not a package: the challenge folders keep the template's layout).
+#
+#   ruff check qradar          lint (pyflakes, pycodestyle, import order, bugbear, simplifications)
+#   pytest qradar/tests -q     tests (sys.path for the challenge folders is set in tests/conftest.py)
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"          # the lab supports Python 3.10+, so no datetime.UTC (3.11) and no tomllib
+extend-exclude = [".venv"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "SIM", "C4", "PIE", "RUF100"]
+ignore = [
+    "E501",    # long lines: wrapping is left to the author; the formatter is only applied to new modules
+    "SIM108",  # a ternary is not always clearer than an if/else
+    "SIM102",  # nested ifs are sometimes clearer than a combined condition
+    "B905",    # zip() without strict=: strict needs Python 3.10, and our zips are over equal-length data
+]
+
+[tool.ruff.lint.per-file-ignores]
+# The scripts put the challenge folders on sys.path and load .env BEFORE importing the Azure SDK (tracing reads
+# its environment at import time), so imports after code are intentional.
+"**/challenge-*/*.py" = ["E402"]
+"**/app/dashboard.py" = ["E402"]
+"**/tests/*.py" = ["E402", "B018"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["qradar_core", "agents", "agent_output", "env", "pipeline", "portal_workflow", "deploy"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning"]

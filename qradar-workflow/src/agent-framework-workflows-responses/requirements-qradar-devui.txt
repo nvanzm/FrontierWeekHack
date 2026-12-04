@@ -1,0 +1,13 @@
+# Extra packages for the Q-Radar workflow + DevUI, on top of `uv sync --frozen` (pyproject.toml and uv.lock stay untouched).
+#
+#   uv sync --frozen
+#   uv pip install --python .venv/Scripts/python.exe --prerelease=allow -r requirements-qradar-devui.txt
+#
+# macOS/Linux: --python .venv/bin/python
+# Note: agent-framework-devui needs a newer agent-framework-core than the one in uv.lock; installing it upgrades
+# core inside this .venv (1.17 -> 1.26 when this was written). The hosted-agent template (main.py) was not re-tested
+# against that version.
+agent-framework-devui
+pandas
+requests
+pytest

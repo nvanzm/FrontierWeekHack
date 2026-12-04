@@ -141,20 +141,6 @@ def inject_demo_error(claims: list[dict]) -> dict:
             "source_claim": second["claim_id"]}
 
 
-def run_parallel_branch(runner: A.AgentRunner, ctx: T.RunContext, roles: list[str], rerun: set) -> dict:
-    """Trend Analysis Agent and Financial Agent in parallel (trace context propagated to the threads)."""
-    jobs = {}
-    with concurrent.futures.ThreadPoolExecutor(max_workers=2, thread_name_prefix="qradar") as pool:
-        if "trend" in rerun:
-            jobs["trend"] = pool.submit(contextvars.copy_context().run, runner.run, A.AGENTS["trend"],
-                                        {"datasets": list(T.DATASETS)}, ctx, "Voer de trendanalyse uit (MODE A).")
-        if "financial" in rerun and roles:
-            jobs["financial"] = pool.submit(contextvars.copy_context().run, runner.run, A.AGENTS["financial"],
-                                            {"role_ids": roles}, ctx,
-                                            "Bereken indicatieve marges voor alle rollen in de payload.")
-        return {key: future.result() for key, future in jobs.items()}
-
-
 # LLM output can be valid JSON with the wrong shape. AgentRunner.run falls back on such output, but every
 # consumer below is defensive as well (defense in depth): these helpers coerce instead of crashing.
 
@@ -315,143 +301,204 @@ def emit_claim_spans(claims: list[dict], valid_ids: set, recommendations: list[d
 # Step 2 — the Q-Radar run
 # =============================================================================
 
-def run_qradar(runner: A.AgentRunner | None = None, backend: str | None = None, data_mode: str | None = None,
-               assumptions: dict | None = None, inject_error: bool = False, question: str | None = None,
-               faults: dict | None = None, on_event=None, save: bool = True) -> dict:
-    """Run one complete market-research run and return the consolidated report (dict)."""
-    runner = runner or A.AgentRunner(backend)
-    ctx = T.RunContext(data_mode=data_mode, assumptions=assumptions, faults=faults, inject_error=inject_error,
-                       on_event=on_event)
-    if runner.backend == "foundry":
-        runner.openai  # initialise the client once before the parallel branch
-    max_iterations = int(ctx.analysis["max_iterations"])
-    started_at = datetime.now(timezone.utc)
-    t0 = time.perf_counter()
-    results = {key: [] for key in A.AGENTS}
-    iterations, injected = [], None
-    trend_data, final = {}, {}
+class QRadarRun:
+    """
+    One Q-Radar run as a sequence of steps.
 
-    with span("qradar.run", **{"qradar.run_id": ctx.run_id, "qradar.backend": runner.backend,
-                               "qradar.data_mode": ctx.data_mode, "qradar.inject_error": inject_error}) as run_span:
-        trace_id = current_trace_id()
-        ctx.emit("orchestrator", "start", "Marktonderzoek gestart: alle rollen, pagina 1 per bron.")
-        queries = A.default_queries(ctx, page=1)
-        rerun = {"trend", "financial"}
-        roles: list[str] = []
+    run_qradar() drives these steps in a loop. The Microsoft Agent Framework workflow (qradar-workflow/) calls the
+    SAME steps from its executors, so there is one implementation of the logic and one set of tests for both.
 
-        for iteration in range(max_iterations + 1):
-            ctx.iteration = iteration
-            with span("qradar.iteration", **{"qradar.iteration": iteration}):
-                record = {"iteration": iteration, "queries": queries, "rerun": sorted(rerun)}
+    Order within an iteration: start_iteration -> research -> (run_trend || run_financial) -> collect -> validate
+    -> decide (back to start_iteration while validation is not satisfied); after the loop: advise -> report.
+    """
 
-                # --- Market Research ------------------------------------------------
-                if queries:
-                    res = runner.run(A.AGENTS["research"], {"queries": queries}, ctx,
-                                     intro="Verzamel vacatures en inhuuropdrachten voor de zoekvragen in de payload.")
-                    results["research"].append(res)
-                    record["guard_executed"] = A.run_research_guard(ctx, queries)
-                    research_data = res.data if isinstance(res.data, dict) else {}
-                    record["coverage_notes"] = _as_text(research_data.get("coverage_notes")) or A.coverage_notes(ctx)
+    def __init__(self, runner: A.AgentRunner | None = None, backend: str | None = None, data_mode: str | None = None,
+                 assumptions: dict | None = None, inject_error: bool = False, question: str | None = None,
+                 faults: dict | None = None, on_event=None):
+        self.runner = runner or A.AgentRunner(backend)
+        self.ctx = T.RunContext(data_mode=data_mode, assumptions=assumptions, faults=faults,
+                                inject_error=inject_error, on_event=on_event)
+        if self.runner.backend == "foundry":
+            self.runner.openai  # initialise the client once before the parallel branch
+        self.inject_error = inject_error
+        self.question = question
+        self.max_iterations = int(self.ctx.analysis["max_iterations"])
+        self.started_at = datetime.now(timezone.utc)
+        self.t0 = time.perf_counter()
+        self.results = {key: [] for key in A.AGENTS}
+        self.iterations: list[dict] = []
+        self.injected = None
+        self.trend_data: dict = {}
+        self.final: dict = {}
+        self.queries: list[dict] = []
+        self.rerun: set = {"trend", "financial"}
+        self.roles: list[str] = []
+        self.record: dict = {}
+        self.claims: list[dict] = []
+        self.statements: list[dict] = []
+        self.errors: list[dict] = []
+        self.next_iteration = 0
+        self.advised = False
 
-                # --- Trend Analysis || Financial (parallel) ---------------------------
-                roles = focus_roles(ctx) if ("financial" in rerun or not roles) else roles
-                branch = run_parallel_branch(runner, ctx, roles, rerun)
-                for key, res in branch.items():
-                    results[key].append(res)
-                if "trend" in branch:
-                    trend_data = branch["trend"].data if isinstance(branch["trend"].data, dict) else {}
-                ensure_final_stats(ctx)
-                ensure_financial(ctx, roles, "financial" in rerun)
-                claims = collect_claims(ctx, roles)
-                statements = normalise_statements(copy.deepcopy(trend_data.get("interpretation")))
-                if inject_error and iteration == 0:
-                    injected = inject_demo_error(claims)
-                    set_attrs(run_span, **{"qradar.demo.injected_error": injected})
-                    ctx.emit("orchestrator", "info", "Demo: bewust een fout in de trendclaims gezet.")
+    # --- loop control -----------------------------------------------------------------------------
+    def begin(self):
+        self.ctx.emit("orchestrator", "start", "Marktonderzoek gestart: alle rollen, pagina 1 per bron.")
+        self.queries = A.default_queries(self.ctx, page=1)
+        self.rerun = {"trend", "financial"}
 
-                # --- Validation: layer 1 (code) + layer 2 (LLM) ------------------------
-                ctx.emit("validation", "start", "Laag 1: deterministische controles")
-                layer1 = T.validate_layer1(ctx, claims, statements)
-                errors = [i for i in layer1["issues"] if i["severity"] == "error"]
-                ctx.emit("validation", "info", f"Laag 1: {'akkoord' if layer1['pass'] else 'NIET akkoord'} — "
-                                               f"{len(errors)} fouten, {len(layer1['needs_more_research'])} "
-                                               "rollen kunnen aanvullend onderzocht worden.")
-                vac = ctx.latest_stats["vacancies"]
-                payload = {
-                    "layer1": {"pass": layer1["pass"], "issues": layer1["issues"][:25], "checks": layer1["checks"]},
-                    "research_options": layer1["needs_more_research"],
-                    "roles_sufficient": [r["role_id"] for r in vac["roles"] if r["n_eff"] >= ctx.min_trend_n],
-                    "coverage": {k: {f: ctx.latest_stats[k][f] for f in ("n_unique", "n_classified", "n_unclassified",
-                                                                         "duplicate_ratio_pct", "excluded")}
-                                 for k in T.DATASETS},
-                    "bias_notes": vac["bias_notes"], "data_mode": ctx.data_mode,
-                }
-                val_res = runner.run(A.AGENTS["validation"], payload, ctx,
-                                     intro="Beoordeel of de bevindingen voldoende onderbouwd zijn (laag 2).")
-                results["validation"].append(val_res)
-                llm_val = dict(val_res.data) if isinstance(val_res.data, dict) else {}
-                llm_val["pass"] = as_bool(llm_val.get("pass", False))
-                if "judgement" in llm_val:
-                    llm_val["judgement"] = _as_text(llm_val["judgement"])
-                passed = bool(layer1["pass"] and llm_val["pass"])
-                actionable = bool(errors or layer1["needs_more_research"])
-                record.update(layer1=layer1, llm_validation=llm_val, passed=passed)
-                iterations.append(record)
-                final = {"claims": claims, "statements": statements, "layer1": layer1, "llm_validation": llm_val,
-                         "passed": passed}
-                if passed or not actionable:
-                    break
-                if iteration == max_iterations:
-                    ctx.emit("orchestrator", "info", f"Maximum van {max_iterations} feedback-iteraties bereikt; "
-                                                     "door met gevalideerde claims.")
-                    break
+    def start_iteration(self, iteration: int | None = None) -> int:
+        """Begin the next pass (0, 1, 2 ...). The iteration record keeps the queries and re-runs of this pass."""
+        iteration = self.next_iteration if iteration is None else iteration
+        self.next_iteration = iteration + 1
+        self.ctx.iteration = iteration
+        self.record = {"iteration": iteration, "queries": self.queries, "rerun": sorted(self.rerun)}
+        return iteration
 
-                # --- Orchestrator: additional research? -------------------------------
-                options = layer1["needs_more_research"]
-                decision_res = runner.run(A.AGENTS["orchestrator"], {
-                    "validation": {"pass": layer1["pass"], "issues": errors[:20],
-                                   "llm_needs_more_research": llm_val.get("needs_more_research", [])},
-                    "research_options": options, "iteration": iteration,
-                    "remaining_iterations": max_iterations - iteration, "budget": EXTRA_RESEARCH_BUDGET,
-                }, ctx, intro="Bepaal of aanvullend onderzoek nodig is, en waarover.")
-                results["orchestrator"].append(decision_res)
-                decision = sanitize_decision(decision_res.data, options, EXTRA_RESEARCH_BUDGET)
-                record["decision"] = decision
-                queries = [{"dataset": e["dataset"], "query": ctx.taxonomy.label(e["role_id"]), "page": e["page"]}
-                           for e in decision["extra_research"]]
-                rerun = {s.get("agent") for s in decision["next_steps"] if s.get("action") == "rerun"}
-                if queries:
-                    rerun |= {"trend", "financial"}
-                # Without new data or a trend/financial rerun, another pass would re-validate identical input
-                if not queries and not rerun & {"trend", "financial"}:
-                    ctx.emit("orchestrator", "info", "Geen zinvol aanvullend onderzoek mogelijk; door naar Strategy.")
-                    break
-                ctx.emit("orchestrator", "info", f"Iteratie {iteration + 1}: {len(queries)} extra zoekvragen, "
-                                                 f"opnieuw: {', '.join(sorted(rerun)) or '-'}")
+    # --- Market Research --------------------------------------------------------------------------
+    def research(self) -> dict:
+        ctx = self.ctx
+        if self.queries:
+            res = self.runner.run(A.AGENTS["research"], {"queries": self.queries}, ctx,
+                                  intro="Verzamel vacatures en inhuuropdrachten voor de zoekvragen in de payload.")
+            self.results["research"].append(res)
+            self.record["guard_executed"] = A.run_research_guard(ctx, self.queries)
+            research_data = res.data if isinstance(res.data, dict) else {}
+            self.record["coverage_notes"] = _as_text(research_data.get("coverage_notes")) or A.coverage_notes(ctx)
+        self.roles = focus_roles(ctx) if ("financial" in self.rerun or not self.roles) else self.roles
+        return {"queries": len(self.queries), "records": {k: len(ctx.store[k]) for k in T.DATASETS},
+                "guard_executed": self.record.get("guard_executed", []), "roles": list(self.roles)}
 
-        # --- Strategy (only validated claims) + deterministic post-check ----------------
+    # --- Trend Analysis || Financial ----------------------------------------------------------------
+    def run_trend(self):
+        if "trend" not in self.rerun:
+            return None
+        res = self.runner.run(A.AGENTS["trend"], {"datasets": list(T.DATASETS)}, self.ctx,
+                              "Voer de trendanalyse uit (MODE A).")
+        self.results["trend"].append(res)
+        self.trend_data = res.data if isinstance(res.data, dict) else {}
+        return res
+
+    def run_financial(self):
+        if "financial" not in self.rerun or not self.roles:
+            return None
+        res = self.runner.run(A.AGENTS["financial"], {"role_ids": self.roles}, self.ctx,
+                              "Bereken indicatieve marges voor alle rollen in de payload.")
+        self.results["financial"].append(res)
+        return res
+
+    def analyse_parallel(self):
+        """Trend Analysis Agent and Financial Agent in parallel (trace context propagated to the threads)."""
+        with concurrent.futures.ThreadPoolExecutor(max_workers=2, thread_name_prefix="qradar") as pool:
+            futures = [pool.submit(contextvars.copy_context().run, step) for step in (self.run_trend,
+                                                                                      self.run_financial)]
+            for future in futures:
+                future.result()
+
+    def collect(self) -> dict:
+        """Authoritative statistics and margins, claims and statements of this iteration (+ the demo error)."""
+        ctx = self.ctx
+        ensure_final_stats(ctx)
+        ensure_financial(ctx, self.roles, "financial" in self.rerun)
+        self.claims = collect_claims(ctx, self.roles)
+        self.statements = normalise_statements(copy.deepcopy(self.trend_data.get("interpretation")))
+        if self.inject_error and ctx.iteration == 0:
+            self.injected = inject_demo_error(self.claims)
+            ctx.emit("orchestrator", "info", "Demo: bewust een fout in de trendclaims gezet.")
+        return {"claims": len(self.claims), "statements": len(self.statements), "roles": list(self.roles),
+                "injected_error": self.injected}
+
+    # --- Validation: layer 1 (code) + layer 2 (LLM) ---------------------------------------------------
+    def validate(self) -> dict:
+        ctx = self.ctx
+        ctx.emit("validation", "start", "Laag 1: deterministische controles")
+        layer1 = T.validate_layer1(ctx, self.claims, self.statements)
+        self.errors = [i for i in layer1["issues"] if i["severity"] == "error"]
+        ctx.emit("validation", "info", f"Laag 1: {'akkoord' if layer1['pass'] else 'NIET akkoord'} — "
+                                       f"{len(self.errors)} fouten, {len(layer1['needs_more_research'])} "
+                                       "rollen kunnen aanvullend onderzocht worden.")
+        vac = ctx.latest_stats["vacancies"]
+        payload = {
+            "layer1": {"pass": layer1["pass"], "issues": layer1["issues"][:25], "checks": layer1["checks"]},
+            "research_options": layer1["needs_more_research"],
+            "roles_sufficient": [r["role_id"] for r in vac["roles"] if r["n_eff"] >= ctx.min_trend_n],
+            "coverage": {k: {f: ctx.latest_stats[k][f] for f in ("n_unique", "n_classified", "n_unclassified",
+                                                                 "duplicate_ratio_pct", "excluded")}
+                         for k in T.DATASETS},
+            "bias_notes": vac["bias_notes"], "data_mode": ctx.data_mode,
+        }
+        val_res = self.runner.run(A.AGENTS["validation"], payload, ctx,
+                                  intro="Beoordeel of de bevindingen voldoende onderbouwd zijn (laag 2).")
+        self.results["validation"].append(val_res)
+        llm_val = dict(val_res.data) if isinstance(val_res.data, dict) else {}
+        llm_val["pass"] = as_bool(llm_val.get("pass", False))
+        if "judgement" in llm_val:
+            llm_val["judgement"] = _as_text(llm_val["judgement"])
+        passed = bool(layer1["pass"] and llm_val["pass"])
+        actionable = bool(self.errors or layer1["needs_more_research"])
+        self.record.update(layer1=layer1, llm_validation=llm_val, passed=passed)
+        self.iterations.append(self.record)
+        self.final = {"claims": self.claims, "statements": self.statements, "layer1": layer1,
+                      "llm_validation": llm_val, "passed": passed}
+        stop = passed or not actionable
+        if not stop and ctx.iteration == self.max_iterations:
+            ctx.emit("orchestrator", "info", f"Maximum van {self.max_iterations} feedback-iteraties bereikt; "
+                                             "door met gevalideerde claims.")
+            stop = True
+        return {"passed": passed, "stop": stop, "layer1_pass": bool(layer1["pass"]), "llm_pass": llm_val["pass"],
+                "errors": len(self.errors), "needs_more_research": len(layer1["needs_more_research"]),
+                "iteration": ctx.iteration, "judgement": llm_val.get("judgement", "")}
+
+    # --- Orchestrator: additional research? -----------------------------------------------------------
+    def decide(self) -> dict:
+        ctx, layer1, llm_val = self.ctx, self.final["layer1"], self.final["llm_validation"]
+        options = layer1["needs_more_research"]
+        decision_res = self.runner.run(A.AGENTS["orchestrator"], {
+            "validation": {"pass": layer1["pass"], "issues": self.errors[:20],
+                           "llm_needs_more_research": llm_val.get("needs_more_research", [])},
+            "research_options": options, "iteration": ctx.iteration,
+            "remaining_iterations": self.max_iterations - ctx.iteration, "budget": EXTRA_RESEARCH_BUDGET,
+        }, ctx, intro="Bepaal of aanvullend onderzoek nodig is, en waarover.")
+        self.results["orchestrator"].append(decision_res)
+        decision = sanitize_decision(decision_res.data, options, EXTRA_RESEARCH_BUDGET)
+        self.record["decision"] = decision
+        self.queries = [{"dataset": e["dataset"], "query": ctx.taxonomy.label(e["role_id"]), "page": e["page"]}
+                        for e in decision["extra_research"]]
+        self.rerun = {s.get("agent") for s in decision["next_steps"] if s.get("action") == "rerun"}
+        if self.queries:
+            self.rerun |= {"trend", "financial"}
+        # Without new data or a trend/financial rerun, another pass would re-validate identical input
+        if not self.queries and not self.rerun & {"trend", "financial"}:
+            ctx.emit("orchestrator", "info", "Geen zinvol aanvullend onderzoek mogelijk; door naar Strategy.")
+            return {"continue": False, "queries": 0, "rerun": [], "decision": decision}
+        ctx.emit("orchestrator", "info", f"Iteratie {ctx.iteration + 1}: {len(self.queries)} extra zoekvragen, "
+                                         f"opnieuw: {', '.join(sorted(self.rerun)) or '-'}")
+        return {"continue": True, "queries": len(self.queries), "rerun": sorted(self.rerun), "decision": decision}
+
+    # --- Strategy (only validated claims) + deterministic post-check ----------------------------------
+    def advise(self) -> dict:
+        ctx, final = self.ctx, self.final
         bad_claims = {i.get("claim_id") for i in final["layer1"]["issues"] if i["severity"] == "error"}
-        valid_claims = [c for c in final["claims"] if c["claim_id"] not in bad_claims]
-        valid_ids = {c["claim_id"] for c in valid_claims}
+        self.valid_claims = [c for c in final["claims"] if c["claim_id"] not in bad_claims]
+        self.valid_ids = {c["claim_id"] for c in self.valid_claims}
         bad_statements = {i.get("statement") for i in final["layer1"]["issues"] if "statement" in i}
-        statements = [dict(s, validated=i not in bad_statements) for i, s in enumerate(final["statements"])]
+        self.statements = [dict(s, validated=i not in bad_statements) for i, s in enumerate(final["statements"])]
         # Only the key claims, without their text, keep the payload within the TPM budget; the post-check below
         # still validates against ALL valid claims.
         strategy_payload = {
-            "claims": strategy_claims(valid_claims), "rules": ctx.assumptions["rules"],
-            "question": question, "data_mode": ctx.data_mode,
+            "claims": strategy_claims(self.valid_claims), "rules": ctx.assumptions["rules"],
+            "question": self.question, "data_mode": ctx.data_mode,
             "validation_status": "gevalideerd" if final["passed"] else "niet volledig gevalideerd",
             "llm_judgement": _as_text(final["llm_validation"].get("judgement")),
         }
-        payload_chars = {"strategy": len(json.dumps(strategy_payload, ensure_ascii=False, default=str))}
+        self.payload_chars = {"strategy": len(json.dumps(strategy_payload, ensure_ascii=False, default=str))}
         advice, advice_check, rejected = {}, {"pass": False, "issues": []}, []
         for attempt in range(2):
             intro = "Stel het advies op." if attempt == 0 else \
                 "Je vorige advies faalde in de controle. Corrigeer het op basis van previous_issues."
-            res = runner.run(A.AGENTS["strategy"], strategy_payload, ctx, intro=intro)
-            results["strategy"].append(res)
+            res = self.runner.run(A.AGENTS["strategy"], strategy_payload, ctx, intro=intro)
+            self.results["strategy"].append(res)
             advice = normalise_advice(res.data)
-            advice_check = T.validate_advice(ctx, advice, valid_claims)
+            advice_check = T.validate_advice(ctx, advice, self.valid_claims)
             if advice_check["pass"]:
                 break
             strategy_payload["previous_issues"] = advice_check["issues"]
@@ -474,55 +521,92 @@ def run_qradar(runner: A.AgentRunner | None = None, backend: str | None = None, 
             rationale_ok = False
             ctx.warnings.append("Geen enkel advies doorstond de post-check; standaard 'geen advies' getoond.")
         ctx.emit("strategy", "info", f"Post-check advies: {len(recommendations)} geldig, {len(rejected)} afgewezen.")
+        emit_claim_spans(self.valid_claims, self.valid_ids, recommendations)
+        self.advice, self.advice_check, self.rejected = advice, advice_check, rejected
+        self.recommendations, self.rationale_ok, self.confidence = recommendations, rationale_ok, confidence
+        self.advised = True
+        return {"recommendations": len(recommendations), "rejected": len(rejected), "confidence": confidence,
+                "post_check_passed": bool(advice_check.get("pass"))}
 
-        emit_claim_spans(valid_claims, valid_ids, recommendations)
+    # --- consolidated report ------------------------------------------------------------------------
+    def report(self, trace_id: str | None = None, save: bool = True) -> dict:
+        if not self.advised:
+            raise RuntimeError("advise() moet vóór report() draaien")
+        ctx, final, injected = self.ctx, self.final, self.injected
         caught = None
         if injected:
-            first_issues = iterations[0]["layer1"]["issues"]
+            first_issues = self.iterations[0]["layer1"]["issues"]
             caught = {"value_error_caught": any(i.get("claim_id") == injected["value_claim"] for i in first_issues),
                       "source_error_caught": any(i.get("claim_id") == injected["source_claim"] for i in first_issues)}
-        set_attrs(run_span, **{"qradar.iterations": len(iterations), "qradar.validation.pass": final["passed"],
-                               "qradar.recommendations": len(recommendations)})
+        elapsed = round(time.perf_counter() - self.t0, 2)
+        metrics = agent_metrics(self.results)
+        report = {
+            "run_id": ctx.run_id, "started_at": self.started_at.isoformat(timespec="seconds"),
+            "finished_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "backend": self.runner.backend, "model": MODEL_DEPLOYMENT_NAME if self.runner.backend == "foundry" else None,
+            "data_mode": ctx.data_mode, "synthetic_data": ctx.data_mode == "mock", "trace_id": trace_id,
+            "question": self.question,
+            "params": {"min_trend_n": ctx.min_trend_n, "max_iterations": self.max_iterations,
+                       "page_size": ctx.analysis["page_size"], "max_pages": ctx.analysis["max_pages"],
+                       "tool_budget": ctx.tool_budget},
+            "assumptions": ctx.assumptions,
+            "iterations": self.iterations,
+            "research": {"coverage_notes": A.coverage_notes(ctx), "search_log": ctx.search_log,
+                         "records": {k: [{f: r.get(f) for f in ("id", "title", "company", "location", "posted",
+                                                                 "source", "url", "flags")}
+                                         for r in ctx.store[k].values()] for k in T.DATASETS}},
+            "vacancies": ctx.latest_stats.get("vacancies"), "tenders": ctx.latest_stats.get("tenders"),
+            "financial": {r: {k: v for k, v in ctx.financial[r].items() if k != "claims"} for r in self.roles},
+            "claims": [dict(compact_claim(c), derived_by=c["derived_by"], validated=c["claim_id"] in self.valid_ids)
+                       for c in final["claims"]],
+            "interpretation": self.statements,
+            "validation": {"passed": final["passed"], "layer1": final["layer1"], "llm": final["llm_validation"]},
+            "strategy": {"recommendations": self.recommendations, "rejected": self.rejected,
+                         "rationale": self.advice.get("rationale", "") if self.rationale_ok else
+                         "(onderbouwing afgewezen door de post-check: bevatte getallen zonder bron)",
+                         "sources": sorted({s for r in self.recommendations for s in r.get("source_ids", [])}),
+                         "confidence": self.confidence, "check": self.advice_check},
+            "demo_injected_error": dict(injected, **caught) if injected else None,
+            "metrics": {"latency_s_total": elapsed, "per_agent": metrics, "tool_calls_total": len(ctx.tool_calls),
+                        "tokens_total": sum(m["input_tokens"] + m["output_tokens"] for m in metrics.values()),
+                        "iterations": len(self.iterations),
+                        "fallbacks": sum(m["fallbacks"] for m in metrics.values()),
+                        "payload_chars": self.payload_chars},
+            "tool_calls": ctx.tool_calls, "events": ctx.events, "warnings": ctx.warnings, "approval": None,
+        }
+        ctx.emit("orchestrator", "done", f"Run {ctx.run_id} klaar in {elapsed}s")
+        if save:
+            save_report(report)
+        return report
 
-    elapsed = round(time.perf_counter() - t0, 2)
-    metrics = agent_metrics(results)
-    report = {
-        "run_id": ctx.run_id, "started_at": started_at.isoformat(timespec="seconds"),
-        "finished_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "backend": runner.backend, "model": MODEL_DEPLOYMENT_NAME if runner.backend == "foundry" else None,
-        "data_mode": ctx.data_mode, "synthetic_data": ctx.data_mode == "mock", "trace_id": trace_id,
-        "question": question,
-        "params": {"min_trend_n": ctx.min_trend_n, "max_iterations": max_iterations,
-                   "page_size": ctx.analysis["page_size"], "max_pages": ctx.analysis["max_pages"],
-                   "tool_budget": ctx.tool_budget},
-        "assumptions": ctx.assumptions,
-        "iterations": iterations,
-        "research": {"coverage_notes": A.coverage_notes(ctx), "search_log": ctx.search_log,
-                     "records": {k: [{f: r.get(f) for f in ("id", "title", "company", "location", "posted",
-                                                             "source", "url", "flags")}
-                                     for r in ctx.store[k].values()] for k in T.DATASETS}},
-        "vacancies": ctx.latest_stats.get("vacancies"), "tenders": ctx.latest_stats.get("tenders"),
-        "financial": {r: {k: v for k, v in ctx.financial[r].items() if k != "claims"} for r in roles},
-        "claims": [dict(compact_claim(c), derived_by=c["derived_by"], validated=c["claim_id"] in valid_ids)
-                   for c in final["claims"]],
-        "interpretation": statements,
-        "validation": {"passed": final["passed"], "layer1": final["layer1"], "llm": final["llm_validation"]},
-        "strategy": {"recommendations": recommendations, "rejected": rejected,
-                     "rationale": advice.get("rationale", "") if rationale_ok else
-                     "(onderbouwing afgewezen door de post-check: bevatte getallen zonder bron)",
-                     "sources": sorted({s for r in recommendations for s in r.get("source_ids", [])}),
-                     "confidence": confidence, "check": advice_check},
-        "demo_injected_error": dict(injected, **caught) if injected else None,
-        "metrics": {"latency_s_total": elapsed, "per_agent": metrics, "tool_calls_total": len(ctx.tool_calls),
-                    "tokens_total": sum(m["input_tokens"] + m["output_tokens"] for m in metrics.values()),
-                    "iterations": len(iterations), "fallbacks": sum(m["fallbacks"] for m in metrics.values()),
-                    "payload_chars": payload_chars},
-        "tool_calls": ctx.tool_calls, "events": ctx.events, "warnings": ctx.warnings, "approval": None,
-    }
-    ctx.emit("orchestrator", "done", f"Run {ctx.run_id} klaar in {elapsed}s")
-    if save:
-        save_report(report)
-    return report
+
+def run_qradar(runner: A.AgentRunner | None = None, backend: str | None = None, data_mode: str | None = None,
+               assumptions: dict | None = None, inject_error: bool = False, question: str | None = None,
+               faults: dict | None = None, on_event=None, save: bool = True) -> dict:
+    """Run one complete market-research run and return the consolidated report (dict)."""
+    run = QRadarRun(runner=runner, backend=backend, data_mode=data_mode, assumptions=assumptions,
+                    inject_error=inject_error, question=question, faults=faults, on_event=on_event)
+    with span("qradar.run", **{"qradar.run_id": run.ctx.run_id, "qradar.backend": run.runner.backend,
+                               "qradar.data_mode": run.ctx.data_mode, "qradar.inject_error": inject_error}) as run_span:
+        trace_id = current_trace_id()
+        run.begin()
+        for iteration in range(run.max_iterations + 1):
+            with span("qradar.iteration", **{"qradar.iteration": iteration}):
+                run.start_iteration(iteration)
+                run.research()
+                run.analyse_parallel()
+                run.collect()
+                if run.injected and iteration == 0:
+                    set_attrs(run_span, **{"qradar.demo.injected_error": run.injected})
+                if run.validate()["stop"]:
+                    break
+                if not run.decide()["continue"]:
+                    break
+        run.advise()
+        set_attrs(run_span, **{"qradar.iterations": len(run.iterations),
+                               "qradar.validation.pass": run.final["passed"],
+                               "qradar.recommendations": len(run.recommendations)})
+    return run.report(trace_id=trace_id, save=save)
 
 
 def save_report(report: dict) -> Path:

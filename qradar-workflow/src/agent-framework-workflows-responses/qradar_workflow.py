@@ -39,7 +39,7 @@ def _find_qradar_dir() -> Path:
     if override:
         return Path(override).resolve()
     for parent in HERE.parents:
-        if (parent / "qradar" / "challenge-1-build" / "tools.py").exists():
+        if (parent / "qradar" / "challenge-1-build" / "qradar_core" / "__init__.py").exists():
             return parent / "qradar"
     raise RuntimeError("Q-Radar niet gevonden: zet QRADAR_DIR naar de map 'qradar' van de repo.")
 
@@ -56,12 +56,12 @@ if BACKEND == "foundry":
     os.environ.setdefault("MODEL_DEPLOYMENT_NAME", os.environ["AZURE_AI_MODEL_DEPLOYMENT_NAME"])
 
 import agents as A  # noqa: E402  (Q-Radar core)
-import deploy as D  # noqa: E402
-import tools as T  # noqa: E402
+import pipeline as P  # noqa: E402
+import qradar_core as T  # noqa: E402
 
 _runner: A.AgentRunner | None = None
 _agents_checked = False
-RUNS: dict[str, D.QRadarRun] = {}   # run_id -> run; messages carry only the id, so they stay serialisable
+RUNS: dict[str, P.QRadarRun] = {}   # run_id -> run; messages carry only the id, so they stay serialisable
 
 
 def get_runner() -> A.AgentRunner:
@@ -120,7 +120,7 @@ class OrchestratorStart(Executor):
     async def start(self, message: str, ctx: WorkflowContext[Handoff]) -> None:
         options = _requested_options(message)
         await asyncio.to_thread(ensure_foundry_agents)
-        run = D.QRadarRun(runner=get_runner(), inject_error=options["inject_error"], question=options["question"])
+        run = P.QRadarRun(runner=get_runner(), inject_error=options["inject_error"], question=options["question"])
         RUNS[run.ctx.run_id] = run
         run.begin()
         await ctx.send_message(Handoff(run.ctx.run_id, self.id, {
@@ -229,7 +229,7 @@ class Strategy(Executor):
 def format_report(report: dict) -> str:
     """The final answer shown in DevUI: a compact Dutch summary (the full JSON is saved in challenge-4-deploy/runs)."""
     m = report["metrics"]
-    lines = [f"# Q-Radar marktrapport" + ("  (synthetische mock-data)" if report["synthetic_data"] else ""),
+    lines = ["# Q-Radar marktrapport" + ("  (synthetische mock-data)" if report["synthetic_data"] else ""),
              f"Run `{report['run_id']}` · backend **{report['backend']}** · data **{report['data_mode']}** · "
              f"{m['iterations']} iteratie(s) · {m['tool_calls_total']} tool-calls · {m['latency_s_total']} s", ""]
     for it in report["iterations"]:
@@ -247,9 +247,8 @@ def format_report(report: dict) -> str:
     for r in report["vacancies"]["roles"]:
         if r["n"] == 0:
             continue
-        growth = (f"{'+' if r['growth_pct'] > 0 else ''}{T.fmt_nl(r['growth_pct'])}%"
-                  if r["growth_pct"] is not None else "onvoldoende data")
-        base = next((s for s in fin.get(r["role_id"], {}).get("scenarios", []) if s["scenario"] == "base"), None)
+        growth = T.fmt_growth(r["growth_pct"])
+        base = T.base_scenario(fin.get(r["role_id"]))
         margin = f"{T.fmt_nl(base['margin_pct'])}%" if base else "n.v.t."
         lines.append(f"| {r['label']} | {T.fmt_nl(r['vraag_index'])} | {growth} | {margin} | {r['uncertainty']} |")
     lines += ["", "## Aanbevelingen (een mens keurt goed)", ""]

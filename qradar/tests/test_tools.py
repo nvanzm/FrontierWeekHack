@@ -1,10 +1,10 @@
-"""Unit tests for the deterministic core (tools.py) and the offline pipeline. Run: pytest qradar/tests -q"""
+"""Unit tests for the deterministic core (qradar_core) and the offline pipeline. Run: pytest qradar/tests -q"""
 
 import copy
 
 import pytest
 
-import tools as T
+import qradar_core as T
 
 
 def _rec(rid, title, company="Demo Bank N.V.", location="Utrecht", posted="2026-10-01", **extra):
@@ -191,9 +191,9 @@ def test_advice_check(full_ctx):
 
 def test_offline_pipeline_end_to_end_with_injected_error():
     import agents as A
-    import deploy as D
+    import pipeline as P
 
-    report = D.run_qradar(runner=A.AgentRunner("offline"), data_mode="mock", inject_error=True, save=False)
+    report = P.run_qradar(runner=A.AgentRunner("offline"), data_mode="mock", inject_error=True, save=False)
     assert report["demo_injected_error"]["value_error_caught"]
     assert report["demo_injected_error"]["source_error_caught"]
     assert report["validation"]["passed"]

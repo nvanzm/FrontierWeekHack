@@ -13,7 +13,7 @@ Pattern (same as the factory template):
     conversations.create() + responses.create(..., extra_body={"agent_reference": ...})
     manual function-call loop with FunctionCallOutput
 
-Difference with the template: every tool call goes through RunContext.call_tool (tools.py),
+Difference with the template: every tool call goes through RunContext.call_tool (qradar_core/context.py),
 which logs a call_id, enforces a tool budget and creates a trace span. In offline mode the
 same tools run, but the "LLM decisions" are replaced by deterministic rules.
 """
@@ -23,32 +23,23 @@ import hashlib
 import json
 import os
 import re
-import sys
 import time
 from dataclasses import dataclass, field
-from pathlib import Path
 from typing import Callable
 
-from dotenv import load_dotenv
+import env
 
-
-# Resolve repo root by finding .env in parent directories.
-def _find_repo_root() -> Path:
-    for parent in Path(__file__).resolve().parents:
-        if (parent / ".env").exists():
-            return parent
-    return Path(__file__).resolve().parents[2]
-
-
-REPO_ROOT = _find_repo_root()
-load_dotenv(REPO_ROOT / ".env")
+env.load_environment()
 
 PROJECT_CONNECTION_STRING = os.getenv("PROJECT_CONNECTION_STRING")
 MODEL_DEPLOYMENT_NAME = os.getenv("MODEL_DEPLOYMENT_NAME", "gpt-5.4")
 
-import tools as T  # noqa: E402  (after .env so QRADAR_* variables are visible)
-from telemetry import set_attrs, span  # noqa: E402
+import contextlib
 
+import qradar_core as T
+from agent_output import NO_ADVICE_TEXT, normalize_output  # noqa: F401
+from qradar_core.shapes import as_text, dict_list, ref_list
+from qradar_core.telemetry import set_attrs, span
 
 # =============================================================================
 # System prompts
@@ -453,136 +444,6 @@ def extract_json(text: str) -> dict | None:
     return None
 
 
-# --- Output normalisation: valid JSON can still have the wrong shape ------------------------------
-
-def _as_bool(value) -> bool:
-    """Same rule as deploy.as_bool: LLMs sometimes return "false" as a string (bool("false") is True)."""
-    if isinstance(value, bool):
-        return value
-    return str(value).strip().lower() in ("true", "1", "yes", "ja")
-
-
-def _as_list(value) -> list:
-    """null becomes [], a single item where a list is expected becomes a one-item list."""
-    if value is None:
-        return []
-    return list(value) if isinstance(value, (list, tuple)) else [value]
-
-
-def _as_text(value) -> str:
-    if value is None:
-        return ""
-    if isinstance(value, str):
-        return value
-    if isinstance(value, (list, tuple)):
-        return " ".join(t for t in map(_as_text, value) if t)
-    if isinstance(value, dict):
-        return json.dumps(value, ensure_ascii=False, default=str)
-    return str(value)
-
-
-def _as_int(value, default: int = 0) -> int:
-    if isinstance(value, str):
-        try:
-            value = float(value.strip())
-        except ValueError:
-            return default
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        return default
-    try:
-        return int(value)
-    except (ValueError, OverflowError):   # NaN / Infinity (json.loads accepts both)
-        return default
-
-
-def _id_list(value) -> list[str]:
-    """IDs are strings: dicts, numbers and empty strings inside an ID list are dropped."""
-    return [v for v in _as_list(value) if isinstance(v, str) and v.strip()]
-
-
-def _text_list(value) -> list[str]:
-    return [t for t in map(_as_text, _as_list(value)) if t]
-
-
-def _dict_list(value) -> list[dict]:
-    """A single object becomes a one-item list; items that are not objects are dropped."""
-    return [v for v in _as_list(value) if isinstance(v, dict)]
-
-
-def _opt_id(value) -> str | None:
-    return value if isinstance(value, str) and value.strip() else None
-
-
-def _norm_research(d: dict) -> dict:
-    return {**d, "queries_used": _dict_list(d.get("queries_used")), "sources": _id_list(d.get("sources")),
-            "coverage_notes": _as_text(d.get("coverage_notes"))}
-
-
-def _norm_trend(d: dict) -> dict:
-    out = {**d,
-           "interpretation": [{**st, "text": _as_text(st.get("text")), "claim_refs": _id_list(st.get("claim_refs"))}
-                              for st in _dict_list(d.get("interpretation"))],
-           "uncertainty_notes": _text_list(d.get("uncertainty_notes")),
-           "classified": _as_int(d.get("classified"))}
-    # MODE B (inline classification, read by challenge 3): only when the model returned these keys
-    if "role" in d:
-        out["role"] = _opt_id(d["role"])
-    if "skills" in d:
-        out["skills"] = _id_list(d["skills"])
-    if "seniority" in d:
-        out["seniority"] = _opt_id(d["seniority"])
-    return out
-
-
-def _norm_financial(d: dict) -> dict:
-    return {**d, "notes": _text_list(d.get("notes")), "label": _as_text(d.get("label")) or "indicatief"}
-
-
-def _norm_validation(d: dict) -> dict:
-    return {**d, "pass": _as_bool(d.get("pass", False)),
-            "issues": [{**i, "code": _as_text(i.get("code")), "message": _as_text(i.get("message"))}
-                       for i in _dict_list(d.get("issues"))],
-            "needs_more_research": [{**n, "dataset": _as_text(n.get("dataset")), "role_id": _as_text(n.get("role_id"))}
-                                    for n in _dict_list(d.get("needs_more_research"))],
-            "judgement": _as_text(d.get("judgement"))}
-
-
-def _norm_orchestrator(d: dict) -> dict:
-    return {**d,
-            "next_steps": [{**s, "agent": _as_text(s.get("agent")), "action": _as_text(s.get("action")),
-                            "reason": _as_text(s.get("reason"))} for s in _dict_list(d.get("next_steps"))],
-            "extra_research": [{**e, "dataset": _as_text(e.get("dataset")), "role_id": _as_text(e.get("role_id")),
-                                "page": _as_int(e.get("page"), 1)} for e in _dict_list(d.get("extra_research"))]}
-
-
-def _norm_strategy(d: dict) -> dict:
-    recs = [{**r, "id": _as_text(r.get("id")) or f"R{i}", "action": _as_text(r.get("action")),
-             "role_id": _opt_id(r.get("role_id")), "to_role_id": _opt_id(r.get("to_role_id")),
-             "text": _as_text(r.get("text")), "claim_refs": _id_list(r.get("claim_refs")),
-             "source_ids": _id_list(r.get("source_ids"))}
-            for i, r in enumerate(_dict_list(d.get("recommendations")), start=1)]
-    confidence = _as_text(d.get("confidence")).strip().lower()
-    return {**d, "recommendations": recs, "rationale": _as_text(d.get("rationale")),
-            "sources": _id_list(d.get("sources")),
-            "confidence": confidence if confidence in ("laag", "middel", "hoog") else "laag"}
-
-
-_NORMALIZERS = {"research": _norm_research, "trend": _norm_trend, "financial": _norm_financial,
-                "validation": _norm_validation, "orchestrator": _norm_orchestrator, "strategy": _norm_strategy}
-
-
-def normalize_output(key: str, data) -> dict:
-    """Coerce an agent's parsed JSON to the shape its consumers expect (strings instead of objects, null instead
-    of text, "false" as a string, IDs that are not strings, missing keys). Keys outside the shape are kept.
-    Raises ValueError when the output is unusable (not a JSON object), so AgentRunner.run falls back to the
-    deterministic agent. Agents without a known shape (baseline and judge in challenge 3) pass through unchanged."""
-    if not isinstance(data, dict):
-        raise ValueError("ongeldige JSON van het model" if data is None else
-                         f"JSON van het model is geen object maar {type(data).__name__}")
-    normalizer = _NORMALIZERS.get(key)
-    return normalizer(data) if normalizer else data
-
-
 # =============================================================================
 # Runner: Foundry (real agents) or offline (deterministic)
 # =============================================================================
@@ -641,10 +502,8 @@ class AgentRunner:
 
     def close(self):
         if self._openai is not None:
-            try:
+            with contextlib.suppress(Exception):
                 self._openai.close()   # AIProjectClient.close() does not close this client's connection pool
-            except Exception:
-                pass
         if self._client is not None:
             self._client.close()
         self._client = self._openai = None
@@ -653,7 +512,7 @@ class AgentRunner:
         """Create a new agent version when the agent is missing or its prompt/tools/JSON mode changed."""
         if self.backend != "foundry":
             return []
-        from azure.ai.projects.models import FunctionTool, PromptAgentDefinition
+        from azure.ai.projects.models import FunctionTool
 
         log = []
         existing = {a.name: a for a in self.client.agents.list()}
@@ -661,10 +520,8 @@ class AgentRunner:
             digest = spec_hash(spec)
             current = existing.get(spec.name)
             current_digest = None
-            try:
+            with contextlib.suppress(AttributeError):
                 current_digest = (current.versions.latest.metadata or {}).get("qradar_sha") if current else None
-            except AttributeError:
-                pass
             if current and current_digest == digest and not redeploy:
                 log.append(f"  Found existing: {spec.name} (ongewijzigd)")
                 continue
@@ -685,7 +542,10 @@ class AgentRunner:
         meta = {"qradar_sha": digest, "app": "q-radar"}   # qradar_json_mode records what was actually deployed
         if json_mode_enabled():
             try:
-                from azure.ai.projects.models import PromptAgentDefinitionTextOptions, TextResponseFormatJsonObject
+                from azure.ai.projects.models import (
+                    PromptAgentDefinitionTextOptions,
+                    TextResponseFormatJsonObject,
+                )
             except ImportError:   # SDK version without JSON-mode models: prompt-enforced JSON
                 print(f"  ⚠️  JSON-modus niet beschikbaar in deze SDK-versie voor {spec.name}; zonder verder.")
             else:
@@ -757,10 +617,9 @@ class AgentRunner:
         def count(resp):
             resp_usage = getattr(resp, "usage", None)
             for key in ("input_tokens", "output_tokens"):
-                try:
+                # a weird usage payload must not lose the answer
+                with contextlib.suppress(TypeError, ValueError, OverflowError):
                     usage[key] += int(getattr(resp_usage, key, 0) or 0)
-                except (TypeError, ValueError, OverflowError):   # a weird usage payload must not lose the answer
-                    pass
 
         def check_status(resp):
             """A failed/incomplete response (content filter, max_output_tokens, ...) is an error, not an answer."""
@@ -811,10 +670,8 @@ class AgentRunner:
             return AgentResult(spec.key, data, text, "foundry", input_tokens=usage["input_tokens"],
                                output_tokens=usage["output_tokens"])
         finally:
-            try:
+            with contextlib.suppress(Exception):
                 openai.conversations.delete(conversation_id=conversation.id)
-            except Exception:
-                pass
 
 
 def explain_foundry_error(exc: Exception) -> str:
@@ -869,8 +726,7 @@ def print_stats_table(stats: dict):
     for r in stats["roles"]:
         if r["n"] == 0:
             continue
-        growth = (f"{'+' if r['growth_pct'] > 0 else ''}{T.fmt_nl(r['growth_pct'])}%"
-                  if r["growth_pct"] is not None else "onv. data")
+        growth = T.fmt_growth(r["growth_pct"], "onv. data")
         print(f"  {r['label']:26s} {T.fmt_nl(r['n_eff']):>12s} {T.fmt_nl(r['vraag_index']):>12s} {growth:>10s}"
               f"  {r['uncertainty']}")
 
@@ -880,7 +736,7 @@ def print_stats_table(stats: dict):
 # =============================================================================
 
 def main():
-    T.ensure_utf8_console()
+    env.ensure_utf8_console()
     parser = argparse.ArgumentParser(description="Q-Radar challenge 1: Market Research + Trend Analysis")
     parser.add_argument("--offline", action="store_true", help="deterministic offline mode (no Azure)")
     parser.add_argument("--redeploy", action="store_true", help="force new agent versions in Foundry")
@@ -917,8 +773,8 @@ def main():
         ctx.call_tool("compute_demand_stats", {"dataset": kind}, agent="orchestrator")
         print_stats_table(ctx.latest_stats[kind])
     print("\n  Interpretatie (Trend Analysis Agent):")
-    for st in _dict_list((trend.data or {}).get("interpretation")):   # non-object items are skipped
-        print(f"   - {_as_text(st.get('text'))}  [{', '.join(_id_list(st.get('claim_refs')))}]")
+    for st in dict_list((trend.data or {}).get("interpretation")):   # non-object items are skipped
+        print(f"   - {as_text(st.get('text'))}  [{', '.join(ref_list(st.get('claim_refs')))}]")
 
     tokens = research.input_tokens + research.output_tokens + trend.input_tokens + trend.output_tokens
     print(f"\n✅ Klaar: {len(ctx.tool_calls)} tool-calls, {tokens} tokens, "

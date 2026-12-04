@@ -8,8 +8,7 @@ import copy
 
 import pytest
 
-import tools as T
-
+import qradar_core as T
 
 # --- ungrounded_numbers ------------------------------------------------------------------------------
 

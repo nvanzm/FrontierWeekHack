@@ -17,24 +17,15 @@ import sys
 import time
 from pathlib import Path
 
-from dotenv import load_dotenv
-
-
-# Load environment FIRST — tracing env vars must be set before SDK import
-def _find_repo_root() -> Path:
-    for parent in Path(__file__).resolve().parents:
-        if (parent / ".env").exists():
-            return parent
-    return Path(__file__).resolve().parents[2]
-
-
-env_path = _find_repo_root() / ".env"
-load_dotenv(env_path)
-
 HERE = Path(__file__).resolve().parent
 TRACES_DIR = HERE / "traces"
 sys.path.insert(0, str(HERE.parent / "challenge-1-build"))
 sys.path.insert(0, str(HERE.parent / "challenge-4-deploy"))
+
+import env
+
+# Load environment FIRST — tracing env vars must be set before SDK import
+env.load_environment()
 
 PROJECT_CONNECTION_STRING = os.getenv("PROJECT_CONNECTION_STRING")
 APPINSIGHTS_CONN_STRING = os.getenv("APPLICATIONINSIGHTS_CONNECTION_STRING")
@@ -42,7 +33,7 @@ APPINSIGHTS_CONN_STRING = os.getenv("APPLICATIONINSIGHTS_CONNECTION_STRING")
 
 def setup_tracing(local: bool):
     """Configure OpenTelemetry instrumentation and (unless --local) Azure Monitor export."""
-    import telemetry
+    from qradar_core import telemetry
 
     print("=== Setting up tracing ===")
     if local:
@@ -70,6 +61,7 @@ def run_traced_qradar(local: bool, inject_error: bool) -> dict:
     """Run the full Q-Radar pipeline; every agent, tool call and claim becomes a span."""
     import agents as A
     import deploy
+    import pipeline
 
     print("\n=== Running traced Q-Radar run ===")
     runner = A.AgentRunner("offline" if local else None)
@@ -80,7 +72,7 @@ def run_traced_qradar(local: bool, inject_error: bool) -> dict:
             except Exception as exc:   # first Foundry call: login, endpoint, role or network problems
                 print("\n❌ " + A.explain_foundry_error(exc))
                 sys.exit(1)
-        report = deploy.run_qradar(runner=runner, inject_error=inject_error,
+        report = pipeline.run_qradar(runner=runner, inject_error=inject_error,
                                    on_event=lambda e: print(f"  [iter {e['iteration']}] {e['agent']:<13s} "
                                                             f"{e['detail']}"))
     finally:
@@ -91,7 +83,7 @@ def run_traced_qradar(local: bool, inject_error: bool) -> dict:
 
 def show_claim_trail(exporter, report: dict):
     """Demo for the jury: from a claim in the advice back to the tool call that produced the number."""
-    import telemetry
+    from qradar_core import telemetry
 
     telemetry.flush()
     spans = telemetry.spans_as_dicts(exporter, report["trace_id"])
@@ -154,9 +146,7 @@ def verify_traces(local: bool, report: dict):
 
 
 def main():
-    import tools as T
-
-    T.ensure_utf8_console()
+    env.ensure_utf8_console()
     parser = argparse.ArgumentParser(description="Q-Radar challenge 2: trace a full run")
     parser.add_argument("--local", action="store_true", help="offline + local span export (no Azure)")
     parser.add_argument("--inject-error", action="store_true")

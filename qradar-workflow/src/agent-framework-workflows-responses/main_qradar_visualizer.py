@@ -21,7 +21,6 @@ import os
 
 from agent_framework.devui import serve
 from dotenv import load_dotenv
-
 from qradar_workflow import HERE, build_workflow
 
 load_dotenv(HERE / ".env")

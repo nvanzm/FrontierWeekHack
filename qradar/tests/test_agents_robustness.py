@@ -1,11 +1,9 @@
 """
 Robustness tests for agents.py with FAKE clients (no network, no Azure):
-- normalize_output: valid JSON with the wrong shape is coerced per agent, unusable output raises ValueError
 - AgentRunner.run: normalised Foundry output, and tokens of a failed attempt are kept when the fallback runs
 - JSON mode: part of spec_hash, recorded in metadata, and only an HTTP 400 falls back to non-JSON mode
 """
 
-import copy
 import dataclasses
 import json
 import sys
@@ -13,10 +11,10 @@ from types import SimpleNamespace
 
 import pytest
 from azure.core.exceptions import ClientAuthenticationError, HttpResponseError
+from samples import WELL_FORMED
 
 import agents as A
-import tools as T
-
+import qradar_core as T
 
 # =============================================================================
 # Fakes
@@ -98,154 +96,6 @@ def make_deploy_runner(agents: FakeAgents):
 
 def response_format(definition) -> str | None:
     return ((definition.as_dict().get("text") or {}).get("format") or {}).get("type")
-
-
-# =============================================================================
-# normalize_output
-# =============================================================================
-
-WELL_FORMED = {
-    "research": {"queries_used": [{"dataset": "vacancies", "query": "AI Engineer", "page": 1, "n_new": 3}],
-                 "sources": ["mock"], "coverage_notes": "Vacatures: 3 opgehaald."},
-    "trend": {"interpretation": [{"text": "Sterkste stijging: AI Engineer (+55,5%).",
-                                  "claim_refs": ["C-VAC-ai_engineer-growth"]}],
-              "uncertainty_notes": ["Synthetische data."], "classified": 4},
-    "financial": {"notes": ["Geen waarschuwingen uit estimate_margin."], "label": "indicatief"},
-    "validation": {"pass": True, "issues": [{"code": "synthetische_data", "message": "Mock-data."}],
-                   "needs_more_research": [{"dataset": "vacancies", "role_id": "ai_engineer", "reason": "n te klein"}],
-                   "judgement": "Akkoord."},
-    "orchestrator": {"next_steps": [{"agent": "trend", "action": "rerun", "reason": "Fout in claims."}],
-                     "extra_research": [{"dataset": "vacancies", "role_id": "ai_engineer", "page": 2}]},
-    "strategy": {"recommendations": [{"id": "R1", "action": "werf", "role_id": "ai_engineer", "to_role_id": None,
-                                      "text": "Werf AI Engineers.", "claim_refs": ["C-VAC-ai_engineer-growth"],
-                                      "source_ids": ["S-VAC-role.ai_engineer"]}],
-                 "rationale": "Onderbouwd.", "sources": ["S-VAC-role.ai_engineer"], "confidence": "middel"},
-}
-
-
-@pytest.mark.parametrize("key", sorted(WELL_FORMED))
-def test_well_formed_output_is_unchanged(key):
-    data = copy.deepcopy(WELL_FORMED[key])
-    assert A.normalize_output(key, data) == WELL_FORMED[key]
-    assert data == WELL_FORMED[key]   # the input is not mutated
-
-
-@pytest.mark.parametrize("data", [None, [], ["a"], "tekst", 5])
-def test_unusable_output_raises_value_error(data):
-    with pytest.raises(ValueError):
-        A.normalize_output("strategy", data)
-
-
-@pytest.mark.parametrize("key", ["baseline", "judge"])
-def test_agents_without_a_known_shape_pass_through(key):
-    data = {"groundedness": {"score": "5"}, "roles": "geen", "recommendations": {"x": 1}}
-    assert A.normalize_output(key, data) is data
-
-
-def test_research_shape():
-    out = A.normalize_output("research", {"queries_used": "AI Engineer", "sources": "mock",
-                                          "coverage_notes": None, "extra": 1})
-    assert out == {"queries_used": [], "sources": ["mock"], "coverage_notes": "", "extra": 1}
-    out = A.normalize_output("research", {"queries_used": {"dataset": "vacancies", "query": "x"},
-                                          "sources": [{"id": "mock"}, 3, "", "cache"]})
-    assert out["queries_used"] == [{"dataset": "vacancies", "query": "x"}]
-    assert out["sources"] == ["cache"] and out["coverage_notes"] == ""
-
-
-def test_trend_interpretation_shape():
-    # list of strings: dropped; single dict: wrapped
-    assert A.normalize_output("trend", {"interpretation": ["Sterke groei AI Engineer."]})["interpretation"] == []
-    single = A.normalize_output("trend", {"interpretation": {"text": "x", "claim_refs": []}})
-    assert single["interpretation"] == [{"text": "x", "claim_refs": []}]
-    out = A.normalize_output("trend", {
-        "interpretation": [{"text": None, "claim_refs": "C-VAC-ai_engineer-growth"}, "los", 7, None,
-                           {"text": ["Deel 1.", "Deel 2."], "claim_refs": [{"id": "C-1"}, 5, "C-2"]}],
-        "uncertainty_notes": "één notitie", "classified": "12"})
-    assert out["interpretation"] == [{"text": "", "claim_refs": ["C-VAC-ai_engineer-growth"]},
-                                     {"text": "Deel 1. Deel 2.", "claim_refs": ["C-2"]}]
-    assert out["uncertainty_notes"] == ["één notitie"] and out["classified"] == 12
-    assert A.normalize_output("trend", {"uncertainty_notes": [None, "a", {"b": 1}]})["uncertainty_notes"] == \
-        ["a", '{"b": 1}']
-
-
-@pytest.mark.parametrize("value,expected", [(None, 0), ("veel", 0), (True, 0), (3.9, 3), (" 4 ", 4), ([1], 0),
-                                            (float("nan"), 0), (float("inf"), 0), ("Infinity", 0)])
-def test_trend_classified_is_an_int(value, expected):
-    assert A.normalize_output("trend", {"classified": value})["classified"] == expected
-
-
-def test_trend_mode_b_classification_is_kept():
-    """challenge 3 (qradar_classify) runs the Trend Agent in MODE B and reads role/skills/seniority."""
-    out = A.normalize_output("trend", {"role": "ai_engineer", "skills": ["python", 3, {"x": 1}],
-                                       "seniority": "senior"})
-    assert (out["role"], out["skills"], out["seniority"]) == ("ai_engineer", ["python"], "senior")
-    assert out["interpretation"] == [] and out["classified"] == 0
-    out = A.normalize_output("trend", {"role": ["ai_engineer"], "skills": 3, "seniority": None})
-    assert (out["role"], out["skills"], out["seniority"]) == (None, [], None)
-    assert "role" not in A.normalize_output("trend", {"interpretation": []})
-
-
-def test_financial_shape():
-    assert A.normalize_output("financial", {"notes": "Let op", "label": None}) == \
-        {"notes": ["Let op"], "label": "indicatief"}
-    assert A.normalize_output("financial", {"notes": [None, "a", 3]})["notes"] == ["a", "3"]
-
-
-@pytest.mark.parametrize("value,expected", [("false", False), ("False", False), ("nee", False), (None, False),
-                                            ("true", True), (" TRUE ", True), ("ja", True), (1, True), (0, False),
-                                            (True, True)])
-def test_validation_pass_handles_string_booleans(value, expected):
-    assert A.normalize_output("validation", {"pass": value})["pass"] is expected
-
-
-def test_validation_shape():
-    out = A.normalize_output("validation", {
-        "issues": ["tekst", {"code": None, "message": ["a", "b"]}],
-        "needs_more_research": {"dataset": "vacancies", "role_id": None, "reason": "x"},
-        "judgement": ["Zin 1.", "Zin 2."]})
-    assert out == {"pass": False, "issues": [{"code": "", "message": "a b"}],
-                   "needs_more_research": [{"dataset": "vacancies", "role_id": "", "reason": "x"}],
-                   "judgement": "Zin 1. Zin 2."}
-
-
-def test_orchestrator_shape():
-    out = A.normalize_output("orchestrator", {
-        "next_steps": ["trend rerun", {"agent": "trend", "action": "rerun"}],
-        "extra_research": ["ai_engineer", {"dataset": "vacancies", "role_id": "ai_engineer", "page": "2"},
-                           {"dataset": "tenders", "role_id": "java_developer", "page": None}]})
-    assert out == {"next_steps": [{"agent": "trend", "action": "rerun", "reason": ""}],
-                   "extra_research": [{"dataset": "vacancies", "role_id": "ai_engineer", "page": 2},
-                                      {"dataset": "tenders", "role_id": "java_developer", "page": 1}]}
-    assert A.normalize_output("orchestrator", {}) == {"next_steps": [], "extra_research": []}
-
-
-def test_strategy_shape():
-    out = A.normalize_output("strategy", {
-        "recommendations": [{"action": "geen_advies"}, "R2",
-                            {"id": "X", "action": "monitor", "role_id": 5, "text": None,
-                             "claim_refs": "C-VAC-ai_engineer-count",
-                             "source_ids": [{"id": "S-VAC-role.ai_engineer"}, "S-VAC-role.ai_engineer"]}],
-        "rationale": None, "sources": None, "confidence": " Hoog "})
-    assert out["recommendations"] == [
-        {"id": "R1", "action": "geen_advies", "role_id": None, "to_role_id": None, "text": "", "claim_refs": [],
-         "source_ids": []},
-        {"id": "X", "action": "monitor", "role_id": None, "to_role_id": None, "text": "",
-         "claim_refs": ["C-VAC-ai_engineer-count"], "source_ids": ["S-VAC-role.ai_engineer"]}]
-    assert (out["rationale"], out["sources"], out["confidence"]) == ("", [], "hoog")
-
-
-@pytest.mark.parametrize("value,expected", [(None, "laag"), ("zeer hoog", "laag"), (3, "laag"),
-                                            ({"level": "hoog"}, "laag"), (" Middel ", "middel"), (["hoog"], "hoog")])
-def test_strategy_confidence_is_laag_middel_or_hoog(value, expected):
-    assert A.normalize_output("strategy", {"confidence": value})["confidence"] == expected
-
-
-def test_strategy_recommendations_as_a_single_object():
-    one = A.normalize_output("strategy", {"recommendations": {"action": "monitor", "text": "x"}})
-    assert [r["action"] for r in one["recommendations"]] == ["monitor"]
-    # an object keyed by id is not a recommendation: kept as one invalid item for the post-check to reject
-    keyed = A.normalize_output("strategy", {"recommendations": {"R1": {"action": "monitor"}}})
-    assert keyed["recommendations"][0]["action"] == "" and keyed["recommendations"][0]["claim_refs"] == []
 
 
 # =============================================================================
@@ -405,6 +255,7 @@ def test_challenge1_main_skips_malformed_interpretation_items(monkeypatch, capsy
     monkeypatch.setattr(sys, "argv", ["agents.py", "--offline"])
     A.main()
     out = capsys.readouterr().out
-    assert "   - Echte uitspraak.  [C-1]" in out
+    # references stay visible (as text) instead of being dropped silently
+    assert '   - Echte uitspraak.  [C-1, 2, {"id": "C-3"}]' in out
     assert "   -   [C-VAC-x]" in out
     assert "Klaar:" in out

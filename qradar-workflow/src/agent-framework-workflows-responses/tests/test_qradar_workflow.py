@@ -17,9 +17,8 @@ pytest.importorskip("agent_framework")
 os.environ["QRADAR_BACKEND"] = "offline"   # never touch Azure from a test
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from agent_framework import WorkflowViz  # noqa: E402
-
-import qradar_workflow as W  # noqa: E402
+import qradar_workflow as W
+from agent_framework import WorkflowViz
 
 
 @pytest.fixture(scope="module")
@@ -55,9 +54,9 @@ def test_graph_edges_match_the_qradar_architecture(workflow):
                  "orchestrator_decide -. conditional .-> strategy;"):
         assert edge in lines, f"edge ontbreekt: {edge}"
     # both branches fan in to ONE join node that feeds validation
-    fan_in = [l for l in lines if l.endswith("--> validation;")]
+    fan_in = [line for line in lines if line.endswith("--> validation;")]
     assert len(fan_in) == 1 and fan_in[0].startswith("fan_in__validation__")
-    joined = {l.split(" --> ")[0] for l in lines if l.endswith(fan_in[0].split(" --> ")[0] + ";")}
+    joined = {line.split(" --> ")[0] for line in lines if line.endswith(fan_in[0].split(" --> ")[0] + ";")}
     assert joined == {"trend_analysis", "financial"}
     assert mermaid.count("conditional") == 4   # the loop and the exits are the only conditional edges
 

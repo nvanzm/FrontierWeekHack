@@ -19,20 +19,11 @@ import os
 import statistics
 import sys
 from datetime import datetime, timezone
-from pathlib import Path
 
-from dotenv import load_dotenv
+import env
 
-
-def _find_repo_root() -> Path:
-    for parent in Path(__file__).resolve().parents:
-        if (parent / ".env").exists():
-            return parent
-    return Path(__file__).resolve().parents[2]
-
-
-load_dotenv(_find_repo_root() / ".env")
-import tools as T  # noqa: E402
+env.load_environment()
+import qradar_core as T
 
 TEST_QUERIES = ["data engineer", "java developer", "ai engineer"]
 
@@ -57,7 +48,7 @@ def check_adzuna(live: bool) -> dict:
     results = {}
     for query in TEST_QUERIES:
         try:
-            records, total = T._adzuna_search(query, "Nederland", 50, 1)
+            records, total = T.adzuna_search(query, "Nederland", 50, 1)
         except Exception as exc:
             results[query] = {"error": f"{type(exc).__name__}: {exc}"}
             continue
@@ -101,7 +92,7 @@ def check_tenderned(live: bool, url: str | None) -> dict:
 
 
 def main():
-    T.ensure_utf8_console()
+    env.ensure_utf8_console()
     parser = argparse.ArgumentParser(description="Q-Radar data source feasibility check")
     parser.add_argument("--live", action="store_true", help="make real external calls (uses your API keys)")
     parser.add_argument("--tenderned-url", default=None)

@@ -1,5 +1,5 @@
 """
-Robustness of tools.py against LLM output that is valid JSON with the WRONG SHAPE (strings instead of objects,
+Robustness of qradar_core against LLM output that is valid JSON with the WRONG SHAPE (strings instead of objects,
 dicts or ints inside ID lists, a single dict where a list is expected, null instead of text, ...).
 Every malformed input must give issues or errors, never an exception. Fake data only; no network.
 """
@@ -11,7 +11,7 @@ from types import SimpleNamespace
 
 import pytest
 
-import tools as T
+import qradar_core as T
 
 
 def _rec(rid, title, company="Demo Bank N.V.", location="Utrecht", posted="2026-10-01"):
@@ -61,13 +61,13 @@ def _codes(result, key=None):
 @pytest.mark.parametrize("value", [["vacancies", "tenders"], {"name": "vacancies"}, 7, True, []])
 def test_dataset_raises_value_error_for_non_text(value):
     with pytest.raises(ValueError, match="nooit samengevoegd"):
-        T._dataset(value)
+        T.parse_dataset(value)
 
 
 def test_dataset_keeps_defaults_and_aliases():
-    assert T._dataset(None) == T._dataset("") == "vacancies"
-    assert T._dataset("Inhuuropdrachten") == T._dataset("TENDERS") == "tenders"
-    assert T._dataset("vacatures") == "vacancies"
+    assert T.parse_dataset(None) == T.parse_dataset("") == "vacancies"
+    assert T.parse_dataset("Inhuuropdrachten") == T.parse_dataset("TENDERS") == "tenders"
+    assert T.parse_dataset("vacatures") == "vacancies"
 
 
 @pytest.mark.parametrize("tool, extra", [("dedupe", {}), ("get_unclassified", {}), ("compute_demand_stats", {}),
@@ -78,7 +78,7 @@ def test_tools_called_with_a_list_dataset_return_the_dutch_error(tool, extra):
     assert "nooit samengevoegd" in res["error"] and "AttributeError" not in res["error"]
     assert ctx.tool_calls[-1]["error"] == res["error"] and not ctx.latest_stats
     with pytest.raises(ValueError):   # what deploy's _dataset_of() catches when it re-reads the logged call
-        T._dataset(ctx.tool_calls[-1]["args"]["dataset"])
+        T.parse_dataset(ctx.tool_calls[-1]["args"]["dataset"])
 
 
 @pytest.mark.parametrize("args", [["vacancies"], "vacancies", 5])
@@ -330,4 +330,4 @@ def test_allowed_numbers_ignores_non_numeric_values():
                                         (None, 0, False)],
                          ids=["text", "list", "dict", "huge-int", "equal", "both-none", "one-none"])
 def test_same_value_never_raises(a, b, same):
-    assert T._same_value(a, b) is same
+    assert T.same_value(a, b) is same

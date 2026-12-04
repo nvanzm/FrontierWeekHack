@@ -1,4 +1,5 @@
-"""The first Foundry call must end in a clear message, not a raw azure-core traceback."""
+"""The deploy.py CLI: a failed first Foundry call ends in a clear message (not a raw azure-core traceback),
+Part B is optional, and the runner is always closed."""
 
 import sys
 from types import SimpleNamespace
@@ -7,6 +8,7 @@ import pytest
 
 import agents as A
 import deploy as D
+import portal_workflow as PW
 
 
 class FakeHttpError(Exception):
@@ -62,3 +64,37 @@ def test_skip_workflow_message_is_not_misleading(monkeypatch, capsys):
     monkeypatch.setattr(sys, "argv", ["deploy.py", "--offline", "--skip-workflow"])
     D.main()
     assert "--skip-workflow" in capsys.readouterr().out
+
+
+def _fake_main(monkeypatch, offline_report, run_qradar=None, create_workflow_agent=None):
+    closed = []
+    runner = SimpleNamespace(backend="foundry", close=lambda: closed.append(True))
+    monkeypatch.setattr(D.A, "AgentRunner", lambda backend=None: runner)
+    monkeypatch.setattr(D, "ensure_agents_deployed", lambda runner, redeploy=False: [])
+    monkeypatch.setattr(D, "run_qradar", run_qradar or (lambda **kwargs: offline_report))
+    if create_workflow_agent:
+        monkeypatch.setattr(D, "create_workflow_agent", create_workflow_agent)
+    monkeypatch.setattr(sys, "argv", ["deploy.py"])
+    return closed
+
+
+def test_main_reports_a_part_b_failure_and_keeps_part_a(monkeypatch, capsys, offline_run):
+    def retired(name):
+        raise RuntimeError("(UserError) workflow agents are not supported")
+
+    closed = _fake_main(monkeypatch, offline_run.report, create_workflow_agent=retired)
+    D.main()   # must not raise: Part B is optional
+    out = capsys.readouterr().out
+    assert "Q-RADAR MARKTRAPPORT" in out and "Part B (portal-workflow) is mislukt" in out
+    assert "1 december 2026" in out and "Microsoft Agent Framework" in out and PW.WORKFLOW_MIGRATION_URL in out
+    assert closed == [True]
+
+
+def test_main_closes_the_runner_when_part_a_fails(monkeypatch, offline_run):
+    def broken(**kwargs):
+        raise RuntimeError("Part A kapot")
+
+    closed = _fake_main(monkeypatch, offline_run.report, run_qradar=broken)
+    with pytest.raises(RuntimeError):
+        D.main()
+    assert closed == [True]

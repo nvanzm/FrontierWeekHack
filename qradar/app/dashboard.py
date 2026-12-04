@@ -27,10 +27,10 @@ QRADAR_DIR = APP_DIR.parent
 sys.path.insert(0, str(QRADAR_DIR / "challenge-1-build"))
 sys.path.insert(0, str(QRADAR_DIR / "challenge-4-deploy"))
 
-import agents as A  # noqa: E402  (loads .env before any Azure import)
-import deploy as D  # noqa: E402
-import telemetry  # noqa: E402
-import tools as T  # noqa: E402
+import agents as A
+import pipeline as P
+import qradar_core as T
+from qradar_core import telemetry
 
 APPROVALS_PATH = APP_DIR / "approvals.jsonl"
 MEASUREMENTS_PATH = APP_DIR / "measurements.json"
@@ -90,13 +90,6 @@ def load_approvals(run_id: str) -> list[dict]:
         return []
     rows = [json.loads(line) for line in APPROVALS_PATH.read_text(encoding="utf-8").splitlines() if line.strip()]
     return [r for r in rows if r["run_id"] == run_id]
-
-
-def fmt_growth(row: dict) -> str:
-    if row.get("growth_pct") is None:
-        return "onvoldoende data"
-    sign = "+" if row["growth_pct"] > 0 else ""
-    return f"{sign}{T.fmt_nl(row['growth_pct'])}%"
 
 
 def fmt_ci(row: dict) -> str:
@@ -197,7 +190,7 @@ if start:
     def worker():
         try:
             runner = run_backend
-            holder["report"] = D.run_qradar(runner=runner, data_mode=data_mode, assumptions=assumptions,
+            holder["report"] = P.run_qradar(runner=runner, data_mode=data_mode, assumptions=assumptions,
                                             inject_error=inject, question=question or None, on_event=events.put)
         except Exception as exc:
             holder["error"] = f"{type(exc).__name__}: {exc}"
@@ -231,7 +224,7 @@ if start:
 
 report = st.session_state.get("report")
 if report is None:
-    latest = D.RUNS_DIR / "latest.json"
+    latest = P.RUNS_DIR / "latest.json"
     st.info("Nog geen run in deze sessie. Klik links op **Start marktonderzoek**"
             + (" of laad de laatste opgeslagen run." if latest.exists() else "."))
     if latest.exists() and st.button("Laad laatste opgeslagen run"):
@@ -327,7 +320,7 @@ with tabs[1]:
     rows = [r for r in vac["roles"] if r["n"]]
     fin = report["financial"]
     chart_df = pd.DataFrame([{"Rol": r["label"], "Vraag-index": r["vraag_index"], "n (gewogen)": r["n_eff"],
-                              "Groei": fmt_growth(r), "Onzekerheid": UNCERTAINTY_LABELS[r["uncertainty"]]}
+                              "Groei": T.fmt_growth(r["growth_pct"]), "Onzekerheid": UNCERTAINTY_LABELS[r["uncertainty"]]}
                              for r in rows])
     st.subheader("Vraag-index per rol (vacatures)")
     st.caption(f"100 = meest gevraagde rol. Kleur = onzekerheid; 'hoog' betekent minder dan "
@@ -349,10 +342,9 @@ with tabs[1]:
     st.altair_chart(chart, width="stretch")
 
     table = pd.DataFrame([{
-        "Rol": r["label"], "Vraag-index": r["vraag_index"], "n (gewogen)": r["n_eff"], "Groei": fmt_growth(r),
+        "Rol": r["label"], "Vraag-index": r["vraag_index"], "n (gewogen)": r["n_eff"], "Groei": T.fmt_growth(r["growth_pct"]),
         "95%-BI groei": fmt_ci(r),
-        "Marge basis (indicatief)": next((f"{T.fmt_nl(s['margin_pct'])}%" for s in fin.get(r["role_id"], {})
-                                          .get("scenarios", []) if s["scenario"] == "base"), "n.v.t."),
+        "Marge basis (indicatief)": (f"{T.fmt_nl(base['margin_pct'])}%" if (base := T.base_scenario(fin.get(r["role_id"]))) else "n.v.t."),
         "Onzekerheid": r["uncertainty"], "Bron-ID's": ", ".join([r["stat_id"]] + r["sample_ids"][:3]),
     } for r in rows])
     st.dataframe(table, hide_index=True, width="stretch")
@@ -371,7 +363,7 @@ with tabs[2]:
     rows = [r for r in tnd["roles"] if r["n"]]
     rates = {rid: f.get("rate_context") for rid, f in report["financial"].items()}
     st.dataframe(pd.DataFrame([{
-        "Rol": r["label"], "Vraag-index": r["vraag_index"], "n": r["n_eff"], "Groei": fmt_growth(r),
+        "Rol": r["label"], "Vraag-index": r["vraag_index"], "n": r["n_eff"], "Groei": T.fmt_growth(r["growth_pct"]),
         "Mediaan max. uurtarief": (f"€{T.fmt_nl(rates[r['role_id']]['median_max_rate_eur_h'])}"
                                    if rates.get(r["role_id"]) else "—"),
         "Onzekerheid": r["uncertainty"], "Bron-ID's": ", ".join([r["stat_id"]] + r["sample_ids"][:3]),
@@ -383,7 +375,7 @@ with tabs[3]:
     for title, stats in (("Vacatures", vac), ("Inhuuropdrachten", tnd)):
         st.subheader(title)
         st.dataframe(pd.DataFrame([{"Skill": s["label"], "n (gewogen)": s["n_eff"], "% van records": s["share_pct"],
-                                    "Groei": fmt_growth(s), "Bron-ID": s["stat_id"]}
+                                    "Groei": T.fmt_growth(s["growth_pct"]), "Bron-ID": s["stat_id"]}
                                    for s in stats["skills"][:15]]), hide_index=True, width="stretch")
 
 # --- Marges ---------------------------------------------------------------------------
@@ -410,7 +402,7 @@ with tabs[4]:
         out.append(row)
     st.dataframe(pd.DataFrame(out), hide_index=True, width="stretch")
     with st.expander("Waarschuwingen van de Financial Agent"):
-        for rid, f in report["financial"].items():
+        for f in report["financial"].values():
             for w in f.get("warnings", []):
                 st.markdown(f"- **{f['label']}**: {w}")
 

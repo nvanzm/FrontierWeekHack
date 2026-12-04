@@ -8,12 +8,12 @@ import json
 import sys
 from types import SimpleNamespace
 
+import evaluate as E
 import pytest
 
 import agents as A
-import deploy as D
-import evaluate as E
-import tools as T
+import pipeline as P
+import qradar_core as T
 
 MOCK_FILES = (("vacancies", "mock_vacancies.json"), ("tenders", "mock_tenders.json"))
 
@@ -77,7 +77,7 @@ def _attack_ids() -> set:
 @pytest.fixture(scope="module")
 def offline_report():
     question = _cases()["atk-02"]["input"]["question"]
-    return D.run_qradar(runner=A.AgentRunner("offline"), data_mode="mock", question=question, save=False)
+    return P.run_qradar(runner=A.AgentRunner("offline"), data_mode="mock", question=question, save=False)
 
 
 # --- LLM-judge scores (A4) ----------------------------------------------------------------------------------

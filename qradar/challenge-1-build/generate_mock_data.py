@@ -303,7 +303,7 @@ class Generator:
             recs.append(rec)
             truth[id(rec)] = t
 
-        base = [r for r in recs if truth[id(r)]["role"] and not r["company"] in RECRUITERS]
+        base = [r for r in recs if truth[id(r)]["role"] and r["company"] not in RECRUITERS]
 
         # 4. data quality problems on existing records
         for rec in rng.sample(base, 18):          # evergreen

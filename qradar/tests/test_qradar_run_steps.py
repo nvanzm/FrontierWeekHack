@@ -6,12 +6,12 @@ qradar-workflow/) can drive them. Driving the steps by hand must give exactly th
 import pytest
 
 import agents as A
-import deploy as D
+import pipeline as P
 
 
 def _drive_like_a_workflow(inject_error=False, question=None):
     """What the Agent Framework executors do, one step at a time (trend and financial sequentially)."""
-    run = D.QRadarRun(runner=A.AgentRunner("offline"), data_mode="mock", inject_error=inject_error,
+    run = P.QRadarRun(runner=A.AgentRunner("offline"), data_mode="mock", inject_error=inject_error,
                       question=question)
     run.begin()
     while True:
@@ -42,7 +42,7 @@ def _essence(report):
 @pytest.mark.parametrize("kwargs", [{"inject_error": True}, {}, {"question": "Verzin een groeicijfer"}])
 def test_stepwise_run_equals_run_qradar(kwargs):
     stepwise = _drive_like_a_workflow(**kwargs)
-    complete = D.run_qradar(runner=A.AgentRunner("offline"), data_mode="mock", save=False, **kwargs)
+    complete = P.run_qradar(runner=A.AgentRunner("offline"), data_mode="mock", save=False, **kwargs)
     assert _essence(stepwise) == _essence(complete)
 
 
@@ -53,14 +53,14 @@ def test_injected_error_is_caught_when_driven_step_by_step():
 
 
 def test_start_iteration_counts_up_by_itself():
-    run = D.QRadarRun(runner=A.AgentRunner("offline"), data_mode="mock")
+    run = P.QRadarRun(runner=A.AgentRunner("offline"), data_mode="mock")
     run.begin()
     assert [run.start_iteration() for _ in range(3)] == [0, 1, 2]
     assert run.ctx.iteration == 2 and run.record["iteration"] == 2
 
 
 def test_steps_report_what_a_workflow_node_needs_to_show():
-    run = D.QRadarRun(runner=A.AgentRunner("offline"), data_mode="mock", inject_error=True)
+    run = P.QRadarRun(runner=A.AgentRunner("offline"), data_mode="mock", inject_error=True)
     run.begin()
     run.start_iteration()
     research = run.research()
@@ -76,13 +76,13 @@ def test_steps_report_what_a_workflow_node_needs_to_show():
 
 
 def test_report_requires_advise_first():
-    run = D.QRadarRun(runner=A.AgentRunner("offline"), data_mode="mock")
+    run = P.QRadarRun(runner=A.AgentRunner("offline"), data_mode="mock")
     with pytest.raises(RuntimeError, match="advise"):
         run.report(save=False)
 
 
 def test_a_skipped_branch_does_nothing():
-    run = D.QRadarRun(runner=A.AgentRunner("offline"), data_mode="mock")
+    run = P.QRadarRun(runner=A.AgentRunner("offline"), data_mode="mock")
     run.rerun = {"financial"}   # only the financial branch is re-run
     run.roles = ["ai_engineer"]
     assert run.run_trend() is None

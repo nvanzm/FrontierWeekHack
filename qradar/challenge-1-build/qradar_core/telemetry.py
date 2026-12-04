@@ -16,7 +16,7 @@ Span names used by Q-Radar (see challenge-2-monitor/README.md):
 """
 
 import json
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 
 try:
     from opentelemetry import trace as _otel_trace
@@ -47,10 +47,8 @@ def set_attrs(current_span, **attrs):
     if current_span is None:
         return
     for key, value in attrs.items():
-        try:
+        with suppress(Exception):
             current_span.set_attribute(key, _attr_value(value))
-        except Exception:
-            pass
 
 
 @contextmanager
@@ -100,7 +98,9 @@ def setup_tracing(azure: bool = False, connection_string: str | None = None, cap
     from opentelemetry.sdk.resources import Resource
     from opentelemetry.sdk.trace import TracerProvider
     from opentelemetry.sdk.trace.export import SimpleSpanProcessor
-    from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
+    from opentelemetry.sdk.trace.export.in_memory_span_exporter import (
+        InMemorySpanExporter,
+    )
 
     if azure:
         from azure.ai.projects.telemetry import AIProjectInstrumentor
@@ -143,12 +143,17 @@ def spans_as_dicts(exporter, trace_id: str | None = None) -> list[dict]:
         tid = format(s.context.trace_id, "032x")
         if trace_id and tid != trace_id:
             continue
-        out.append({
-            "name": s.name, "trace_id": tid, "span_id": format(s.context.span_id, "016x"),
-            "parent_id": format(s.parent.span_id, "016x") if s.parent else None,
-            "start_ns": s.start_time, "duration_ms": round((s.end_time - s.start_time) / 1e6, 2),
-            "attributes": dict(s.attributes or {}),
-        })
+        out.append(
+            {
+                "name": s.name,
+                "trace_id": tid,
+                "span_id": format(s.context.span_id, "016x"),
+                "parent_id": format(s.parent.span_id, "016x") if s.parent else None,
+                "start_ns": s.start_time,
+                "duration_ms": round((s.end_time - s.start_time) / 1e6, 2),
+                "attributes": dict(s.attributes or {}),
+            }
+        )
     out.sort(key=lambda d: d["start_ns"])
     return out
 
@@ -156,13 +161,16 @@ def spans_as_dicts(exporter, trace_id: str | None = None) -> list[dict]:
 def claim_trail(spans: list[dict], claim_id: str) -> dict | None:
     """Follow a claim span to the tool-call span that produced it and the agent span around that call."""
     by_id = {s["span_id"]: s for s in spans}
-    claim = next((s for s in spans if s["name"] == "qradar.claim"
-                  and s["attributes"].get("qradar.claim_id") == claim_id), None)
+    claim = next(
+        (s for s in spans if s["name"] == "qradar.claim" and s["attributes"].get("qradar.claim_id") == claim_id), None
+    )
     if claim is None:
         return None
     call_id = claim["attributes"].get("qradar.claim.call_id")
-    tool = next((s for s in spans if s["name"].startswith("qradar.tool.")
-                 and s["attributes"].get("qradar.call_id") == call_id), None)
+    tool = next(
+        (s for s in spans if s["name"].startswith("qradar.tool.") and s["attributes"].get("qradar.call_id") == call_id),
+        None,
+    )
     agent, cursor = None, tool
     while cursor is not None and cursor.get("parent_id"):
         cursor = by_id.get(cursor["parent_id"])

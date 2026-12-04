@@ -7,7 +7,7 @@ import json
 from types import SimpleNamespace
 
 import agents as A
-import tools as T
+import qradar_core as T
 
 
 class FakeResponses:

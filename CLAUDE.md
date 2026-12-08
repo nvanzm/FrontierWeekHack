@@ -52,7 +52,11 @@ streamlit run qradar/app/dashboard.py
 # Workflow project: run from qradar-workflow/src/agent-framework-workflows-responses/
 .venv/Scripts/python.exe -m pytest tests -q
 .venv/Scripts/python.exe main_qradar_visualizer.py   # Agent Framework DevUI on :8090
-.venv/Scripts/python.exe qradar_dashboard.py         # custom dashboard on :8091
+.venv/Scripts/python.exe qradar_dashboard.py         # custom dashboard on :8091 (serves dashboard/dist)
+# Dashboard frontend (Vite + React + TypeScript + React Flow), from .../dashboard/:
+npm install && npm run build    # build into dashboard/dist (needed once, and after frontend changes)
+npm run dev                     # hot-reload dev server, proxies /api to :8091
+npm test                        # vitest
 ```
 
 `QRADAR_BACKEND=offline|foundry` (default offline in the workflow project, `auto` in `qradar/`) chooses the backend;
@@ -89,7 +93,8 @@ from `live` -> `cache` -> `mock` (`QRADAR_DATA_MODE`); the seeded mock data in `
 **Reports.** `run.report()` returns one dict (claims, iterations, validation, strategy, metrics incl. per-agent tokens)
 and saves it to `qradar/challenge-4-deploy/runs/<run_id>.json` plus `latest.json`. The text report, the DevUI final
 output (`format_report`, plain monospace: no markdown) and the custom dashboard (`qradar_dashboard.build_view`, served
-with `dashboard/index.html` over server-sent events) are all views of that dict. Cost shown by the dashboard is an
+over server-sent events and rendered by the React app in `dashboard/src`: class-based `DashboardApi`, `DashboardStore`,
+`RunSession`, `WorkflowGraph`, `LayoutStorage`; draggable nodes with a layout persisted in localStorage) are all views of that dict. Cost shown by the dashboard is an
 assumption (`QRADAR_PRICE_IN_EUR_PER_M` / `QRADAR_PRICE_OUT_EUR_PER_M`).
 
 ## Gotchas

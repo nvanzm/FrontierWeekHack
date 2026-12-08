@@ -42,7 +42,7 @@ UNCERTAINTY_COLORS = {"light": ["#1757ac", "#257de0", "#84b9f3"], "dark": ["#9dc
 ACTION_LABELS = {"hire": ("Hire", "blue"), "upskill": ("Upskill", "violet"), "monitor": ("Monitor", "gray"),
                  "no_advice": ("No advice", "gray")}
 
-st.set_page_config(page_title="Q-Radar", page_icon="📡", layout="wide")
+st.set_page_config(page_title="Q-Radar", layout="wide")
 
 
 # =============================================================================
@@ -155,7 +155,7 @@ for _, row in edited.iterrows():
 # Header
 # =============================================================================
 
-st.title("📡 Q-Radar")
+st.title("Q-Radar")
 st.caption("Market radar for the Dutch IT labour and consultancy market — 1 orchestrator + 5 specialists. "
            "Advice is decision support: a human approves, nothing is executed automatically.")
 

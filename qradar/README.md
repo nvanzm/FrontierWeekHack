@@ -1,4 +1,4 @@
-# 📡 Scenario: Q-Radar — market radar for IT expertise (Qualogy)
+# Scenario: Q-Radar — market radar for IT expertise (Qualogy)
 
 ## Background
 

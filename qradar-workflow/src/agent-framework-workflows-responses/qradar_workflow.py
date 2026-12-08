@@ -260,7 +260,7 @@ def format_report(report: dict) -> str:
 
     last = report["iterations"][-1] if report["iterations"] else None
     ok = bool(last and last["layer1"]["pass"] and last["llm_validation"].get("pass"))
-    out = ["📡 Q-RADAR MARKET REPORT" + ("  (synthetic mock data)" if report["synthetic_data"] else ""), _RULE,
+    out = ["Q-RADAR MARKET REPORT" + ("  (synthetic mock data)" if report["synthetic_data"] else ""), _RULE,
            f"Confidence : {_CONFIDENCE.get(strat['confidence'], strat['confidence'])}",
            f"Validation : {'✅ passed' if ok else '⚠️  not fully passed'}",
            f"Run        : {m['iterations']} iterations · {m['tool_calls_total']} tool calls · {m['latency_s_total']} s "

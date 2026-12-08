@@ -106,7 +106,7 @@ Other settings: `QRADAR_DEVUI_PORT` (default 8090), `QRADAR_DEVUI_OPEN=false`, `
 
 ## Own dashboard (ChatGPT look)
 
-Besides the DevUI there is an own interface with the same workflow: `qradar_dashboard.py` + `dashboard/index.html`.
+Besides the DevUI there is an own interface with the same workflow: `qradar_dashboard.py` + the React app in `dashboard/` (build it first: `cd dashboard && npm install && npm run build`).
 You ask a question, the graph lights up node by node, then it slides up and the result appears below it:
 advice, demand per role, **tokens and cost per agent**, and the **safeguards** (input hygiene, layer 1, layer 2, post-check, human).
 

@@ -31,7 +31,7 @@ def base_scenario(financial: dict | None) -> dict | None:
 
 
 def financial_for_role(ctx: RunContext, role_id: str) -> dict:
-    """Scenarios for one role. Uses deterministic classification only, so the parallel branch is reproducible."""
+    """Scenarios for one role. Uses deterministic classification only, so every run is reproducible."""
     a, an, tax = ctx.assumptions, ctx.analysis, ctx.taxonomy
     g, role_a = a["global"], a["roles"][role_id]
     warnings = []

@@ -156,7 +156,7 @@ for _, row in edited.iterrows():
 # =============================================================================
 
 st.title("📡 Q-Radar")
-st.caption("Market radar for the Dutch IT labour and consultancy market — 1 orchestrator + 5 specialists. "
+st.caption("Market radar for the Dutch IT labour and consultancy market — 7 steps, 4 of them LLM agents. "
            "Advice is decision support: a human approves, nothing is executed automatically.")
 
 

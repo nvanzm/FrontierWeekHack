@@ -71,8 +71,17 @@ feedback loop), and the dashboards. Executors pass only small `Handoff` messages
 registered in the module-level `RUNS` dict by run id. `LAST_REPORT` holds the last finished report for the custom dashboard.
 
 **Flow.** Orchestrator (deterministic Python; the only LLM decision is "is more research needed, and on what?") ->
-Market Research -> Trend Analysis in parallel with Financial -> Validation -> (not reliable, max 2 loops) back to
-research, or Strategy -> deterministic post-check -> human approves. Nothing is executed automatically.
+Market Research -> Trend Analysis -> Financial -> Validation -> (not reliable, max 2 loops) back to research, or
+Strategy -> deterministic post-check -> human approves. Nothing is executed automatically.
+
+**Four of the seven steps call a model.** Market Research and Financial run as deterministic code
+(`agents.MarketCollector`, `QRadarRun._ensure_margins`): both were measured to add tokens and latency without
+contributing anything to the report, because their tools produce every record and every number anyway. Their
+`AgentSpec`s stay in `A.AGENTS` with unchanged prompts and `spec_hash`, so all six are still deployed, challenge 1
+still demonstrates the Market Research Agent end to end and `portal_workflow.py` still uses it. The workflow graph
+and the dashboard keep both nodes, marked as deterministic (`Step.KIND`, `kind` in the dashboard's `NODES`), because
+showing where the model is and is not used is the point. There is no parallel branch: with Financial at ~41 ms of
+deterministic work there was nothing left to overlap.
 
 **Reliability design: the LLM never produces numbers.** `search_*` tools store records in a run store and return only
 counts and IDs; statistics (pandas) and margins are computed by Python tools that emit *claims* with source IDs. Layer 1

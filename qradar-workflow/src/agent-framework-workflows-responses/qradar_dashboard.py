@@ -34,6 +34,8 @@ PAGE = Path(__file__).resolve().parent / "dashboard" / "index.html"
 PRICE_IN = float(os.getenv("QRADAR_PRICE_IN_EUR_PER_M", "2.0"))
 PRICE_OUT = float(os.getenv("QRADAR_PRICE_OUT_EUR_PER_M", "8.0"))
 
+# Every agent that can appear in a report. "research" and "financial" no longer run in the pipeline, but a
+# saved run from before that change still replays here, so their labels stay.
 AGENT_LABELS = {"orchestrator": "Orchestrator", "research": "Market Research", "trend": "Trend Analysis",
                 "financial": "Financial", "validation": "Validation", "strategy": "Strategy"}
 FLAG_LABELS = {"pii_stripped": "Personal data removed", "injection_suspected": "Prompt injection neutralised",

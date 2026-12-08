@@ -44,22 +44,61 @@ def test_graph_has_one_node_per_qradar_step(workflow):
     assert [e.id for e in workflow.get_output_executors()] == ["strategy"]
 
 
+def _edges(workflow) -> set[tuple[str, str]]:
+    """The graph as (source, target) pairs, read back from the rendered mermaid."""
+    pairs = set()
+    for line in WorkflowViz(workflow).to_mermaid().splitlines():
+        match = re.match(r"\s*(\w+)\s+(?:-->|-\.\s*conditional\s*\.->)\s+(\w+);", line)
+        if match:
+            pairs.add(match.groups())
+    return pairs
+
+
 def test_graph_edges_match_the_qradar_architecture(workflow):
     mermaid = WorkflowViz(workflow).to_mermaid()
     lines = {line.strip() for line in mermaid.splitlines()}
     for edge in ("orchestrator_start --> market_research;",
-                 "market_research --> trend_analysis;", "market_research --> financial;",      # parallel branch
+                 "market_research --> trend_analysis;",                                        # one linear chain:
+                 "trend_analysis --> financial;",                                              # financial is 41 ms
+                 "financial --> validation;",                                                  # of code to overlap
                  "validation -. conditional .-> orchestrator_decide;",                         # not reliable
                  "validation -. conditional .-> strategy;",                                    # reliable
                  "orchestrator_decide -. conditional .-> market_research;",                    # feedback loop
                  "orchestrator_decide -. conditional .-> strategy;"):
         assert edge in lines, f"missing edge: {edge}"
-    # both branches fan in to ONE join node that feeds validation
-    fan_in = [line for line in lines if line.endswith("--> validation;")]
-    assert len(fan_in) == 1 and fan_in[0].startswith("fan_in__validation__")
-    joined = {line.split(" --> ")[0] for line in lines if line.endswith(fan_in[0].split(" --> ")[0] + ";")}
-    assert joined == {"trend_analysis", "financial"}
+    assert not [line for line in lines if "fan_in" in line or "fan_out" in line]
     assert mermaid.count("conditional") == 4   # the loop and the exits are the only conditional edges
+
+
+def test_every_node_is_reachable_and_every_edge_connects_two_nodes(workflow):
+    ids = {e.id for e in workflow.get_executors_list()}
+    edges = _edges(workflow)
+    assert {node for edge in edges for node in edge} <= ids, "an edge points at a node that does not exist"
+
+    reachable, queue = set(), [workflow.get_start_executor().id]
+    while queue:
+        node = queue.pop()
+        if node in reachable:
+            continue
+        reachable.add(node)
+        queue += [target for source, target in edges if source == node]
+    assert reachable == ids, f"not reachable from the start: {sorted(ids - reachable)}"
+
+
+def test_the_graph_says_which_steps_use_a_model(workflow):
+    """Three of the seven steps run as deterministic code; the dashboard draws those differently."""
+    kinds = W.node_kinds()
+    assert kinds.keys() == {e.id for e in workflow.get_executors_list()}
+    assert set(kinds.values()) == {"llm", "code"}
+    assert [n for n, k in kinds.items() if k == "code"] == ["orchestrator_start", "market_research", "financial"]
+
+
+def test_the_dashboard_graph_has_the_same_nodes_as_the_workflow(workflow):
+    """The dashboard lights its nodes from executor_id in the progress stream, so the id sets must match."""
+    page = (Path(__file__).resolve().parents[1] / "dashboard" / "index.html").read_text(encoding="utf-8")
+    block = page[page.index("const NODES = {"):page.index("const W =")]
+    drawn = dict(re.findall(r"(\w+)\s*:\s*\{[^}]*?kind:\s*\"(llm|code)\"", block))
+    assert drawn == W.node_kinds()
 
 
 # --- request parsing -----------------------------------------------------------------------------------
@@ -119,7 +158,9 @@ def test_dashboard_view_has_tokens_cost_and_guardrails(workflow):
     run(workflow, "Start market research")
     view = D.build_view(W.LAST_REPORT)
     assert view["usage"]["cost_eur"] == 0 and view["usage"]["tokens_total"] == 0      # offline: no LLM calls
-    assert len(view["usage"]["agents"]) == 6 and len(view["roles"]) == 16
+    # four agents run: collection and margins are code now, so they report no calls at all
+    assert [a["key"] for a in view["usage"]["agents"]] == ["orchestrator", "trend", "validation", "strategy"]
+    assert len(view["roles"]) == 16
     g = view["guardrails"]
     assert g["claims_checked"] == g["claims_valid"] and g["post_check"]["n_valid"] == g["post_check"]["n_recommendations"]
     assert g["iterations"] and any(f["flag"] == "pii_stripped" for f in g["hygiene"])

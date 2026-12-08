@@ -13,7 +13,7 @@ and can back up every statement it makes.
 | 1 | **Build Agents** | Market Research Agent and Trend Analysis Agent with deterministic tools, a fixed taxonomy and a synthetic dataset with real data-quality problems |
 | 2 | **Monitor** | Tracing of a full run: every claim can be traced via `call_id` to the tool call that produced the number |
 | 3 | **Evaluate** | Hard metrics, LLM judge with its own rubric, single-agent baseline, and Coherence/Fluency in the portal |
-| 4 | **Production Workflow** | 1 orchestrator + 5 specialists in Python (parallel, feedback loop, post-check) and an attempt at a linear portal workflow (may fail because of the phase-out) |
+| 4 | **Production Workflow** | 7 steps in Python, 4 of them LLM agents (feedback loop, post-check); collection and margins run as code after we measured what each agent contributed, and an attempt at a linear portal workflow (may fail because of the phase-out) |
 | — | **Dashboard** | Streamlit: start, live progress, uncertainty, assumptions as sliders, sources, approve with a reason |
 
 ### What you practised

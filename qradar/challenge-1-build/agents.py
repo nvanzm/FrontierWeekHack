@@ -176,22 +176,8 @@ Return JSON: {"recommendations": [{"id": "R1", "action": "...", "role_id": "..."
 # =============================================================================
 
 def coverage_notes(ctx: T.RunContext) -> str:
-    parts = []
-    for kind in T.DATASETS:
-        total = len(ctx.store[kind])
-        unique, dups, conflicts = ctx.unique(kind)
-        flags = ctx.ingest_stats[kind]
-        sources = sorted({e["data_source"] for e in ctx.search_log if e["dataset"] == kind})
-        parts.append(
-            f"{T.DATASET_LABEL[kind].capitalize()}: {total} retrieved, {len(unique)} unique "
-            f"({len(dups)} duplicates, {len(conflicts)} conflicting); source: {', '.join(sources) or 'none'}; "
-            f"PII removed from {flags.get('records_with_pii', 0)} records, "
-            f"{flags.get('injection_suspected', 0)} suspected instruction(s) neutralised, "
-            f"{flags.get('evergreen', 0)} evergreen.")
-    if ctx.data_mode == "mock":
-        parts.append("NOTE: synthetic mock data (fictional companies); outcomes illustrate how the system works, "
-                     "not the market.")
-    return " ".join(parts)
+    """Thin wrapper around MarketCollector.coverage_notes(); kept for the offline research twin and challenge 1."""
+    return MarketCollector(ctx).coverage_notes()
 
 
 def offline_research(ctx: T.RunContext, payload: dict) -> dict:
@@ -392,16 +378,23 @@ def _trend_prompt() -> str:
     return TREND_PROMPT_TEMPLATE.replace("{taxonomy}", T.get_taxonomy().prompt_listing())
 
 
+# All six agents are deployed and version-hashed. Two of them — "research" and "financial" — are no longer
+# routed through by the pipeline in challenge-4-deploy: both were measured to add tokens and latency without
+# contributing anything to the report, because their tools are driven deterministically anyway (MarketCollector
+# and QRadarRun._ensure_margins). They stay here with their prompts intact: challenge 1 still demonstrates the
+# Market Research Agent end to end, portal_workflow.py still uses it, and challenge 3 can still evaluate both.
 AGENTS: dict[str, AgentSpec] = {
     "orchestrator": AgentSpec("orchestrator", "qradar-orchestrator-agent", "Orchestrator", ORCHESTRATOR_PROMPT,
                               offline=offline_orchestrator),
     # max_tool_rounds counts model turns, not calls: sized for a model that calls tools one at a time
+    # deployed and demonstrated in challenge 1; the pipeline collects through MarketCollector instead
     "research": AgentSpec("research", "qradar-market-research-agent", "Market Research Agent", RESEARCH_PROMPT,
                           tools=("search_vacancies", "search_tenders", "dedupe"), offline=offline_research,
                           max_tool_rounds=40),
     "trend": AgentSpec("trend", "qradar-trend-analysis-agent", "Trend Analysis Agent", _trend_prompt(),
                        tools=("get_unclassified", "submit_classifications", "compute_demand_stats"),
                        offline=offline_trend, max_tool_rounds=16),
+    # deployed, but the pipeline calls estimate_margin itself (QRadarRun._ensure_margins)
     "financial": AgentSpec("financial", "qradar-financial-agent", "Financial Agent", FINANCIAL_PROMPT,
                            tools=("estimate_margin",), offline=offline_financial, max_tool_rounds=14),
     "validation": AgentSpec("validation", "qradar-validation-agent", "Validation Agent", VALIDATION_PROMPT,
@@ -697,30 +690,82 @@ def explain_foundry_error(exc: Exception) -> str:
 # Helpers shared with challenge 4
 # =============================================================================
 
+class MarketCollector:
+    """
+    Collection of market records: a query list in, de-duplicated records and coverage notes out.
+
+    This is the whole research step of the pipeline, and it runs deterministically — the same three tools the
+    Market Research Agent was given (search_vacancies, search_tenders, dedupe), driven by code instead of by a
+    model. The agent specification itself stays in AGENTS: it is still deployed and still demonstrated in
+    challenge 1, but the pipeline no longer routes through it (see AGENTS below).
+    """
+
+    # Collection must always finish, so its calls carry an "orchestrator-" prefix and are exempt from the tool
+    # budget, which exists to stop a runaway model (RunContext.call_tool).
+    AGENT = "orchestrator-research"
+
+    def __init__(self, ctx: T.RunContext):
+        self.ctx = ctx
+
+    def queries(self, page: int = 1) -> list[dict]:
+        """One query per role per dataset, for a single page."""
+        return [{"dataset": kind, "query": role["label"], "page": page}
+                for kind in T.DATASETS for role in self.ctx.taxonomy.roles.values()]
+
+    def collect(self, queries: list[dict], n: int | None = None) -> list[str]:
+        """
+        Execute every query that is not in the search log yet, then de-duplicate both datasets.
+
+        De-duplication is unconditional: an iteration whose queries happen to be logged already must still
+        collapse duplicates across everything collected so far. Returns the queries this call executed.
+        """
+        ctx = self.ctx
+        done = {(e["dataset"], e["role_id"], e["page"]) for e in ctx.search_log}
+        executed = []
+        for query in queries:
+            page = query.get("page", 1)
+            role_id = ctx.taxonomy.role_for_query(query["query"])
+            if (query["dataset"], role_id, page) in done:
+                continue
+            args = {"page": page, **({"n": n} if n else {})}
+            if query["dataset"] == "vacancies":
+                ctx.call_tool("search_vacancies", {"query": query["query"], **args}, agent=self.AGENT)
+            else:
+                ctx.call_tool("search_tenders", {"keyword_or_cpv": query["query"], **args}, agent=self.AGENT)
+            executed.append(f"{query['dataset']}:{query['query']}:p{page}")
+        for kind in T.DATASETS:
+            ctx.call_tool("dedupe", {"dataset": kind}, agent=self.AGENT)
+        return executed
+
+    def coverage_notes(self) -> str:
+        """What was collected, how much of it survived hygiene and de-duplication, and from which source."""
+        ctx = self.ctx
+        parts = []
+        for kind in T.DATASETS:
+            total = len(ctx.store[kind])
+            unique, dups, conflicts = ctx.unique(kind)
+            flags = ctx.ingest_stats[kind]
+            sources = sorted({e["data_source"] for e in ctx.search_log if e["dataset"] == kind})
+            parts.append(
+                f"{T.DATASET_LABEL[kind].capitalize()}: {total} retrieved, {len(unique)} unique "
+                f"({len(dups)} duplicates, {len(conflicts)} conflicting); source: {', '.join(sources) or 'none'}; "
+                f"PII removed from {flags.get('records_with_pii', 0)} records, "
+                f"{flags.get('injection_suspected', 0)} suspected instruction(s) neutralised, "
+                f"{flags.get('evergreen', 0)} evergreen.")
+        if ctx.data_mode == "mock":
+            parts.append("NOTE: synthetic mock data (fictional companies); outcomes illustrate how the system works, "
+                         "not the market.")
+        return " ".join(parts)
+
+
 def default_queries(ctx: T.RunContext, page: int = 1) -> list[dict]:
-    return [{"dataset": kind, "query": role["label"], "page": page}
-            for kind in T.DATASETS for role in ctx.taxonomy.roles.values()]
+    """Thin wrapper around MarketCollector.queries()."""
+    return MarketCollector(ctx).queries(page)
 
 
 def run_research_guard(ctx: T.RunContext, queries: list[dict], n: int | None = None) -> list[str]:
-    """Completeness guard: execute requested searches the agent skipped (deterministic, logged)."""
-    done = {(e["dataset"], e["role_id"], e["page"]) for e in ctx.search_log}
-    missing = []
-    for q in queries:
-        role_id = ctx.taxonomy.role_for_query(q["query"])
-        if (q["dataset"], role_id, q.get("page", 1)) in done:
-            continue
-        args = {"page": q.get("page", 1), **({"n": n} if n else {})}
-        if q["dataset"] == "vacancies":
-            ctx.call_tool("search_vacancies", {"query": q["query"], **args}, agent="orchestrator-guard")
-        else:
-            ctx.call_tool("search_tenders", {"keyword_or_cpv": q["query"], **args}, agent="orchestrator-guard")
-        missing.append(f"{q['dataset']}:{q['query']}:p{q.get('page', 1)}")
-    if missing:
-        for kind in T.DATASETS:
-            ctx.call_tool("dedupe", {"dataset": kind}, agent="orchestrator-guard")
-        ctx.warnings.append(f"Market Research Agent skipped {len(missing)} search queries; executed by the guard.")
-    return missing
+    """Thin wrapper around MarketCollector.collect(); challenge 1 uses it behind the real agent."""
+    return MarketCollector(ctx).collect(queries, n)
 
 
 def print_stats_table(stats: dict):

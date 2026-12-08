@@ -8,7 +8,7 @@ a **simplified, linear workflow** in the Foundry portal.
 ## Learning goals
 
 - Deploy persistent agents (create once, new version only when the prompt or tools change)
-- Orchestrate a parallel branch and a feedback loop with a maximum in Python
+- Orchestrate a feedback loop with a maximum in Python, and measure what each agent contributes
 - Understand the difference between what the portal workflow can do and what Q-Radar needs
 - Produce one consolidation report (JSON) that the dashboard and the evaluation use
 
@@ -99,10 +99,10 @@ and the base margin; no skill claims) and the instruction not to call any tools.
 
 | | Python orchestration (`run_qradar`) | Portal workflow |
 |---|---|---|
-| Order | Research → (Trend ∥ Financial) → Validation → loop → Strategy | Linear: Research → Trend → Validation → Strategy |
+| Order | Research → Trend → Financial → Validation → loop → Strategy | Linear: Research → Trend → Validation → Strategy |
 | Tools | Yes: manual function-call loop, all tools | No: workflow steps cannot handle a function-call loop, so data inline |
 | Feedback loop | Yes, max. 2 iterations, budget enforced in code | No |
-| Financial Agent | Yes, parallel | No (margins are inline as claims) |
+| Financial step | Deterministic: `estimate_margin` per role, no model | No (margins are inline as claims) |
 | Validation | Layer 1 in code + layer 2 LLM + post-check per recommendation | Only the LLM verdict of the Validation Agent |
 | Repeatable and evaluable | Yes (deterministic main flow, report JSON) | Limited |
 | Use | The real Q-Radar, the dashboard, the evaluation | Demo of Foundry workflows and the portal trace overview |

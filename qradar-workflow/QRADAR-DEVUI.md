@@ -1,14 +1,14 @@
 # Q-Radar in the Agent Framework DevUI
 
 This adds the Q-Radar pipeline as a **Microsoft Agent Framework workflow**, so that you can see it **visually** in the DevUI:
-the nodes, the parallel branch, the feedback loop and the final report. The slogan examples (`main.py`,
+the nodes, which of them call a model, the feedback loop and the final report. The slogan examples (`main.py`,
 `main_visualizer.py`) were not changed.
 
 | File | What it does |
 |---|---|
 | `src/agent-framework-workflows-responses/qradar_workflow.py` | Builds the workflow (`build_workflow()`): 7 nodes, edges and the final report |
 | `src/agent-framework-workflows-responses/main_qradar_visualizer.py` | Starts the DevUI with that workflow (same options as your `main_visualizer.py`) |
-| `src/agent-framework-workflows-responses/tests/test_qradar_workflow.py` | 12 tests: structure of the graph and end-to-end runs |
+| `src/agent-framework-workflows-responses/tests/test_qradar_workflow.py` | 16 tests: structure of the graph and end-to-end runs |
 | `src/agent-framework-workflows-responses/requirements-qradar-devui.txt` | Extra packages (pandas, devui, pytest) |
 | `../../qradar/challenge-4-deploy/pipeline.py` | `run_qradar()` is built from separate steps in the class `QRadarRun`; this workflow calls the same steps |
 
@@ -42,25 +42,28 @@ What you see: the nodes turn green as they finish; the **Execution Timeline** sh
 flowchart TD
   orchestrator_start --> market_research
   market_research --> trend_analysis
-  market_research --> financial
-  trend_analysis --> join((fan-in))
-  financial --> join
-  join --> validation
+  trend_analysis --> financial
+  financial --> validation
   validation -. not reliable .-> orchestrator_decide
   validation -. reliable .-> strategy
   orchestrator_decide -. more research .-> market_research
   orchestrator_decide -. nothing more to do .-> strategy
 ```
 
-| Node | Q-Radar step | Call in `QRadarRun` |
-|---|---|---|
-| `orchestrator_start` | Orchestrator: set up the run, search queries for all 16 roles | `begin()` |
-| `market_research` | Market Research Agent (+ completeness guard) | `start_iteration()`, `research()` |
-| `trend_analysis` | Trend Analysis Agent, **in parallel with** `financial` | `run_trend()` |
-| `financial` | Financial Agent | `run_financial()` |
-| `validation` | Validation Agent: layer 1 (code) + layer 2 (LLM); waits for both branches (fan-in) | `collect()`, `validate()` |
-| `orchestrator_decide` | The one LLM decision: is additional research needed, and on what? | `decide()` |
-| `strategy` | Strategy Agent + post-check; delivers the report as workflow output | `advise()`, `report()` |
+| Node | Kind | Q-Radar step | Call in `QRadarRun` |
+|---|---|---|---|
+| `orchestrator_start` | code | Orchestrator: set up the run, search queries for all 16 roles | `begin()` |
+| `market_research` | code | Collection and de-duplication (`MarketCollector`) | `start_iteration()`, `research()` |
+| `trend_analysis` | **LLM** | Trend Analysis Agent | `run_trend()` |
+| `financial` | code | Indicative margins, straight from `estimate_margin` | `run_financial()` |
+| `validation` | **LLM** | Validation Agent: layer 1 (code) + layer 2 (LLM) | `collect()`, `validate()` |
+| `orchestrator_decide` | **LLM** | The one LLM decision: is additional research needed, and on what? | `decide()` |
+| `strategy` | **LLM** | Strategy Agent + post-check; delivers the report as workflow output | `advise()`, `report()` |
+
+Three nodes run as deterministic Python (`Step.KIND == "code"`). Market research and margin estimation were measured
+to contribute nothing a model had to decide — their tools produce every record and every number — so the model was
+dropped from those steps. Both agent specifications are still deployed and still demonstrated in challenge 1; the
+nodes stay in the graph, drawn with a dashed outline, so you can see where the model is actually used.
 
 The conditional edges (dotted lines) look at the `route` field of the message (`Handoff`). The nodes only pass on
 small, serialisable messages; the data itself stays in the `QRadarRun`. As a result there is no second implementation

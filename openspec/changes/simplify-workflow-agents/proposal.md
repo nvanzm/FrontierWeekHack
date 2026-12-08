@@ -27,6 +27,34 @@ argument for the design rather than an embarrassment.
 Removing an agent that earns nothing is also the thesis of Q-Radar stated in its own architecture notes — *the LLM
 never produces numbers* — applied to the orchestration layer itself.
 
+### Measured after the change
+
+One Foundry run on the same synthetic data, with the same three iterations
+(`qradar/challenge-4-deploy/runs/20261208-173900-e756fe.json`, 2026-12-08), against that baseline:
+
+| | before (`20261204-110123-51888d`) | after (`20261208-173900-e756fe`) | change |
+|---|---:|---:|---:|
+| agent calls | 16 | 10 | −37.5% |
+| tokens | 103,451 | 70,345 | **−32.0%** |
+| summed agent latency | 171.1 s | 77.0 s | −55.0% |
+| wall clock | 141.7 s | 78.4 s | −44.7% |
+| cost at € 2 / € 8 per 1M | € 0.2757 | € 0.1759 | −36.2% |
+
+Tokens per agent: Market Research 32,143 → 0, Financial 1,893 → 0, Trend 38,521 → 42,405, Strategy 19,320 →
+17,884, Validation 7,217 → 6,281, Orchestrator 4,357 → 3,775. Neither run used a fallback.
+
+Two caveats, so the number is not read as more precise than it is:
+
+- **The agents that remain vary from run to run.** A second Foundry run that same afternoon
+  (`20261208-173054-e1a9f1.json`) landed at 73,620 tokens, −28.8%. What this change removes is fixed: the 34,036
+  tokens the two agents spent, 32.9% of the baseline. The Trend Agent's classification loop then moves the total
+  by a few points either way, so the reduction sits *on* the 30% target in the spec rather than safely above it.
+- **The baseline predates the English translation** (commit `e5402e5`, 2026-12-08) and therefore ran with the
+  Dutch prompts, so a small part of the token difference is wording rather than orchestration.
+
+Offline the two versions are identical value for value — the same records, search log, claims, statistics and
+recommendations — and only `metrics.per_agent` loses its `research` and `financial` entries.
+
 ## What Changes
 
 - **Market Research Agent is removed from the production pipeline.** `QRadarRun.research()` keeps

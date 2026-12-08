@@ -6,7 +6,7 @@ Time: ~20 minutes
 
 By the end of this challenge you have:
 
-- ✅ GenAI tracing on for a **full Q-Radar run** (orchestrator + 5 specialists), not for a single test agent
+- ✅ GenAI tracing on for a **full Q-Radar run** (all 7 steps), not for a single test agent
 - ✅ Every tool call, every claim and every recommendation as a span in Application Insights
 - ✅ The **"statement → tool call"** demo: from a number in the advice back to the tool call that calculated it
 

@@ -1,14 +1,15 @@
 """
-The Q-Radar run: Orchestrator -> Market Research -> (Trend Analysis || Financial) -> Validation (layer 1 code +
+The Q-Radar run: Orchestrator -> Market Research -> Trend Analysis -> Financial -> Validation (layer 1 code +
 layer 2 LLM) -> not reliable? back to the Orchestrator (max 2 extra iterations) -> Strategy (+ a deterministic
 post-check on every recommendation) -> one consolidated report (JSON).
+
+Market Research and Financial run as deterministic code: both were measured to contribute nothing to the report
+that their tools had not already produced. Their agent specifications stay in agents.AGENTS (see the note there).
 
 QRadarRun is the run as a sequence of steps. run_qradar() drives them in a loop; the Agent Framework workflow
 (qradar-workflow/) calls the same steps from its executors, so the logic exists once.
 """
 
-import concurrent.futures
-import contextvars
 import copy
 import json
 import os
@@ -85,13 +86,6 @@ def ensure_final_stats(ctx: T.RunContext):
                  or ctx.latest_stats.get(kind, {}).get("iteration") != ctx.iteration)
         if stale:
             ctx.call_tool("compute_demand_stats", {"dataset": kind}, agent="orchestrator")
-
-
-def ensure_financial(ctx: T.RunContext, roles: list[str], rerun: bool):
-    for role in roles:
-        current = ctx.financial.get(role)
-        if current is None or (rerun and current.get("iteration") != ctx.iteration):
-            ctx.call_tool("estimate_margin", {"role_id": role}, agent="orchestrator")
 
 
 def collect_claims(ctx: T.RunContext, roles: list[str]) -> list[dict]:
@@ -188,7 +182,7 @@ class QRadarRun:
     run_qradar() drives these steps in a loop. The Microsoft Agent Framework workflow (qradar-workflow/) calls the
     SAME steps from its executors, so there is one implementation of the logic and one set of tests for both.
 
-    Order within an iteration: start_iteration -> research -> (run_trend || run_financial) -> collect -> validate
+    Order within an iteration: start_iteration -> research -> run_trend -> run_financial -> collect -> validate
     -> decide (back to start_iteration while validation is not satisfied); after the loop: advise -> report.
     """
 
@@ -199,7 +193,7 @@ class QRadarRun:
         self.ctx = T.RunContext(data_mode=data_mode, assumptions=assumptions, faults=faults,
                                 inject_error=inject_error, on_event=on_event)
         if self.runner.backend == "foundry":
-            _ = self.runner.openai  # create the client once, before the parallel branch uses it
+            _ = self.runner.openai  # create the client once, up front
         self.inject_error = inject_error
         self.question = question
         self.max_iterations = int(self.ctx.analysis["max_iterations"])
@@ -234,21 +228,22 @@ class QRadarRun:
         self.record = {"iteration": iteration, "queries": self.queries, "rerun": sorted(self.rerun)}
         return iteration
 
-    # --- Market Research --------------------------------------------------------------------------
+    # --- Market Research (deterministic) --------------------------------------------------------------
     def research(self) -> dict:
+        """
+        Collect the iteration's queries. No LLM: the measured Market Research Agent never deviated from the
+        query list computed here, and the report reads its coverage notes from the run context either way.
+        """
         ctx = self.ctx
         if self.queries:
-            res = self.runner.run(A.AGENTS["research"], {"queries": self.queries}, ctx,
-                                  intro="Collect vacancies and contract-staff tenders for the search queries in the payload.")
-            self.results["research"].append(res)
-            self.record["guard_executed"] = A.run_research_guard(ctx, self.queries)
-            research_data = normalize_output("research", _as_object(res.data))
-            self.record["coverage_notes"] = research_data["coverage_notes"] or A.coverage_notes(ctx)
+            collector = A.MarketCollector(ctx)
+            self.record["searches_executed"] = collector.collect(self.queries)
+            self.record["coverage_notes"] = collector.coverage_notes()
         self.roles = focus_roles(ctx) if ("financial" in self.rerun or not self.roles) else self.roles
         return {"queries": len(self.queries), "records": {k: len(ctx.store[k]) for k in T.DATASETS},
-                "guard_executed": self.record.get("guard_executed", []), "roles": list(self.roles)}
+                "searches_executed": self.record.get("searches_executed", []), "roles": list(self.roles)}
 
-    # --- Trend Analysis || Financial ----------------------------------------------------------------
+    # --- Trend Analysis (LLM) -> Financial (deterministic) --------------------------------------------
     def run_trend(self):
         if "trend" not in self.rerun:
             return None
@@ -258,27 +253,33 @@ class QRadarRun:
         self.trend_data = normalize_output("trend", _as_object(res.data))
         return res
 
-    def run_financial(self):
+    def _ensure_margins(self, rerun: bool) -> list[str]:
+        """
+        An indicative margin for every focus role, straight from the estimate_margin tool. Idempotent: a role
+        whose margin already belongs to this iteration is skipped, so calling this twice costs nothing.
+        """
+        estimated = []
+        for role in self.roles:
+            current = self.ctx.financial.get(role)
+            if current is None or (rerun and current.get("iteration") != self.ctx.iteration):
+                self.ctx.call_tool("estimate_margin", {"role_id": role}, agent="orchestrator")
+                estimated.append(role)
+        return estimated
+
+    def run_financial(self) -> list[str] | None:
+        """
+        Deterministic: every margin and every C-FIN claim comes from estimate_margin. The Financial Agent did
+        nothing but wrap those calls, and the report never read its answer. Returns the roles it estimated.
+        """
         if "financial" not in self.rerun or not self.roles:
             return None
-        res = self.runner.run(A.AGENTS["financial"], {"role_ids": self.roles}, self.ctx,
-                              "Calculate indicative margins for all roles in the payload.")
-        self.results["financial"].append(res)
-        return res
-
-    def analyse_parallel(self):
-        """Trend Analysis Agent and Financial Agent in parallel (trace context propagated to the threads)."""
-        with concurrent.futures.ThreadPoolExecutor(max_workers=2, thread_name_prefix="qradar") as pool:
-            futures = [pool.submit(contextvars.copy_context().run, step) for step in (self.run_trend,
-                                                                                      self.run_financial)]
-            for future in futures:
-                future.result()
+        return self._ensure_margins(rerun=True)
 
     def collect(self) -> dict:
         """Authoritative statistics and margins, claims and statements of this iteration (+ the demo error)."""
         ctx = self.ctx
         ensure_final_stats(ctx)
-        ensure_financial(ctx, self.roles, "financial" in self.rerun)
+        self._ensure_margins("financial" in self.rerun)
         self.claims = collect_claims(ctx, self.roles)
         self.statements = normalize_statements(copy.deepcopy(self.trend_data.get("interpretation")))
         if self.inject_error and ctx.iteration == 0:
@@ -471,7 +472,8 @@ def run_qradar(runner: A.AgentRunner | None = None, backend: str | None = None, 
             with span("qradar.iteration", **{"qradar.iteration": iteration}):
                 run.start_iteration(iteration)
                 run.research()
-                run.analyse_parallel()
+                run.run_trend()
+                run.run_financial()
                 run.collect()
                 if run.injected and iteration == 0:
                     set_attrs(run_span, **{"qradar.demo.injected_error": run.injected})

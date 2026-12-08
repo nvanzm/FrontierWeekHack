@@ -27,7 +27,7 @@ Build an agent system that:
 4. **Validates**: sources, numbers, sample, duplicates, injections. Not reliable? Then additional research.
 5. **Advises**: hire, upskill or monitor, each recommendation with source references. A human approves.
 
-## Architecture: 1 orchestrator + 5 specialists
+## Architecture: 7 steps, 4 of them LLM agents
 
 ```mermaid
 flowchart TD
@@ -54,7 +54,9 @@ flowchart TD
 
 **Why the orchestrator is deterministic:** this keeps the demo repeatable and evaluable. The adaptivity lives in
 one bounded LLM decision: which additional research to do, within a budget and a list of options enforced by code.
-**Trend ∥ Financial** run in parallel (threads, with trace-context propagation).
+**Market research and margin estimation run as deterministic code**, not as agents: both were measured to add
+tokens and latency without contributing anything their tools had not already produced. Both agent specifications
+stay in the registry and are still deployed and demonstrated in challenge 1.
 
 **Deviation from the template, with reason:** the records do not go through the LLM. `search_*` stores them in a
 run store and only returns counts and IDs. That is cheaper (fewer tokens), prevents invented records, and ensures
@@ -194,7 +196,7 @@ then takes about 1 second. Via **Load last saved run** you also always have a pr
 | Role | Tasks | Starting point |
 |---|---|---|
 | A: Data/tools | sources check (`check_sources.py --live`), Adzuna/TenderNed integration, cache, unit tests | `challenge-1-build/qradar_core/`, `check_sources.py`, `tests/` |
-| B: Agents/orchestration | prompts, `create_version`, tool loop, parallel branch, feedback loop | `agents.py`, `agent_output.py`, `challenge-4-deploy/pipeline.py` |
+| B: Agents/orchestration | prompts, `create_version`, tool loop, feedback loop | `agents.py`, `agent_output.py`, `challenge-4-deploy/pipeline.py` |
 | C: Evaluation | review hand labels, `evaluate.py` in Foundry, manually check judge verdicts | `challenge-3-evaluate/` |
 | D: Dashboard | Streamlit, progress, sliders, approval button | `app/dashboard.py` |
 | E: Pitch/risk | demo script, measure manual time, sources and ethics story | this README |

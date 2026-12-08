@@ -111,6 +111,12 @@ Run: 2026-12-04T10:59:41+00:00 · backend Q-Radar: **foundry** · data: syntheti
 Notes: offline, the classification is only the rule-based part (no LLM). Role accuracy on the synthetic set (100%) is circular (generator and classifier share keywords) and therefore only a smoke test. Missed duplicate types in the synthetic set: recruiter_repost. The baseline got 250 raw records (deterministic subset); its counts were compared with a recalculation by code on exactly that subset.
 <!-- RESULTS:END -->
 
+> **These Foundry figures predate the removal of the Market Research and Financial agents** (run of
+> 2026-12-04). The quality metrics are unaffected — every number in them is produced by the same tools and
+> recomputed by the same layer-1 validation — but the latency and token figures for Q-Radar are those of a run
+> with six LLM agents instead of four. Re-run `evaluate.py` against Foundry to refresh them; do not overwrite
+> this block with an `--offline` run, because the baseline column is a Foundry measurement.
+
 Agreement with the manual check of the judge: _still to be filled in (x/5)_.
 
 ## Part 2: Foundry portal (Coherence and Fluency)

@@ -1,6 +1,6 @@
 """
 Challenge 2: Monitor with Application Insights — SDK Track (Q-Radar)
-Traces a COMPLETE Q-Radar run (orchestrator + 5 specialists), not a single test agent.
+Traces a COMPLETE Q-Radar run (all 7 steps, agents and deterministic code), not a single test agent.
 
 Usage:
     python monitor.py              # Foundry agents + Azure Monitor (Application Insights)

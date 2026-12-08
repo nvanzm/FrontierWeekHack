@@ -19,7 +19,8 @@ from .telemetry import set_attrs, span
 
 
 class RunContext:
-    """All state of one Q-Radar run. Thread-safe for the parallel Trend / Financial branch."""
+    """All state of one Q-Radar run. Thread-safe: the workflow executors and the dashboard drive it from
+    worker threads."""
 
     def __init__(
         self,

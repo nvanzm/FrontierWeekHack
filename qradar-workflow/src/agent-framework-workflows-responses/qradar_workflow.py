@@ -4,10 +4,14 @@ Q-Radar as a Microsoft Agent Framework workflow, for the DevUI graph view.
 
 The graph (one node per Q-Radar step):
 
-    orchestrator_start -> market_research -> [ trend_analysis | financial ] -> validation
+    orchestrator_start -> market_research -> trend_analysis -> financial -> validation
          validation --(not reliable)--> orchestrator_decide --(more research)--> market_research   (loop, max 2x)
          validation --(reliable)------> strategy
          orchestrator_decide --(nothing more to do)--> strategy
+
+Three of these nodes run deterministically (KIND == "code"): orchestrator_start, market_research and financial.
+Collection and margin estimation were measured to contribute nothing a model had to decide, so they call their
+tools directly. The graph keeps the nodes, marked, because where the model is and is not used is the point.
 
 The nodes do NOT re-implement Q-Radar. They call the steps of `QRadarRun` (qradar/challenge-4-deploy/deploy.py),
 the same class that `run_qradar()` uses, so the logic, the validation and the unit tests are shared.
@@ -113,8 +117,24 @@ def _requested_options(text: str) -> dict[str, Any]:
 # Nodes
 # =============================================================================
 
-class OrchestratorStart(Executor):
-    """Orchestrator (part 1): read the request, create the run and the first research queries."""
+class Step(Executor):
+    """
+    One Q-Radar step as a workflow node. KIND says whether the step asks a model anything ("llm") or runs as
+    deterministic Python ("code"); the dashboard reads it to draw the two kinds of node differently.
+    """
+
+    KIND = "llm"
+
+
+def node_kinds() -> dict[str, str]:
+    """{executor id: "llm" | "code"} for every node in the workflow, for the dashboard graph."""
+    return {node.id: type(node).KIND for node in _nodes()}
+
+
+class OrchestratorStart(Step):
+    """Orchestrator (part 1): read the request, create the run and the first research queries (deterministic)."""
+
+    KIND = "code"
 
     def __init__(self):
         super().__init__(id="orchestrator_start")
@@ -132,8 +152,16 @@ class OrchestratorStart(Executor):
             "note": "Orchestrator: main flow in code; the LLM only decides on additional research."}))
 
 
-class MarketResearch(Executor):
-    """Market Research Agent: collect, de-duplicate and sanitise vacancies and contract-staff tenders."""
+class MarketResearch(Step):
+    """
+    Market research: collect, de-duplicate and sanitise vacancies and contract-staff tenders.
+
+    Runs deterministically (MarketCollector). The Market Research Agent that used to drive these three tools
+    never deviated from the query list the orchestrator computes, so the model was dropped from this step; its
+    specification is still deployed and still demonstrated in challenge 1.
+    """
+
+    KIND = "code"
 
     def __init__(self):
         super().__init__(id="market_research")
@@ -146,7 +174,7 @@ class MarketResearch(Executor):
         await ctx.send_message(Handoff(message.run_id, self.id, {"iteration": iteration, **summary}))
 
 
-class TrendAnalysis(Executor):
+class TrendAnalysis(Step):
     """Trend Analysis Agent: classify and compute demand and growth (pandas) per role and skill."""
 
     def __init__(self):
@@ -157,13 +185,20 @@ class TrendAnalysis(Executor):
         run = RUNS[message.run_id]
         result = await asyncio.to_thread(run.run_trend)
         await ctx.send_message(Handoff(message.run_id, self.id, {
-            "ran": result is not None, "backend": getattr(result, "backend", "overgeslagen"),
+            "ran": result is not None, "backend": getattr(result, "backend", "skipped"),
             "tool_calls": len(getattr(result, "tool_call_ids", []) or []),
             "statements": len((run.trend_data or {}).get("interpretation") or [])}))
 
 
-class Financial(Executor):
-    """Financial Agent: indicative margin scenarios from assumptions.json (label: indicative/assumption)."""
+class Financial(Step):
+    """
+    Indicative margin scenarios from assumptions.json (label: indicative/assumption).
+
+    Runs deterministically: every margin comes from the estimate_margin tool, which is also where the Financial
+    Agent read its numbers. All of those calls together took 41 ms in the measured run.
+    """
+
+    KIND = "code"
 
     def __init__(self):
         super().__init__(id="financial")
@@ -171,30 +206,30 @@ class Financial(Executor):
     @handler
     async def estimate(self, message: Handoff, ctx: WorkflowContext[Handoff]) -> None:
         run = RUNS[message.run_id]
-        result = await asyncio.to_thread(run.run_financial)
+        estimated = await asyncio.to_thread(run.run_financial)
         await ctx.send_message(Handoff(message.run_id, self.id, {
-            "ran": result is not None, "backend": getattr(result, "backend", "overgeslagen"),
-            "roles": list(run.roles), "tool_calls": len(getattr(result, "tool_call_ids", []) or [])}))
+            "ran": estimated is not None, "backend": "code", "roles": list(run.roles),
+            "margins_estimated": len(estimated or [])}))
 
 
-class Validation(Executor):
-    """Validation Agent: layer 1 (code recomputes every claim) + layer 2 (LLM judgement). Waits for both branches."""
+class Validation(Step):
+    """Validation Agent: layer 1 (code recomputes every claim) + layer 2 (LLM judgement)."""
 
     def __init__(self):
         super().__init__(id="validation")
 
     @handler
-    async def validate(self, messages: list[Handoff], ctx: WorkflowContext[Handoff]) -> None:
-        run = RUNS[messages[0].run_id]
+    async def validate(self, message: Handoff, ctx: WorkflowContext[Handoff]) -> None:
+        run = RUNS[message.run_id]
         collected = await asyncio.to_thread(run.collect)
         verdict = await asyncio.to_thread(run.validate)
         summary = {**{k: v for k, v in collected.items() if k != "injected_error"},
                    "demo_error_injected": bool(collected.get("injected_error")), **verdict}
-        await ctx.send_message(Handoff(messages[0].run_id, self.id, summary,
+        await ctx.send_message(Handoff(message.run_id, self.id, summary,
                                        route="advise" if verdict["stop"] else "loop"))
 
 
-class OrchestratorDecide(Executor):
+class OrchestratorDecide(Step):
     """Orchestrator (part 2): the one LLM decision - is more research needed, and on what? Code enforces the limits."""
 
     def __init__(self):
@@ -211,7 +246,7 @@ class OrchestratorDecide(Executor):
             route="research" if decision["continue"] else "advise"))
 
 
-class Strategy(Executor):
+class Strategy(Step):
     """Strategy Agent + deterministic post-check; yields the final report as the workflow output."""
 
     def __init__(self):
@@ -317,27 +352,29 @@ def format_report(report: dict) -> str:
 # The workflow
 # =============================================================================
 
+def _nodes() -> list[Step]:
+    """One node per Q-Radar step, in the order of the chain."""
+    return [OrchestratorStart(), MarketResearch(), TrendAnalysis(), Financial(), Validation(),
+            OrchestratorDecide(), Strategy()]
+
+
 def build_workflow():
-    start = OrchestratorStart()
-    research = MarketResearch()
-    trend = TrendAnalysis()
-    financial = Financial()
-    validation = Validation()
-    decide = OrchestratorDecide()
-    strategy = Strategy()
+    start, research, trend, financial, validation, decide, strategy = _nodes()
 
     return (
         WorkflowBuilder(
             name="Q-Radar",
-            description="Market radar for the Dutch IT market: 1 orchestrator + 5 specialists, with a "
-                        "parallel branch, feedback loop (max. 2x) and post-check. Type: Start market research "
-                        "(optional: --inject-error, or 'question: ...').",
+            description="Market radar for the Dutch IT market: 3 LLM agents (trend analysis, validation, "
+                        "strategy) plus an orchestrator that decides on extra research; collection and margins "
+                        "run as deterministic code. Feedback loop (max. 2x) and post-check. Type: Start market "
+                        "research (optional: --inject-error, or 'question: ...').",
             start_executor=start,
             output_executors=[strategy],
         )
         .add_edge(start, research)
-        .add_fan_out_edges(research, [trend, financial])
-        .add_fan_in_edges([trend, financial], validation)
+        .add_edge(research, trend)
+        .add_edge(trend, financial)
+        .add_edge(financial, validation)
         .add_edge(validation, decide, condition=lambda m: isinstance(m, Handoff) and m.route == "loop")
         .add_edge(validation, strategy, condition=lambda m: isinstance(m, Handoff) and m.route == "advise")
         .add_edge(decide, research, condition=lambda m: isinstance(m, Handoff) and m.route == "research")

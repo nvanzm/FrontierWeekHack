@@ -33,6 +33,7 @@ export function Composer({ store, running, initialValue = "" }: Props) {
     event?.preventDefault();
     if (!canSend) return;
     void store.start(value);
+    setValue("");
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -65,7 +66,6 @@ export function Composer({ store, running, initialValue = "" }: Props) {
             type="button"
             disabled={running}
             onClick={() => {
-              setValue(text);
               void store.start(text);
             }}
           >

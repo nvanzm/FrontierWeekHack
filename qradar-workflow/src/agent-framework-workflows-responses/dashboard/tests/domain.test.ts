@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 
-import { LayoutStorage } from "../src/domain/LayoutStorage";
 import { RunSession } from "../src/domain/RunSession";
 import { WorkflowGraph } from "../src/domain/WorkflowGraph";
 import { Formatter } from "../src/format/Formatter";
@@ -25,17 +24,11 @@ describe("WorkflowGraph", () => {
     ]);
   });
 
-  it("uses a saved position over the default one", () => {
-    const nodes = graph.toFlowNodes({}, { strategy: { x: 5, y: 6 } });
-    expect(nodes.find((n) => n.id === "strategy")?.position).toEqual({ x: 5, y: 6 });
-    expect(nodes.find((n) => n.id === "validation")?.position).toEqual({ x: 670, y: 120 });
-  });
-
-  it("copies run states into existing nodes without losing their position", () => {
-    const moved = graph.toFlowNodes({}, { strategy: { x: 9, y: 9 } });
+  it("copies run states into existing nodes without losing their measured data", () => {
+    const moved = graph.toFlowNodes({});
     const next = graph.withStates(moved, { strategy: { state: "running", runs: 2 } });
     const strategy = next.find((n) => n.id === "strategy")!;
-    expect(strategy.position).toEqual({ x: 9, y: 9 });
+    expect(strategy.position).toEqual({ x: 1060, y: 120 });
     expect(strategy.data).toMatchObject({ state: "running", runs: 2 });
     expect(next.find((n) => n.id === "financial")!.data.state).toBe("idle");
   });
@@ -72,33 +65,6 @@ describe("RunSession", () => {
     const session = RunSession.completed(["a", "b"]);
     expect(session.nodes.a.state).toBe("done");
     expect(session.isBusy()).toBe(false);
-  });
-});
-
-describe("LayoutStorage", () => {
-  function fakeStorage() {
-    const data = new Map<string, string>();
-    return {
-      getItem: (k: string) => data.get(k) ?? null,
-      setItem: (k: string, v: string) => void data.set(k, v),
-      removeItem: (k: string) => void data.delete(k),
-    };
-  }
-
-  it("saves, loads and resets positions", () => {
-    const layout = new LayoutStorage("k", fakeStorage());
-    expect(layout.load()).toEqual({});
-    layout.save({ a: { x: 1, y: 2 } });
-    expect(layout.load()).toEqual({ a: { x: 1, y: 2 } });
-    layout.reset();
-    expect(layout.load()).toEqual({});
-  });
-
-  it("survives broken stored data and a missing storage", () => {
-    const broken = fakeStorage();
-    broken.setItem("k", "{not json");
-    expect(new LayoutStorage("k", broken).load()).toEqual({});
-    expect(new LayoutStorage("k", null).load()).toEqual({});
   });
 });
 

@@ -94,7 +94,7 @@ from `live` -> `cache` -> `mock` (`QRADAR_DATA_MODE`); the seeded mock data in `
 and saves it to `qradar/challenge-4-deploy/runs/<run_id>.json` plus `latest.json`. The text report, the DevUI final
 output (`format_report`, plain monospace: no markdown) and the custom dashboard (`qradar_dashboard.build_view`, served
 over server-sent events and rendered by the React app in `dashboard/src`: class-based `DashboardApi`, `DashboardStore`,
-`RunSession`, `WorkflowGraph`, `LayoutStorage`; draggable nodes with a layout persisted in localStorage) are all views of that dict. Cost shown by the dashboard is an
+`RunSession`, `WorkflowGraph`) are all views of that dict. Cost shown by the dashboard is an
 assumption (`QRADAR_PRICE_IN_EUR_PER_M` / `QRADAR_PRICE_OUT_EUR_PER_M`).
 
 ## Gotchas

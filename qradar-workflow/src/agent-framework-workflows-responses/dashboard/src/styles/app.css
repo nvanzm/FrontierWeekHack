@@ -124,12 +124,10 @@
 .canvas .react-flow { background:transparent; --xy-edge-stroke-default:#3c3c3c; --xy-edge-stroke-width-default:2; }
 .canvas .react-flow__attribution { background:transparent; opacity:.35; }
 .canvas .react-flow__attribution a { color:#9b9b9b; }
-.react-flow__node { cursor:grab; } .react-flow__node.dragging { cursor:grabbing; }
 .react-flow__handle { opacity:0; pointer-events:none; width:6px; height:6px; min-width:0; min-height:0; }
 .react-flow__edge.conditional .react-flow__edge-path { stroke-dasharray:6 6; }
 .react-flow__edge.active .react-flow__edge-path { stroke:var(--accent); stroke-dasharray:8 6; animation:flow .6s linear infinite; }
 @keyframes flow { to { stroke-dashoffset:-14; } }
-.reset-layout { position:absolute; right:8px; top:6px; z-index:5; }
 button.ghost { background:transparent; border:1px solid var(--line); color:var(--muted); border-radius:999px; padding:3px 11px; font-size:12px; cursor:pointer; }
 button.ghost:hover { color:var(--text); border-color:#555; }
 

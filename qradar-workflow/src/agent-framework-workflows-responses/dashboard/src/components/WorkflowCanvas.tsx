@@ -9,8 +9,7 @@ import {
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import type { RunSession } from "../domain/RunSession";
-import type { LayoutStorage } from "../domain/LayoutStorage";
-import { type AgentNodeData, type PositionMap, WorkflowGraph } from "../domain/WorkflowGraph";
+import { type AgentNodeData, WorkflowGraph } from "../domain/WorkflowGraph";
 import { AgentNode } from "./AgentNode";
 
 const NODE_TYPES = { [WorkflowGraph.NODE_TYPE]: AgentNode };
@@ -18,14 +17,13 @@ const NODE_TYPES = { [WorkflowGraph.NODE_TYPE]: AgentNode };
 interface Props {
   graph: WorkflowGraph;
   session: RunSession;
-  layout: LayoutStorage;
   /** The canvas shrinks once a result is shown. */
   compact: boolean;
 }
 
-function Canvas({ graph, session, layout, compact }: Props) {
-  // The nodes live here (not derived on every render): React Flow stores what it measured and where the user dragged.
-  const [nodes, setNodes] = useState(() => graph.toFlowNodes(session.nodes, layout.load()));
+function Canvas({ graph, session, compact }: Props) {
+  // The nodes live here (not derived on every render): React Flow stores what it measured.
+  const [nodes, setNodes] = useState(() => graph.toFlowNodes(session.nodes));
   const { fitView } = useReactFlow();
 
   const edges = useMemo(() => graph.toFlowEdges(session.nodes), [graph, session]);
@@ -39,10 +37,6 @@ function Canvas({ graph, session, layout, compact }: Props) {
     [],
   );
 
-  const savePositions = useCallback(() => {
-    layout.save(Object.fromEntries(nodes.map((n) => [n.id, n.position])) as PositionMap);
-  }, [layout, nodes]);
-
   const refit = useCallback(() => void fitView({ padding: 0.12, duration: 400 }), [fitView]);
 
   // The container animates its height when the result appears; fit the graph again once that is done.
@@ -51,13 +45,6 @@ function Canvas({ graph, session, layout, compact }: Props) {
     return () => window.clearTimeout(timer);
   }, [compact, refit]);
 
-  const resetLayout = () => {
-    layout.reset();
-    const defaults = graph.defaultPositions;
-    setNodes((current) => current.map((n) => ({ ...n, position: defaults[n.id] ?? n.position })));
-    window.setTimeout(refit, 50);
-  };
-
   return (
     <div className="canvas">
       <ReactFlow
@@ -65,9 +52,8 @@ function Canvas({ graph, session, layout, compact }: Props) {
         edges={edges}
         nodeTypes={NODE_TYPES}
         onNodesChange={onNodesChange}
-        onNodeDragStop={savePositions}
         connectionMode={ConnectionMode.Loose}
-        nodesDraggable
+        nodesDraggable={false}
         nodesConnectable={false}
         elementsSelectable={false}
         panOnDrag={false}
@@ -80,9 +66,6 @@ function Canvas({ graph, session, layout, compact }: Props) {
         minZoom={0.3}
         proOptions={{ hideAttribution: true }}
       />
-      <button type="button" className="ghost reset-layout" onClick={resetLayout} title="Put the nodes back in their default place">
-        Reset layout
-      </button>
     </div>
   );
 }

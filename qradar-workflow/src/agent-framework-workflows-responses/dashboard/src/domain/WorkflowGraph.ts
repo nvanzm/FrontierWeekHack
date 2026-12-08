@@ -30,8 +30,6 @@ export interface AgentNodeData extends Record<string, unknown> {
   runs: number;
 }
 
-export type PositionMap = Record<string, { x: number; y: number }>;
-
 /**
  * The Q-Radar workflow as data: which nodes exist, where they start and how they are connected.
  * It mirrors build_workflow() in qradar_workflow.py and turns itself into React Flow nodes and edges.
@@ -72,23 +70,18 @@ export class WorkflowGraph {
     );
   }
 
-  get defaultPositions(): PositionMap {
-    return Object.fromEntries(this.nodes.map((n) => [n.id, { x: n.x, y: n.y }]));
-  }
-
   hasNode(id: string): boolean {
     return this.nodes.some((n) => n.id === id);
   }
 
-  /** React Flow nodes; `positions` (e.g. a saved layout) overrides the defaults. */
+  /** React Flow nodes at their default positions. */
   toFlowNodes(
     states: Readonly<Record<string, { state: NodeState; runs: number }>>,
-    positions: PositionMap = {},
   ): Node<AgentNodeData>[] {
     return this.nodes.map((spec) => ({
       id: spec.id,
       type: WorkflowGraph.NODE_TYPE,
-      position: positions[spec.id] ?? { x: spec.x, y: spec.y },
+      position: { x: spec.x, y: spec.y },
       data: {
         title: spec.title,
         subtitle: spec.subtitle,
@@ -99,7 +92,7 @@ export class WorkflowGraph {
     }));
   }
 
-  /** Copies the run state into existing nodes while keeping what React Flow measured and the user dragged. */
+  /** Copies the run state into existing nodes while keeping what React Flow measured. */
   withStates(
     nodes: Node<AgentNodeData>[],
     states: Readonly<Record<string, { state: NodeState; runs: number }>>,

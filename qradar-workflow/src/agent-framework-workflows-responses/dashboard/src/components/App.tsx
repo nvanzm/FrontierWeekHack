@@ -1,7 +1,6 @@
 import { useEffect, useMemo } from "react";
 
 import { DashboardApi } from "../api/DashboardApi";
-import { LayoutStorage } from "../domain/LayoutStorage";
 import { WorkflowGraph } from "../domain/WorkflowGraph";
 import { DashboardStore } from "../store/DashboardStore";
 import { useDashboard } from "../store/useDashboard";
@@ -12,7 +11,6 @@ import { WorkflowCanvas } from "./WorkflowCanvas";
 
 export function App() {
   const graph = useMemo(() => WorkflowGraph.qradar(), []);
-  const layout = useMemo(() => new LayoutStorage(), []);
   const store = useMemo(() => new DashboardStore(new DashboardApi(), graph), [graph]);
   const state = useDashboard(store);
 
@@ -48,7 +46,7 @@ export function App() {
         </div>
 
         <div className="stage">
-          <WorkflowCanvas graph={graph} session={state.session} layout={layout} compact={hasResult} />
+          <WorkflowCanvas graph={graph} session={state.session} compact={hasResult} />
           <StatusLine state={state} graph={graph} />
         </div>
 

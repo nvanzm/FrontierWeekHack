@@ -1,12 +1,12 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 
 import { DashboardApi } from "../api/DashboardApi";
+import { ScrollFocus } from "../domain/ScrollFocus";
 import { WorkflowGraph } from "../domain/WorkflowGraph";
 import { DashboardStore } from "../store/DashboardStore";
 import { useDashboard } from "../store/useDashboard";
 import { Composer } from "./Composer";
 import { ResultView } from "./result/ResultView";
-import { KindLegend } from "./KindLegend";
 import { StatusLine } from "./StatusLine";
 import { WorkflowCanvas } from "./WorkflowCanvas";
 
@@ -27,6 +27,33 @@ export function App() {
 
   const hasResult = state.phase === "done" && state.report !== null;
   const running = state.phase === "running";
+  // The workflow is largest at the very top of the page and shrinks while you scroll down to the output.
+  const stage = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!stage.current) return;
+    return new ScrollFocus().attach(stage.current);
+  }, []);
+
+  // While a run is busy the page does not scroll: everything that matters (graph, progress, tokens) is in view.
+  useEffect(() => {
+    if (!running) return;
+    window.scrollTo({ top: 0 });
+    document.documentElement.classList.add("locked");
+    return () => document.documentElement.classList.remove("locked");
+  }, [running]);
+
+  // Like a chat: when an answer arrives, end on the last output instead of staying at the top.
+  useEffect(() => {
+    if (!state.report) return;
+    const timer = window.setTimeout(
+      () => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "smooth" }),
+      250,
+    );
+    return () => window.clearTimeout(timer);
+  }, [state.report]);
+
+  const kinds = useMemo(() => (state.report ? WorkflowGraph.kindsFor(state.report.usage) : undefined), [state.report]);
+
   const phaseClass = hasResult ? "has-result" : running ? "running" : "";
 
   return (
@@ -46,10 +73,9 @@ export function App() {
           <p>Three LLM agents and an orchestrator research the Dutch IT market; collection and margins run as code. The result is advice only.</p>
         </div>
 
-        <div className="stage">
-          <WorkflowCanvas graph={graph} session={state.session} compact={hasResult} />
+        <div className="stage" ref={stage}>
+          <WorkflowCanvas graph={graph} session={state.session} kinds={kinds} />
           <StatusLine state={state} graph={graph} />
-          <KindLegend />
         </div>
 
         {state.phase === "error" && state.error && (

@@ -47,6 +47,8 @@ export interface Usage {
   tokens_out: number;
   tokens_total: number;
   agents: AgentUsage[];
+  /** Steps that ran as code in this run (no model calls); a run saved before the change has none. */
+  code_steps: { key: string; label: string }[];
   cost_eur: number;
   price_in: number;
   price_out: number;
@@ -122,3 +124,4 @@ export interface SavedRun {
   text?: string;
   error?: string;
 }
+

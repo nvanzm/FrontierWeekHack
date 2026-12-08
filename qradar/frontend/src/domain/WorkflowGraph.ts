@@ -1,6 +1,6 @@
-import type { Edge, Node } from "@xyflow/react";
+import { type Edge, MarkerType, type Node } from "@xyflow/react";
 
-import type { NodeState } from "./types";
+import type { NodeState, Usage } from "./types";
 
 /** "llm" asks a model something; "code" runs as deterministic Python (mirrors Step.KIND in qradar_workflow.py). */
 export type StepKind = "llm" | "code";
@@ -24,6 +24,8 @@ export interface EdgeSpec {
   targetSide: HandleSide;
   /** Conditional edges (the feedback loop and its exits) are drawn dashed. */
   conditional: boolean;
+  /** Short caption on the line, for the edges that need one to be understood. */
+  label?: string;
 }
 
 export interface AgentNodeData extends Record<string, unknown> {
@@ -58,7 +60,7 @@ export class WorkflowGraph {
         { id: "trend_analysis", title: "Trend Analysis", subtitle: "demand & growth", icon: "📈", kind: "llm", x: 410, y: 100 },
         { id: "financial", title: "Financial", subtitle: "margins (assumption)", icon: "💶", kind: "code", x: 615, y: 100 },
         { id: "validation", title: "Validation", subtitle: "layer 1 + layer 2", icon: "🛡️", kind: "llm", x: 820, y: 100 },
-        { id: "orchestrator_decide", title: "Orchestrator", subtitle: "more research?", icon: "🔁", kind: "llm", x: 920, y: 230 },
+        { id: "orchestrator_decide", title: "Orchestrator", subtitle: "more research?", icon: "🔁", kind: "llm", x: 820, y: 230 },
         { id: "strategy", title: "Strategy", subtitle: "advice + post-check", icon: "🎯", kind: "llm", x: 1025, y: 100 },
       ],
       [
@@ -67,11 +69,25 @@ export class WorkflowGraph {
         { source: "trend_analysis", target: "financial", sourceSide: "r", targetSide: "l", conditional: false },
         { source: "financial", target: "validation", sourceSide: "r", targetSide: "l", conditional: false },
         { source: "validation", target: "strategy", sourceSide: "r", targetSide: "l", conditional: false },
-        { source: "validation", target: "orchestrator_decide", sourceSide: "b", targetSide: "l", conditional: true },
-        { source: "orchestrator_decide", target: "strategy", sourceSide: "r", targetSide: "b", conditional: true },
-        { source: "orchestrator_decide", target: "market_research", sourceSide: "b", targetSide: "b", conditional: true },
+        { source: "validation", target: "orchestrator_decide", sourceSide: "b", targetSide: "t", conditional: true, label: "not reliable" },
+        { source: "orchestrator_decide", target: "strategy", sourceSide: "r", targetSide: "b", conditional: true, label: "enough" },
+        { source: "orchestrator_decide", target: "market_research", sourceSide: "l", targetSide: "b", conditional: true, label: "more research" },
       ],
     );
+  }
+
+  /** Report keys of the steps that run as code today; a run saved before that change has them as model agents. */
+  private static readonly CODE_STEP_KEYS: Readonly<Record<string, string>> = {
+    market_research: "research",
+    financial: "financial",
+  };
+
+  /** The kind each of those nodes had in the given run, so an old run replays the way it actually ran. */
+  static kindsFor(usage: Usage): Record<string, StepKind> {
+    const llmKeys = new Set(usage.agents.map((a) => a.key));
+    return Object.fromEntries(
+      Object.entries(WorkflowGraph.CODE_STEP_KEYS).map(([node, key]) => [node, llmKeys.has(key) ? "llm" : "code"]),
+    ) as Record<string, StepKind>;
   }
 
   hasNode(id: string): boolean {
@@ -101,10 +117,17 @@ export class WorkflowGraph {
   withStates(
     nodes: Node<AgentNodeData>[],
     states: Readonly<Record<string, { state: NodeState; runs: number }>>,
+    kinds: Readonly<Record<string, StepKind>> = {},
   ): Node<AgentNodeData>[] {
+    const defaults = new Map(this.nodes.map((n) => [n.id, n.kind]));
     return nodes.map((node) => ({
       ...node,
-      data: { ...node.data, state: states[node.id]?.state ?? "idle", runs: states[node.id]?.runs ?? 0 },
+      data: {
+        ...node.data,
+        kind: kinds[node.id] ?? defaults.get(node.id) ?? node.data.kind,
+        state: states[node.id]?.state ?? "idle",
+        runs: states[node.id]?.runs ?? 0,
+      },
     }));
   }
 
@@ -116,6 +139,10 @@ export class WorkflowGraph {
       target: e.target,
       sourceHandle: e.sourceSide,
       targetHandle: e.targetSide,
+      // Rounded right-angle lines read as a clean loop; the straight chain stays plain.
+      type: e.conditional ? "smoothstep" : "default",
+      label: e.label,
+      markerEnd: { type: MarkerType.ArrowClosed, width: 16, height: 16, color: "#4a4a4a" },
       className: [e.conditional ? "conditional" : "", states[e.target]?.state === "running" ? "active" : ""]
         .filter(Boolean)
         .join(" "),

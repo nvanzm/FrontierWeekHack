@@ -6,10 +6,10 @@ import {
   ReactFlowProvider,
   useReactFlow,
 } from "@xyflow/react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import type { RunSession } from "../domain/RunSession";
-import { type AgentNodeData, WorkflowGraph } from "../domain/WorkflowGraph";
+import { type AgentNodeData, type StepKind, WorkflowGraph } from "../domain/WorkflowGraph";
 import { AgentNode } from "./AgentNode";
 
 const NODE_TYPES = { [WorkflowGraph.NODE_TYPE]: AgentNode };
@@ -17,11 +17,11 @@ const NODE_TYPES = { [WorkflowGraph.NODE_TYPE]: AgentNode };
 interface Props {
   graph: WorkflowGraph;
   session: RunSession;
-  /** The canvas shrinks once a result is shown. */
-  compact: boolean;
+  /** Per node, how it really ran (a run saved before steps became code shows them as model agents). */
+  kinds?: Readonly<Record<string, StepKind>>;
 }
 
-function Canvas({ graph, session, compact }: Props) {
+function Canvas({ graph, session, kinds }: Props) {
   // The nodes live here (not derived on every render): React Flow stores what it measured.
   const [nodes, setNodes] = useState(() => graph.toFlowNodes(session.nodes));
   const { fitView } = useReactFlow();
@@ -29,24 +29,28 @@ function Canvas({ graph, session, compact }: Props) {
   const edges = useMemo(() => graph.toFlowEdges(session.nodes), [graph, session]);
 
   useEffect(() => {
-    setNodes((current) => graph.withStates(current, session.nodes));
-  }, [graph, session]);
+    setNodes((current) => graph.withStates(current, session.nodes, kinds));
+  }, [graph, session, kinds]);
 
   const onNodesChange = useCallback(
     (changes: NodeChangeset<Node<AgentNodeData>>) => setNodes((current) => changes.applyTo(current)),
     [],
   );
 
-  const refit = useCallback(() => void fitView({ padding: 0.12, duration: 400 }), [fitView]);
+  const container = useRef<HTMLDivElement>(null);
 
-  // The container animates its height when the result appears; fit the graph again once that is done.
+  // Keep the whole graph visible and centred whenever the container changes size (window resize, the stage
+  // shrinking while the page scrolls). No animation: it has to follow the scroll.
   useEffect(() => {
-    const timer = window.setTimeout(refit, 750);
-    return () => window.clearTimeout(timer);
-  }, [compact, refit]);
+    const element = container.current;
+    if (!element) return;
+    const observer = new ResizeObserver(() => void fitView({ padding: 0.04, duration: 0 }));
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [fitView]);
 
   return (
-    <div className="canvas">
+    <div className="canvas" ref={container}>
       <ReactFlow
         nodes={nodes}
         edges={edges}
@@ -62,7 +66,7 @@ function Canvas({ graph, session, compact }: Props) {
         zoomOnDoubleClick={false}
         preventScrolling={false}
         fitView
-        fitViewOptions={{ padding: 0.12 }}
+        fitViewOptions={{ padding: 0.04 }}
         minZoom={0.3}
         proOptions={{ hideAttribution: true }}
       />

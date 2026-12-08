@@ -35,7 +35,7 @@ export function StatusLine({ state, graph }: { state: DashboardState; graph: Wor
     );
   }
   return (
-    <div className="status" role="status" aria-live="polite">
+    <div className={`status${state.phase === "running" ? " running" : ""}`} role="status" aria-live="polite">
       {content}
     </div>
   );

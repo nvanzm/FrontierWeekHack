@@ -159,8 +159,10 @@ def test_dashboard_view_has_tokens_cost_and_guardrails(workflow):
     assert view["usage"]["cost_eur"] == 0 and view["usage"]["tokens_total"] == 0      # offline: no LLM calls
     # four agents run: collection and margins are code now, so they report no calls at all
     assert [a["key"] for a in view["usage"]["agents"]] == ["orchestrator", "trend", "validation", "strategy"]
+    assert [c["key"] for c in view["usage"]["code_steps"]] == ["research", "financial"]   # shown as "code, no tokens"
     assert len(view["roles"]) == 16
     g = view["guardrails"]
     assert g["claims_checked"] == g["claims_valid"] and g["post_check"]["n_valid"] == g["post_check"]["n_recommendations"]
     assert g["iterations"] and any(f["flag"] == "pii_stripped" for f in g["hygiene"])
     assert not re.search(r"[a-z]+_[a-z]+engineer", view["rationale"] + " ".join(r["text"] for r in view["recommendations"]))
+

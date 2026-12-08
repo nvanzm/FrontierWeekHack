@@ -72,7 +72,7 @@ export class DashboardStore {
       reportText: "",
       error: null,
       startedAt: Date.now(),
-    });
+      });
     try {
       await this.api.streamRun(message.trim(), (event) => this.handle(event));
       if (this.state.phase === "running") this.fail("The connection closed before the run finished.");

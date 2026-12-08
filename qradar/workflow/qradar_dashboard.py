@@ -62,6 +62,9 @@ class ReportViewBuilder:
     # saved run from before that change still replays here, so their labels stay.
     AGENT_LABELS = {"orchestrator": "Orchestrator", "research": "Market Research", "trend": "Trend Analysis",
                     "financial": "Financial", "validation": "Validation", "strategy": "Strategy"}
+    # Steps that run as plain code in the current pipeline. They report no model calls, so a run shows them as
+    # "code, no tokens" rows; a run saved before they became code has them in per_agent and shows real tokens.
+    CODE_STEPS = {"research": "Market Research", "financial": "Financial"}
     FLAG_LABELS = {"pii_stripped": "Personal data removed", "injection_suspected": "Prompt injection neutralised",
                    "evergreen": "Evergreen vacancy down-weighted", "recruiter": "Recruiter repost down-weighted",
                    "salary_rejected": "Unrealistic salary rejected", "rate_rejected": "Unrealistic rate rejected",
@@ -114,8 +117,10 @@ class ReportViewBuilder:
                            "tool_calls": m["tool_calls"], "fallbacks": m["fallbacks"], "backend": m["backend"],
                            "cost_eur": self._prices.cost(m["input_tokens"], m["output_tokens"])})
         metrics = report["metrics"]
+        code_steps = [{"key": key, "label": label} for key, label in self.CODE_STEPS.items()
+                      if key not in report["metrics"]["per_agent"]]
         return {"tokens_in": tokens_in, "tokens_out": tokens_out, "tokens_total": tokens_in + tokens_out,
-                "agents": agents, "cost_eur": self._prices.cost(tokens_in, tokens_out),
+                "agents": agents, "code_steps": code_steps, "cost_eur": self._prices.cost(tokens_in, tokens_out),
                 "price_in": self._prices.input_per_m, "price_out": self._prices.output_per_m,
                 "latency_s": metrics["latency_s_total"], "tool_calls": metrics["tool_calls_total"],
                 "iterations": metrics["iterations"], "fallbacks": metrics["fallbacks"]}

@@ -1,9 +1,0 @@
-# Q-Radar runtime artefacts (the repo-root .gitignore already ignores .env)
-.env
-challenge-4-deploy/runs/
-challenge-2-monitor/traces/
-challenge-3-evaluate/results/latest.json
-challenge-1-build/data/cache/*.json
-challenge-1-build/data/source_check.json
-app/approvals.jsonl
-.pytest_cache/

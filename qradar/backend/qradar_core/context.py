@@ -28,7 +28,6 @@ class RunContext:
         assumptions: dict | None = None,
         faults: dict | None = None,
         tool_budget: int | None = None,
-        inject_error: bool = False,
         on_event=None,
     ):
         self.run_id = run_id or datetime.now().strftime("%Y%m%d-%H%M%S-") + uuid.uuid4().hex[:6]
@@ -38,7 +37,6 @@ class RunContext:
         self.assumptions = copy.deepcopy(assumptions) if assumptions else load_assumptions()
         self.faults = dict(faults or {})
         self.tool_budget = int(tool_budget or os.getenv("QRADAR_MAX_TOOL_CALLS") or 200)
-        self.inject_error = inject_error
         self.on_event = on_event
         self.taxonomy = get_taxonomy()
         self.store: dict[str, dict[str, dict]] = {k: {} for k in DATASETS}
@@ -121,7 +119,7 @@ class RunContext:
             finally:
                 self._tls.call_id = previous
             entry["duration_ms"] = round((time.perf_counter() - started) * 1000, 1)
-            entry["result_summary"] = _summarize(result)
+            entry["result_summary"] = self._summarize(result)
             entry["error"] = result.get("error") if isinstance(result, dict) else None
             set_attrs(
                 sp, **{"qradar.tool.result": entry["result_summary"], "qradar.tool.duration_ms": entry["duration_ms"]}
@@ -166,17 +164,18 @@ class RunContext:
             }
         return det
 
-
-def _summarize(result) -> dict:
-    """A compact, loggable view of a tool result (long texts cut, lists as a count)."""
-    if not isinstance(result, dict):
-        return {"type": type(result).__name__}
-    out = {}
-    for key, value in result.items():
-        if isinstance(value, (str, int, float, bool)) or value is None:
-            out[key] = value if not isinstance(value, str) else value[:200]
-        elif isinstance(value, list):
-            out[key] = f"<{len(value)} items>"
-        else:
-            out[key] = "<object>"
-    return out
+    # --- logging helpers ----------------------------------------------------
+    @staticmethod
+    def _summarize(result) -> dict:
+        """A compact, loggable view of a tool result (long texts cut, lists as a count)."""
+        if not isinstance(result, dict):
+            return {"type": type(result).__name__}
+        out = {}
+        for key, value in result.items():
+            if isinstance(value, (str, int, float, bool)) or value is None:
+                out[key] = value if not isinstance(value, str) else value[:200]
+            elif isinstance(value, list):
+                out[key] = f"<{len(value)} items>"
+            else:
+                out[key] = "<object>"
+        return out

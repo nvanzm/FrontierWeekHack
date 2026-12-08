@@ -1,7 +1,7 @@
 [project]
 name = "agent-framework-workflows-responses"
 version = "0.1.0"
-description = "A Microsoft Foundry hosted agent built with Microsoft Agent Framework."
+description = "Q-Radar as a Microsoft Agent Framework workflow, plus the dashboard API."
 requires-python = ">=3.13"
 dependencies = [
     "agent-framework-foundry",

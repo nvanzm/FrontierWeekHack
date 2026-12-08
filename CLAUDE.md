@@ -28,21 +28,20 @@ This repo is the Microsoft Foundry "Architect" hackathon template plus one custo
   - `backend/`: Python. `qradar_core/` is the package (domain logic, `agents.py`, `pipeline.py`, `portal_workflow.py`),
     `cli/` the command-line programs (run as `python -m cli.deploy` from `backend/`), `data/` mock data, taxonomy,
     assumptions and evaluation sets, `tests/`. Runtime output goes to `backend/runs|traces|results` (git-ignored).
+  - `workflow/`: Q-Radar as a Microsoft Agent Framework workflow (`qradar_workflow.py`) and the dashboard API
+    (`qradar_dashboard.py`, FastAPI + server-sent events). It has its own Python env (`.venv`), `pyproject.toml` and `tests/`.
+  - `frontend/`: the React dashboard (Vite + TypeScript), built to `frontend/dist` and served by `workflow/`.
   - `infra/`: `deploy.sh`, `cleanup.sh`, `.env.template`. `docs/`: guides, scenario design, research notes.
-- `qradar-workflow/`: a Foundry hosted-agent project (`AGENTS.md` describes the `azd` lifecycle) that wraps Q-Radar as a
-  Microsoft Agent Framework workflow and adds a custom web dashboard.
-  - `src/agent-framework-workflows-responses/`: the Python backend (kept there for `azd`): workflow, dashboard API, tests.
-  - `frontend/`: the React dashboard (Vite + TypeScript), built to `frontend/dist` and served by the backend.
 
 ## Commands
 
-Python env: `qradar-workflow/src/agent-framework-workflows-responses/.venv` (created with `uv sync --frozen`, then
+Python env: `qradar/workflow/.venv` (created with `uv sync --frozen`, then
 `uv pip install --python .venv/Scripts/python.exe --prerelease=allow -r requirements-qradar.txt`). On this Windows machine `uv` is run as `python -m uv`. Foundry runs need `az login`
 and `az` on PATH (`C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin`), because `DefaultAzureCredential` shells out to it.
 
 ```bash
 # Q-Radar backend: run from qradar/backend/ (pytest sys.path is set in tests/conftest.py)
-PY=../../qradar-workflow/src/agent-framework-workflows-responses/.venv/Scripts/python.exe
+PY=../workflow/.venv/Scripts/python.exe
 $PY -m pytest -q                                   # ~295 tests, offline, ~30 s
 $PY -m pytest tests/test_pipeline.py::test_name -q # a single test
 ruff check .                                       # lint (config in qradar/backend/pyproject.toml, line length 120)
@@ -52,10 +51,10 @@ python -m qradar_core.agents --offline
 python -m cli.monitor --local
 python -m cli.evaluate --offline --write-readme    # rewrites the RESULTS block in qradar/docs/evaluate.md
 
-# Workflow project: run from qradar-workflow/src/agent-framework-workflows-responses/
+# Workflow and dashboard API: run from qradar/workflow/
 .venv/Scripts/python.exe -m pytest tests -q
-.venv/Scripts/python.exe qradar_dashboard.py         # custom dashboard on :8091 (serves ../../frontend/dist)
-# Dashboard frontend (Vite + React + TypeScript + React Flow), from qradar-workflow/frontend/:
+.venv/Scripts/python.exe qradar_dashboard.py         # custom dashboard on :8091 (serves ../frontend/dist)
+# Dashboard frontend (Vite + React + TypeScript + React Flow), from qradar/frontend/:
 npm install && npm run build    # build into frontend/dist (needed once, and after frontend changes)
 npm run dev                     # hot-reload dev server, proxies /api to :8091
 npm test                        # vitest
@@ -65,20 +64,20 @@ npm test                        # vitest
 `foundry` creates `qradar-*` agents in the project and spends tokens. Settings come from a git-ignored `.env`
 (`FOUNDRY_PROJECT_ENDPOINT`, `AZURE_AI_MODEL_DEPLOYMENT_NAME`; the core reads `PROJECT_CONNECTION_STRING` /
 `MODEL_DEPLOYMENT_NAME`, which `qradar_workflow.py` maps before importing the core). The workflow project reads its `.env`
-from `qradar-workflow/src/agent-framework-workflows-responses/`, not from `src/`.
+from `qradar/workflow/`.
 
 ## Q-Radar architecture (needs several files to see)
 
 **One run, three front ends.** `qradar/backend/qradar_core/pipeline.py` holds `QRadarRun`: a run split into steps
 (`begin`, `start_iteration`, `research`, `run_trend`, `run_financial`, `collect`, `validate`, `decide`, `advise`,
 `report`). Three callers drive the same steps, so logic and tests are shared: `run_qradar()` / `cli/deploy.py` (CLI),
-`qradar-workflow/.../qradar_workflow.py` (one Agent Framework `Executor` per step, with conditional edges for the
+`qradar/workflow/qradar_workflow.py` (one Agent Framework `Executor` per step, with conditional edges for the
 feedback loop), and the dashboards. Executors pass only small `Handoff` messages; the data stays in the `QRadarRun`,
 registered by run id in `WorkflowSession` (`qradar_workflow.SESSION`), which also holds the runner and the last finished report for the custom dashboard.
 
 **Flow.** Orchestrator (deterministic Python; the only LLM decision is "is more research needed, and on what?") ->
 Market Research -> Trend Analysis in parallel with Financial -> Validation -> (not reliable, max 2 loops) back to
-research, or Strategy -> deterministic post-check -> human approves. Nothing is executed automatically.
+research, or Strategy -> deterministic post-check -> advice for a human. Nothing is executed automatically.
 
 **Reliability design: the LLM never produces numbers.** `search_*` tools store records in a run store and return only
 counts and IDs; statistics (pandas) and margins are computed by Python tools that emit *claims* with source IDs. Layer 1
@@ -94,7 +93,7 @@ from `live` -> `cache` -> `mock` (`QRADAR_DATA_MODE`); the seeded mock data in `
 
 **Reports.** `run.report()` returns one dict (claims, iterations, validation, strategy, metrics incl. per-agent tokens)
 and saves it to `qradar/backend/runs/<run_id>.json` plus `latest.json`. The text report (`format_report`, plain monospace: no markdown) and the custom dashboard (`qradar_dashboard.build_view`, served
-over server-sent events and rendered by the React app in `qradar-workflow/frontend/src`: class-based `DashboardApi`, `DashboardStore`,
+over server-sent events and rendered by the React app in `qradar/frontend/src`: class-based `DashboardApi`, `DashboardStore`,
 `RunSession`, `WorkflowGraph`) are all views of that dict. Cost shown by the dashboard is an
 assumption (`QRADAR_PRICE_IN_EUR_PER_M` / `QRADAR_PRICE_OUT_EUR_PER_M`).
 

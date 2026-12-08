@@ -2,7 +2,7 @@
 Tests of the Q-Radar Agent Framework workflow (offline backend: no Azure, no LLM).
 
 Run from this project's own environment (it has agent-framework):
-    cd qradar-workflow/src/agent-framework-workflows-responses
+    cd qradar/workflow
     .venv/Scripts/python.exe -m pytest tests -q
 """
 
@@ -72,8 +72,8 @@ def test_graph_edges_match_the_qradar_architecture(workflow):
     ("Start question:", False, None),
 ])
 def test_requested_options(text, inject, question):
-    options = W._requested_options(text)
-    assert options["inject_error"] is inject and options["question"] == question
+    request = W.ChatRequest.parse(text)
+    assert request.inject_error is inject and request.question == question
 
 
 # --- end to end ------------------------------------------------------------------------------------------
@@ -114,10 +114,9 @@ def test_two_runs_after_each_other_are_independent(workflow):
 def test_dashboard_view_has_tokens_cost_and_guardrails(workflow):
     """The custom dashboard (qradar_dashboard.py) condenses the report: usage, cost, guardrails, readable roles."""
     import qradar_dashboard as D
-    import qradar_workflow as W
 
     run(workflow, "Start market research")
-    view = D.build_view(W.SESSION.last_report)
+    view = D.DASHBOARD.views.build(W.SESSION.last_report)
     assert view["usage"]["cost_eur"] == 0 and view["usage"]["tokens_total"] == 0      # offline: no LLM calls
     assert len(view["usage"]["agents"]) == 6 and len(view["roles"]) == 16
     g = view["guardrails"]

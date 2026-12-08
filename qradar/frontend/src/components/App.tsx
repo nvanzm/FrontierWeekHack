@@ -42,7 +42,7 @@ export function App() {
       <main>
         <div className="hero">
           <h1>What do you want to research?</h1>
-          <p>One orchestrator and five specialists research the Dutch IT market. A human approves the recommendations.</p>
+          <p>One orchestrator and five specialists research the Dutch IT market. The result is advice only.</p>
         </div>
 
         <div className="stage">

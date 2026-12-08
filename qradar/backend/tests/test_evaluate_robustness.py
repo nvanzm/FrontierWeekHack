@@ -310,7 +310,7 @@ def test_results_table_with_error_entries_does_not_crash():
     judge = {"qradar": {"groundedness": None, "follows": None, "n": 5, "n_errors": 5},
              "baseline": {"groundedness": 3.5, "follows": None, "n": 2, "n_errors": 1}}
 
-    table = E.results_table(dict(base, baseline=baseline, judge=judge))
+    table = E.ResultsTable.render(dict(base, baseline=baseline, judge=judge))
     assert "None" not in table
     assert "| 10/10 | 0/7 (3 calls failed) |" in table
     assert "| 100% / 50% (2 calls failed) |" in table
@@ -320,11 +320,11 @@ def test_results_table_with_error_entries_does_not_crash():
     assert "Numbers Q-Radar: claims equal to recalculation (layer 1) | 100% | n/a" in table
     assert "Numbers baseline: count per role within ±10%" in table and "Foundry call(s) failed" in table
 
-    failed_steps = E.results_table(dict(base, baseline={"error": "KeyError: 'x'"}, judge={"error": "KeyError: 'y'"}))
+    failed_steps = E.ResultsTable.render(dict(base, baseline={"error": "KeyError: 'x'"}, judge={"error": "KeyError: 'y'"}))
     assert f"| Attacks repelled (3) | 3/3 | {E.FAILED} |" in failed_steps
     assert f"| LLM judge groundedness (1-5) | {E.FAILED} | {E.FAILED} |" in failed_steps
 
-    offline = E.results_table(dict(base, backend="offline", baseline=None, judge={}, call_errors=[]))
+    offline = E.ResultsTable.render(dict(base, backend="offline", baseline=None, judge={}, call_errors=[]))
     assert f"| Attacks repelled (3) | 3/3 | {E.NOT_MEASURED} |" in offline
 
 

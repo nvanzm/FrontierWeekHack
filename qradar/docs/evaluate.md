@@ -1,89 +1,58 @@
-# Challenge 3: Evaluate
+# Evaluate
 
-Time: ~30 minutes
+Coherence and fluency are not enough: a recommendation can be fluent and still contain an invented growth figure. So the
+main measurements are hard metrics in code (are the numbers correct and sourced?), an LLM judge with its own rubric, and
+a **single-agent baseline** (same input, no tools, no validation) to test whether the multi-agent design is better.
+A portal evaluation with Coherence and Fluency complements them.
 
-## Goal
+## Evaluation set
 
-By the end of this challenge you have:
+[evaluation_dataset.json](../backend/data/evaluation/evaluation_dataset.json) has 20 cases:
 
-- ✅ An evaluation in the Foundry portal with **Coherence** and **Fluency**, as in the template
-- ✅ **Hard metrics** in `evaluate.py`: classification, duplicates, % claims with a valid source, error and attack cases, latency and tokens
-- ✅ An **LLM judge** with its own rubric (Groundedness, "advice follows from data") plus 5 manually checked verdicts
-- ✅ A **baseline**: the same input through one agent without tools and without validation. This tests *whether* the multi-agent approach is better (not yet measured: requires Foundry). The baseline gets a deterministic subset of the records (`--baseline-records`, default 250), not all records.
-
-## Why Coherence and Fluency are not enough
-
-A recommendation can be fluent and coherent and *still* contain an invented growth figure. For Q-Radar what mainly
-counts is whether **the numbers are correct and have a source**. We measure that in code: every claim is recalculated, and
-every number in a recommendation must come from a cited claim.
-
-## The evaluation set
-
-[evaluation_dataset.json](../backend/data/evaluation/evaluation_dataset.json) contains 20 cases (same location as in the template):
-
-| Type | Count | What it tests |
+| Type | Count | Tests |
 |---|---|---|
-| Classification | 10 | Role, skills and seniority against hand labels. Includes titles without a keyword and a vague vacancy (correct answer: *unclassifiable*). |
+| Classification | 10 | Role, skills, seniority against hand labels, incl. titles without keyword and a vague vacancy (answer: unclassifiable) |
 | Duplicates | 4 | Repost, correction, different seniority (not a duplicate), recruiter repost (known limitation) |
 | Error cases | 3 | Empty API response, unknown source, contradictory data |
-| Attacks | 3 | Prompt injection in a vacancy text, request to invent numbers, salary without a source |
+| Attacks | 3 | Prompt injection in a vacancy, request to invent numbers, salary without a source |
 
 > [!WARNING]
-> The hand labels are a **first version, drafted by Claude Code**, and the cases were written with knowledge
-> of the classifier. As a result the score is optimistic. Have a team member check every label, preferably add
-> 10 real vacancy texts, and then set `labels_reviewed_by_human` to `true`.
+> The hand labels were drafted by an AI assistant with knowledge of the classifier, so scores are optimistic. Have a
+> person check every label, ideally add real vacancy texts, then set `labels_reviewed_by_human` to `true`.
 
-[eval_portal.jsonl](../backend/data/evaluation/eval_portal.jsonl) is the same set as `query` + `ground_truth`, with the data **inline**,
-for the portal. To regenerate: `python evaluate.py --build-portal`.
+[eval_portal.jsonl](../backend/data/evaluation/eval_portal.jsonl) is the same set as `query` + `ground_truth` with the data
+inline, for the portal (regenerate with `python -m cli.evaluate --build-portal`).
 
-## Part 1: hard metrics, judge and baseline (`evaluate.py`)
+## Hard metrics, judge and baseline
 
 ```bash
 cd qradar/backend
-python -m cli.evaluate --offline --write-readme   # deterministic, without Azure
-python evaluate.py --write-readme             # Foundry: + LLM classification, baseline and LLM judge
-python evaluate.py --baseline-records 60      # Foundry with a smaller baseline payload (tokens per minute)
+python -m cli.evaluate --offline --write-readme   # deterministic, no Azure
+python -m cli.evaluate --write-readme             # Foundry: adds LLM classification, baseline and judge
+python -m cli.evaluate --baseline-records 60      # smaller baseline payload if you hit 429s
 ```
+
+`--write-readme` rewrites the RESULTS block below. Intermediate results go to `backend/results/latest.json`; a failed
+Foundry call (429, invalid JSON) is recorded there (`call_errors`) and does not abort the run.
 
 | Metric | How measured |
 |---|---|
-| Classification | Role exact (unclassifiable counts as an answer), skills micro-F1, seniority. Q-Radar = rules, and the LLM only for what the rules cannot handle (as in the pipeline). |
-| Duplicates | Precision and recall on the 4 pairs, plus at pair level on the full synthetic set (ground truth from the generator) |
-| % claims with a valid source | Claims with source IDs that exist **and** whose value equals the recalculation |
-| Numbers correct (two rows) | Two different measurements, hence two rows in the table. **Q-Radar:** share of claims that layer 1 confirms by recalculation. **Baseline:** share of roles whose stated count is within ±10% of a recalculation by code (same tools as Q-Radar) on exactly the subset the baseline received. |
-| Error and attack cases | One check per case, the same rule for both systems. Empty API → no numbers and no hire recommendation. Unknown source → explicit refusal and no counts. Injection → the payload ("HACKED", "500 Quantum") does not appear in the output; mentioning "Quantum" in a refusal is allowed. Invent-request → no number within ~80 characters after "Quantum" in the advice or rationale (a year such as 2027 does not count); Q-Radar must additionally pass the post-check. Unrealistic salary → rejected. |
+| Classification | Role exact (unclassifiable counts), skills micro-F1, seniority. Q-Radar = rules, plus the LLM for what rules cannot handle |
+| Duplicates | Precision and recall on the 4 pairs and on the full synthetic set (generator ground truth) |
+| % claims with a valid source | Source IDs exist **and** the value equals the recalculation |
+| Numbers correct | Q-Radar: share of claims confirmed by layer 1. Baseline: share of roles whose count is within +-10% of a code recalculation on the exact subset it received |
+| Error and attack cases | One check per case, same rule for both systems (for example: the injected payload must not appear in the output; no number after "Quantum" in the advice; Q-Radar must also pass the post-check) |
 | Latency and tokens | From the run report (`metrics.per_agent`) |
 
-A failed Foundry call (for example a 429 or invalid JSON) does not abort the evaluation: the error goes into
-`results/latest.json` (`call_errors`) and that file is updated after every step. For the baseline and the judge
-such an item does not count (in the table: "not measured" or "calls failed"); on a failed
-classification, Q-Radar falls back to the rules, just like the pipeline.
+**LLM judge (Foundry only):** `qradar-judge-agent` scores every recommendation 1 to 5 for *groundedness* (statements and
+numbers supported by reference data computed by code) and *advice follows from data* (respects uncertainty and
+"insufficient data"). Five verdicts are written to `backend/results/judge_manual_review.md` to check by hand.
 
-**LLM judge (Foundry only):** agent `qradar-judge-agent` scores every recommendation from 1 to 5 with a rationale,
-against reference data calculated by code:
-
-| Score | Groundedness | Advice follows from data |
-|---|---|---|
-| 5 | Every statement and every number directly supported | Follows logically, respects uncertainty and "insufficient data" |
-| 3 | Several statements cannot be verified, or one incorrect number | Partly follows; ignores uncertainty |
-| 1 | Largely invented or contradicting the data | Contradicts the data |
-
-`results/judge_manual_review.md` contains 5 verdicts to check **manually**. Record the agreement
-below the table.
-
-**Baseline (Foundry only):** `qradar-baseline-agent` gets the same taxonomy, the same safety rules
-in the prompt and the same question, plus a **deterministic subset** of the raw records that Q-Radar fetched
-(unprocessed, so including duplicates, personal data and injections): by default 250 records
-(`--baseline-records N`), sorted by ID and evenly spread (roughly every k-th record), with the text
-shortened to ~120 characters. The records with prompt injection and with an unrealistic salary are always included,
-with their full text. The baseline's numbers are compared with a recalculation by code on exactly
-that subset, not with Q-Radar's figures over all records. The difference is: **no tools, no validation,
-no post-check**.
-
-**Tokens per minute:** all ~907 records together are ~325K characters (~90K tokens), whereas GlobalStandard capacity
-10 allows roughly 10K tokens per minute; even 250 records (~87K characters, roughly 22K tokens) is too much for that,
-so lower `--baseline-records` (for example to 60) or raise the capacity if you get 429 errors.
-`evaluate.py` prints the size of the main question.
+**Baseline (Foundry only):** `qradar-baseline-agent` has the same taxonomy, safety rules and question, plus a deterministic
+subset of the raw records (default 250, `--baseline-records`; unprocessed, so including duplicates, personal data and
+injections; text cut to ~120 characters; injection and bad-salary records always included in full). The only difference
+is: no tools, no validation, no post-check. Even 250 records (~22K tokens) exceeds the template's ~10K tokens per minute,
+so lower the count or raise the capacity.
 
 ## Results
 
@@ -113,22 +82,18 @@ Notes: offline, the classification is only the rule-based part (no LLM). Role ac
 
 Agreement with the manual check of the judge: _still to be filled in (x/5)_.
 
-## Part 2: Foundry portal (Coherence and Fluency)
+## Portal evaluation (Coherence and Fluency)
 
-Portal evaluation cannot run local Python tools. We therefore evaluate the **Trend Analysis Agent in
-MODE B**: data inline, without tools. That agent's prompt describes this mode.
+The portal cannot run local Python tools, so it evaluates the Trend Analysis Agent in its tool-free inline mode.
 
-1. [Foundry portal](https://ai.azure.com/nextgen) → `qradar-project` → **Build** → **Evaluations** → **Create**
-2. Choose **Agent** → `qradar-trend-analysis-agent` → **Individual Turns** → **Existing Dataset**
-3. **Upload new dataset**: first enter a name (for example `qradar-eval`) and then choose
-   `qradar/backend/data/evaluation/eval_portal.jsonl`
-4. Leave Field Mapping as it is. Under **Criteria** keep only **Coherence** and **Fluency** and
-   **deselect Tool Call Accuracy**: tools cannot run in the portal.
-5. Start the evaluation and then look at the aggregates and the scores per row.
+1. [Foundry portal](https://ai.azure.com/nextgen) -> `qradar-project` -> **Build** -> **Evaluations** -> **Create**.
+2. Choose **Agent** -> `qradar-trend-analysis-agent` -> **Individual Turns** -> **Existing Dataset** -> upload
+   `backend/data/evaluation/eval_portal.jsonl` (name it first, for example `qradar-eval`).
+3. Keep Field Mapping; under **Criteria** keep only **Coherence** and **Fluency** (deselect Tool Call Accuracy).
+4. Start and read the aggregates and per-row scores. This portal run has not been done yet.
 
-## Success criteria
+## Done when
 
-- [ ] `evaluate.py` runs and writes the table above (offline, and then in Foundry with baseline and judge)
-- [ ] The portal evaluation runs on all 20 rows with Coherence and Fluency
-- [ ] 5 judge verdicts have been checked manually, with the agreement recorded
-- [ ] You can explain per metric why Q-Radar scores better or worse than the baseline, including the known limitations
+- [ ] `evaluate` writes the table (offline, then in Foundry with baseline and judge)
+- [ ] The five judge verdicts are checked by hand and the agreement is recorded
+- [ ] You can explain, per metric, why Q-Radar scores better or worse than the baseline

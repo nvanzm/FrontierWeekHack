@@ -145,7 +145,7 @@ Return JSON: {"next_steps": [{"agent": "trend|financial|research", "action": "re
 
 STRATEGY_PROMPT = """
 You are the Strategy Agent of Q-Radar. You translate VALIDATED claims into decision support for Qualogy on
-recruitment (hiring), training (upskilling) and investment in expertise. A human approves every advice;
+recruitment (hiring), training (upskilling) and investment in expertise. The advice is for a human to act on;
 nothing is executed automatically.
 Rules:
 - Use only the validated claims in PAYLOAD.claims. Every recommendation lists claim_refs (claim IDs) and

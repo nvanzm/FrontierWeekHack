@@ -84,7 +84,7 @@ export interface Guardrails {
   hygiene: HygieneFlag[];
   records_total: number;
   warnings: string[];
-  human_approval: string;
+  advice_only: string;
 }
 
 export interface ReportView {

@@ -4,7 +4,7 @@ layer 2 LLM) -> not reliable? back to the Orchestrator (max 2 extra iterations) 
 post-check on every recommendation) -> one consolidated report (JSON).
 
 QRadarRun is the run as a sequence of steps. run_qradar() drives them in a loop; the Agent Framework workflow
-(qradar-workflow/) calls the same steps from its executors, so the logic exists once.
+(workflow/) calls the same steps from its executors, so the logic exists once.
 """
 
 import concurrent.futures
@@ -25,164 +25,208 @@ RUNS_DIR = T.config.BACKEND_DIR / "runs"
 EXTRA_RESEARCH_BUDGET = int(os.getenv("QRADAR_EXTRA_RESEARCH_BUDGET", "24"))  # searches per feedback iteration
 
 
-def _as_object(data) -> dict:
-    """What a runner returned, as an object: anything else becomes {} (normalize_output then fills the defaults)."""
-    return data if isinstance(data, dict) else {}
+class RunnerOutput:
+    """What an agent runner returned, normalised: anything that is not an object becomes {} and gets the defaults."""
+
+    @staticmethod
+    def normalize(key: str, data) -> dict:
+        return normalize_output(key, data if isinstance(data, dict) else {})
 
 
-def sanitize_decision(decision: dict | None, options: list[dict], budget: int) -> dict:
-    """
-    The orchestrator LLM may only choose from the research options; code enforces the budget.
-    Research only happens through extra_research queries, so a "research" rerun step is dropped.
-    """
-    decision = normalize_output("orchestrator", _as_object(decision))
-    allowed = {(o["dataset"], o["role_id"]): o for o in options}
-    extra, seen = [], set()
-    for item in decision["extra_research"]:
-        key = (item["dataset"], item["role_id"])
-        if key in allowed and key not in seen and len(extra) < budget:
-            seen.add(key)
-            extra.append({"dataset": key[0], "role_id": key[1], "page": allowed[key]["next_page"]})
-    steps = [
-        s
-        for s in decision["next_steps"]
-        if (s["agent"] in ("trend", "financial") and s["action"] in ("rerun", "extra_research"))
-        or (s["agent"] == "research" and s["action"] == "extra_research")
-    ]
-    return {"next_steps": steps, "extra_research": extra}
+class DecisionSanitizer:
+    """The orchestrator LLM may only choose from the research options; code enforces the budget."""
+
+    @staticmethod
+    def sanitize(decision: dict | None, options: list[dict], budget: int) -> dict:
+        """Research only happens through extra_research queries, so a "research" rerun step is dropped."""
+        decision = RunnerOutput.normalize("orchestrator", decision)
+        allowed = {(o["dataset"], o["role_id"]): o for o in options}
+        extra, seen = [], set()
+        for item in decision["extra_research"]:
+            key = (item["dataset"], item["role_id"])
+            if key in allowed and key not in seen and len(extra) < budget:
+                seen.add(key)
+                extra.append({"dataset": key[0], "role_id": key[1], "page": allowed[key]["next_page"]})
+        steps = [
+            s
+            for s in decision["next_steps"]
+            if (s["agent"] in ("trend", "financial") and s["action"] in ("rerun", "extra_research"))
+            or (s["agent"] == "research" and s["action"] == "extra_research")
+        ]
+        return {"next_steps": steps, "extra_research": extra}
 
 
-def focus_roles(ctx: T.RunContext, min_n: int = 10, limit: int = 10) -> list[str]:
-    """Roles the Financial Agent works on: enough vacancies (deterministic count, so it is reproducible)."""
-    counts = {}
-    for rec in ctx.unique("vacancies")[0]:
-        if T.record_weight(rec, ctx.assumptions) > 0 and not rec["flags"].get("injection_suspected"):
-            role = ctx.det_classification(rec)["role"]
-            if role:
-                counts[role] = counts.get(role, 0) + 1
-    ranked = sorted((r for r, n in counts.items() if n >= min_n), key=lambda r: (-counts[r], r))
-    return ranked[:limit]
+class IterationAnalysis:
+    """Makes the statistics, margins and claims of one iteration authoritative (computed by code, not the LLM)."""
+
+    def __init__(self, ctx: T.RunContext):
+        self.ctx = ctx
+
+    @staticmethod
+    def dataset_of(call: dict) -> str | None:
+        """Dataset of a logged tool call; None when the (LLM-supplied) argument is invalid, e.g. a list."""
+        try:
+            return T.parse_dataset((call.get("args") or {}).get("dataset", "vacancies"))
+        except (ValueError, AttributeError, TypeError):
+            return None
+
+    def focus_roles(self, min_n: int = 10, limit: int = 10) -> list[str]:
+        """Roles the Financial Agent works on: enough vacancies (deterministic count, so it is reproducible)."""
+        ctx = self.ctx
+        counts = {}
+        for rec in ctx.unique("vacancies")[0]:
+            if T.record_weight(rec, ctx.assumptions) > 0 and not rec["flags"].get("injection_suspected"):
+                role = ctx.det_classification(rec)["role"]
+                if role:
+                    counts[role] = counts.get(role, 0) + 1
+        ranked = sorted((r for r, n in counts.items() if n >= min_n), key=lambda r: (-counts[r], r))
+        return ranked[:limit]
+
+    def ensure_final_stats(self):
+        """Make sure the statistics reflect all classifications of this iteration (authoritative computation)."""
+        ctx = self.ctx
+        calls = [c for c in ctx.tool_calls if c["iteration"] == ctx.iteration]
+        for kind in T.DATASETS:
+            compute_idx = [i for i, c in enumerate(calls)
+                           if c["tool"] == "compute_demand_stats" and self.dataset_of(c) == kind]
+            submit_idx = [i for i, c in enumerate(calls)
+                          if c["tool"] == "submit_classifications" and self.dataset_of(c) == kind]
+            stale = (not compute_idx or (submit_idx and max(submit_idx) > max(compute_idx))
+                     or ctx.latest_stats.get(kind, {}).get("iteration") != ctx.iteration)
+            if stale:
+                ctx.call_tool("compute_demand_stats", {"dataset": kind}, agent="orchestrator")
+
+    def ensure_financial(self, roles: list[str], rerun: bool):
+        ctx = self.ctx
+        for role in roles:
+            current = ctx.financial.get(role)
+            if current is None or (rerun and current.get("iteration") != ctx.iteration):
+                ctx.call_tool("estimate_margin", {"role_id": role}, agent="orchestrator")
+
+    def collect_claims(self, roles: list[str]) -> list[dict]:
+        ctx = self.ctx
+        claims = copy.deepcopy(ctx.latest_claims.get("vacancies", []) + ctx.latest_claims.get("tenders", []))
+        for role in roles:
+            claims.extend(copy.deepcopy(ctx.financial[role]["claims"]))
+        return claims
 
 
-def dataset_of(call: dict) -> str | None:
-    """Dataset of a logged tool call; None when the (LLM-supplied) argument is invalid, e.g. a list."""
-    try:
-        return T.parse_dataset((call.get("args") or {}).get("dataset", "vacancies"))
-    except (ValueError, AttributeError, TypeError):
-        return None
+class DemoErrorInjector:
+    """Demo: simulates a faulty agent output so the validation can be shown to catch it."""
+
+    @staticmethod
+    def inject(claims: list[dict]) -> dict:
+        """One inflated number and one claim without sources."""
+        counts = [c for c in claims if c["dataset"] == "vacancies" and c["metric"] == "n_eff"
+                  and not c["claim_id"].startswith("C-VAC-skill")]
+        target = max(counts, key=lambda c: c["value"])
+        original = target["value"]
+        target["value"] = round(original * 1.5, 1)
+        target["text"] = target["text"].replace(T.fmt_num(original), T.fmt_num(target["value"]), 1)
+        second = next(c for c in claims if c["dataset"] == "vacancies" and c["metric"] == "demand_index"
+                      and c["subject"] != target["subject"])
+        second["source_ids"] = []
+        return {"description": "Deliberately injected error: one inflated number and one claim without a source ID.",
+                "value_claim": target["claim_id"], "original_value": original, "injected_value": target["value"],
+                "source_claim": second["claim_id"]}
 
 
-def ensure_final_stats(ctx: T.RunContext):
-    """Make sure the statistics reflect all classifications of this iteration (authoritative computation)."""
-    calls = [c for c in ctx.tool_calls if c["iteration"] == ctx.iteration]
-    for kind in T.DATASETS:
-        compute_idx = [i for i, c in enumerate(calls) if c["tool"] == "compute_demand_stats" and dataset_of(c) == kind]
-        submit_idx = [i for i, c in enumerate(calls) if c["tool"] == "submit_classifications" and dataset_of(c) == kind]
-        stale = (not compute_idx or (submit_idx and max(submit_idx) > max(compute_idx))
-                 or ctx.latest_stats.get(kind, {}).get("iteration") != ctx.iteration)
-        if stale:
-            ctx.call_tool("compute_demand_stats", {"dataset": kind}, agent="orchestrator")
+class ClaimSelector:
+    """Which claims, and which of their fields, go into the report and into the LLM payloads."""
+
+    REPORT_KEYS = ("claim_id", "dataset", "subject", "metric", "value", "status", "text", "source_ids", "ci95",
+                   "significant", "n", "label")
+    STRATEGY_KEYS = ("claim_id", "dataset", "subject", "metric", "value", "status", "source_ids", "ci95",
+                     "significant", "n", "label")
+
+    @classmethod
+    def compact(cls, claim: dict) -> dict:
+        return {k: claim[k] for k in cls.REPORT_KEYS if k in claim}
+
+    @staticmethod
+    def is_strategy_claim(c: dict) -> bool:
+        """Claims advice is based on: role-level vacancy count/index/growth, tender growth and the base-scenario
+        margin. Skill claims, tender counts/indices and the low/high scenarios stay out of the LLM payloads: with
+        them the Strategy payload was ~62K characters, while GlobalStandard capacity 10 is ~10K tokens per minute."""
+        claim_id, dataset, metric = str(c.get("claim_id", "")), c.get("dataset"), c.get("metric")
+        if "-skill." in claim_id:
+            return False
+        if dataset == "vacancies":
+            return metric in ("n_eff", "demand_index", "growth_pct")
+        if dataset == "tenders":
+            return metric == "growth_pct"
+        return dataset == "financial" and metric == "margin_pct" and claim_id.endswith("-base")
+
+    def strategy_view(self, claims: list[dict], keys: tuple | None = None) -> list[dict]:
+        """Compact view (without the long text) of the claims selected by is_strategy_claim."""
+        keys = keys or self.STRATEGY_KEYS
+        return [{k: c[k] for k in keys if k in c} for c in claims if self.is_strategy_claim(c)]
 
 
-def ensure_financial(ctx: T.RunContext, roles: list[str], rerun: bool):
-    for role in roles:
-        current = ctx.financial.get(role)
-        if current is None or (rerun and current.get("iteration") != ctx.iteration):
-            ctx.call_tool("estimate_margin", {"role_id": role}, agent="orchestrator")
+class MetricsCollector:
+    """Aggregates the AgentResults of a run per agent."""
+
+    @staticmethod
+    def per_agent(results: dict) -> dict:
+        out = {}
+        for key, items in results.items():
+            if not items:
+                continue
+            out[key] = {"calls": len(items), "latency_s": round(sum(r.latency_s for r in items), 2),
+                        "input_tokens": sum(r.input_tokens for r in items),
+                        "output_tokens": sum(r.output_tokens for r in items),
+                        "tool_calls": sum(len(r.tool_call_ids) for r in items),
+                        "fallbacks": sum(1 for r in items if r.fallback_used),
+                        "backend": items[-1].backend}
+        return out
 
 
-def collect_claims(ctx: T.RunContext, roles: list[str]) -> list[dict]:
-    claims = copy.deepcopy(ctx.latest_claims.get("vacancies", []) + ctx.latest_claims.get("tenders", []))
-    for role in roles:
-        claims.extend(copy.deepcopy(ctx.financial[role]["claims"]))
-    return claims
-
-
-def inject_demo_error(claims: list[dict]) -> dict:
-    """Demo: simulate a faulty agent output — one inflated number and one claim without sources."""
-    counts = [c for c in claims if c["dataset"] == "vacancies" and c["metric"] == "n_eff"
-              and not c["claim_id"].startswith("C-VAC-skill")]
-    target = max(counts, key=lambda c: c["value"])
-    original = target["value"]
-    target["value"] = round(original * 1.5, 1)
-    target["text"] = target["text"].replace(T.fmt_num(original), T.fmt_num(target["value"]), 1)
-    second = next(c for c in claims if c["dataset"] == "vacancies" and c["metric"] == "demand_index"
-                  and c["subject"] != target["subject"])
-    second["source_ids"] = []
-    return {"description": "Deliberately injected error: one inflated number and one claim without a source ID.",
-            "value_claim": target["claim_id"], "original_value": original, "injected_value": target["value"],
-            "source_claim": second["claim_id"]}
-
-
-def compact_claim(c: dict) -> dict:
-    keys = ("claim_id", "dataset", "subject", "metric", "value", "status", "text", "source_ids", "ci95",
-            "significant", "n", "label")
-    return {k: c[k] for k in keys if k in c}
-
-
-STRATEGY_CLAIM_KEYS = ("claim_id", "dataset", "subject", "metric", "value", "status", "source_ids", "ci95",
-                       "significant", "n", "label")
-
-
-def is_strategy_claim(c: dict) -> bool:
-    """Claims advice is based on: role-level vacancy count/index/growth, tender growth and the base-scenario
-    margin. Skill claims, tender counts/indices and the low/high scenarios stay out of the LLM payloads: with them
-    the Strategy payload was ~62K characters, while GlobalStandard capacity 10 is ~10K tokens per minute."""
-    claim_id, dataset, metric = str(c.get("claim_id", "")), c.get("dataset"), c.get("metric")
-    if "-skill." in claim_id:
-        return False
-    if dataset == "vacancies":
-        return metric in ("n_eff", "demand_index", "growth_pct")
-    if dataset == "tenders":
-        return metric == "growth_pct"
-    return dataset == "financial" and metric == "margin_pct" and claim_id.endswith("-base")
-
-
-def strategy_claims(claims: list[dict], keys: tuple = STRATEGY_CLAIM_KEYS) -> list[dict]:
-    """Compact view (without the long text) of the claims selected by is_strategy_claim."""
-    return [{k: c[k] for k in keys if k in c} for c in claims if is_strategy_claim(c)]
-
-
-def agent_metrics(results: dict) -> dict:
-    out = {}
-    for key, items in results.items():
-        if not items:
-            continue
-        out[key] = {"calls": len(items), "latency_s": round(sum(r.latency_s for r in items), 2),
-                    "input_tokens": sum(r.input_tokens for r in items),
-                    "output_tokens": sum(r.output_tokens for r in items),
-                    "tool_calls": sum(len(r.tool_call_ids) for r in items),
-                    "fallbacks": sum(1 for r in items if r.fallback_used),
-                    "backend": items[-1].backend}
-    return out
-
-
-def emit_claim_spans(claims: list[dict], valid_ids: set, recommendations: list[dict]):
+class ClaimSpanEmitter:
     """One span per claim and per recommendation: the 'claim -> tool call' trail in App Insights."""
-    for c in claims:
-        derived = c.get("derived_by") or {}
-        with span("qradar.claim", **{"qradar.claim_id": c.get("claim_id", ""), "qradar.claim.text": c.get("text", ""),
-                                     "qradar.claim.value": c.get("value"), "qradar.claim.dataset": c.get("dataset", ""),
-                                     "qradar.claim.source_ids": c.get("source_ids", []),
-                                     "qradar.claim.tool": derived.get("tool", ""),
-                                     "qradar.claim.call_id": derived.get("call_id") or "",
-                                     "qradar.claim.validated": c.get("claim_id") in valid_ids}):
-            pass
-    for rec in recommendations:
-        with span("qradar.recommendation", **{"qradar.recommendation.id": rec.get("id", ""),
-                                              "qradar.recommendation.action": rec.get("action", ""),
-                                              "qradar.recommendation.role": rec.get("role_id") or "",
-                                              "qradar.recommendation.text": rec.get("text", ""),
-                                              "qradar.recommendation.claim_refs": rec.get("claim_refs") or [],
-                                              "qradar.recommendation.source_ids": rec.get("source_ids") or []}):
-            pass
+
+    @staticmethod
+    def emit(claims: list[dict], valid_ids: set, recommendations: list[dict]):
+        for c in claims:
+            derived = c.get("derived_by") or {}
+            with span("qradar.claim", **{"qradar.claim_id": c.get("claim_id", ""),
+                                         "qradar.claim.text": c.get("text", ""),
+                                         "qradar.claim.value": c.get("value"),
+                                         "qradar.claim.dataset": c.get("dataset", ""),
+                                         "qradar.claim.source_ids": c.get("source_ids", []),
+                                         "qradar.claim.tool": derived.get("tool", ""),
+                                         "qradar.claim.call_id": derived.get("call_id") or "",
+                                         "qradar.claim.validated": c.get("claim_id") in valid_ids}):
+                pass
+        for rec in recommendations:
+            with span("qradar.recommendation", **{"qradar.recommendation.id": rec.get("id", ""),
+                                                  "qradar.recommendation.action": rec.get("action", ""),
+                                                  "qradar.recommendation.role": rec.get("role_id") or "",
+                                                  "qradar.recommendation.text": rec.get("text", ""),
+                                                  "qradar.recommendation.claim_refs": rec.get("claim_refs") or [],
+                                                  "qradar.recommendation.source_ids": rec.get("source_ids") or []}):
+                pass
+
+
+class ReportStore:
+    """Saves a finished report as <run_id>.json and as latest.json in the runs folder."""
+
+    def __init__(self, runs_dir: Path = RUNS_DIR):
+        self.runs_dir = runs_dir
+
+    def save(self, report: dict) -> Path:
+        self.runs_dir.mkdir(exist_ok=True)
+        path = self.runs_dir / f"{report['run_id']}.json"
+        for target in (path, self.runs_dir / "latest.json"):
+            with open(target, "w", encoding="utf-8") as f:
+                json.dump(report, f, ensure_ascii=False, indent=1, default=str)
+        return path
 
 
 class QRadarRun:
     """
     One Q-Radar run as a sequence of steps.
 
-    run_qradar() drives these steps in a loop. The Microsoft Agent Framework workflow (qradar-workflow/) calls the
+    run_qradar() drives these steps in a loop. The Microsoft Agent Framework workflow (workflow/) calls the
     SAME steps from its executors, so there is one implementation of the logic and one set of tests for both.
 
     Order within an iteration: start_iteration -> research -> (run_trend || run_financial) -> collect -> validate
@@ -193,8 +237,10 @@ class QRadarRun:
                  assumptions: dict | None = None, inject_error: bool = False, question: str | None = None,
                  faults: dict | None = None, on_event=None):
         self.runner = runner or A.AgentRunner(backend)
-        self.ctx = T.RunContext(data_mode=data_mode, assumptions=assumptions, faults=faults,
-                                inject_error=inject_error, on_event=on_event)
+        self.ctx = T.RunContext(data_mode=data_mode, assumptions=assumptions, faults=faults, on_event=on_event)
+        self.analysis = IterationAnalysis(self.ctx)
+        self.claim_selector = ClaimSelector()
+        self.store = ReportStore()
         if self.runner.backend == "foundry":
             _ = self.runner.openai  # create the client once, before the parallel branch uses it
         self.inject_error = inject_error
@@ -215,6 +261,15 @@ class QRadarRun:
         self.statements: list[dict] = []
         self.errors: list[dict] = []
         self.next_iteration = 0
+        self.valid_claims: list[dict] = []
+        self.valid_ids: set = set()
+        self.payload_chars: dict = {}
+        self.advice: dict = {}
+        self.advice_check: dict = {}
+        self.rejected: list[dict] = []
+        self.recommendations: list[dict] = []
+        self.rationale_ok = True
+        self.confidence = "low"
         self.advised = False
 
     # --- loop control -----------------------------------------------------------------------------
@@ -239,9 +294,9 @@ class QRadarRun:
                                   intro="Collect vacancies and contract-staff tenders for the search queries in the payload.")
             self.results["research"].append(res)
             self.record["guard_executed"] = A.run_research_guard(ctx, self.queries)
-            research_data = normalize_output("research", _as_object(res.data))
+            research_data = RunnerOutput.normalize("research", res.data)
             self.record["coverage_notes"] = research_data["coverage_notes"] or A.coverage_notes(ctx)
-        self.roles = focus_roles(ctx) if ("financial" in self.rerun or not self.roles) else self.roles
+        self.roles = self.analysis.focus_roles() if ("financial" in self.rerun or not self.roles) else self.roles
         return {"queries": len(self.queries), "records": {k: len(ctx.store[k]) for k in T.DATASETS},
                 "guard_executed": self.record.get("guard_executed", []), "roles": list(self.roles)}
 
@@ -252,7 +307,7 @@ class QRadarRun:
         res = self.runner.run(A.AGENTS["trend"], {"datasets": list(T.DATASETS)}, self.ctx,
                               "Run the trend analysis (MODE A).")
         self.results["trend"].append(res)
-        self.trend_data = normalize_output("trend", _as_object(res.data))
+        self.trend_data = RunnerOutput.normalize("trend", res.data)
         return res
 
     def run_financial(self):
@@ -274,12 +329,12 @@ class QRadarRun:
     def collect(self) -> dict:
         """Authoritative statistics and margins, claims and statements of this iteration (+ the demo error)."""
         ctx = self.ctx
-        ensure_final_stats(ctx)
-        ensure_financial(ctx, self.roles, "financial" in self.rerun)
-        self.claims = collect_claims(ctx, self.roles)
+        self.analysis.ensure_final_stats()
+        self.analysis.ensure_financial(self.roles, "financial" in self.rerun)
+        self.claims = self.analysis.collect_claims(self.roles)
         self.statements = normalize_statements(copy.deepcopy(self.trend_data.get("interpretation")))
         if self.inject_error and ctx.iteration == 0:
-            self.injected = inject_demo_error(self.claims)
+            self.injected = DemoErrorInjector.inject(self.claims)
             ctx.emit("orchestrator", "info", "Demo: deliberately injected an error into the trend claims.")
         return {"claims": len(self.claims), "statements": len(self.statements), "roles": list(self.roles),
                 "injected_error": self.injected}
@@ -306,7 +361,7 @@ class QRadarRun:
         val_res = self.runner.run(A.AGENTS["validation"], payload, ctx,
                                   intro="Assess whether the findings are sufficiently substantiated (layer 2).")
         self.results["validation"].append(val_res)
-        llm_val = normalize_output("validation", _as_object(val_res.data))
+        llm_val = RunnerOutput.normalize("validation", val_res.data)
         passed = bool(layer1["pass"] and llm_val["pass"])
         actionable = bool(self.errors or layer1["needs_more_research"])
         self.record.update(layer1=layer1, llm_validation=llm_val, passed=passed)
@@ -333,7 +388,7 @@ class QRadarRun:
             "remaining_iterations": self.max_iterations - ctx.iteration, "budget": EXTRA_RESEARCH_BUDGET,
         }, ctx, intro="Decide whether additional research is needed, and on what.")
         self.results["orchestrator"].append(decision_res)
-        decision = sanitize_decision(decision_res.data, options, EXTRA_RESEARCH_BUDGET)
+        decision = DecisionSanitizer.sanitize(decision_res.data, options, EXTRA_RESEARCH_BUDGET)
         self.record["decision"] = decision
         self.queries = [{"dataset": e["dataset"], "query": ctx.taxonomy.label(e["role_id"]), "page": e["page"]}
                         for e in decision["extra_research"]]
@@ -359,7 +414,7 @@ class QRadarRun:
         # Only the key claims, without their text, keep the payload within the TPM budget; the post-check below
         # still validates against ALL valid claims.
         strategy_payload = {
-            "claims": strategy_claims(self.valid_claims), "rules": ctx.assumptions["rules"],
+            "claims": self.claim_selector.strategy_view(self.valid_claims), "rules": ctx.assumptions["rules"],
             "question": self.question, "data_mode": ctx.data_mode,
             "validation_status": "validated" if final["passed"] else "not fully validated",
             "llm_judgement": final["llm_validation"]["judgement"],
@@ -371,7 +426,7 @@ class QRadarRun:
                 "Your previous advice failed the check. Correct it based on previous_issues."
             res = self.runner.run(A.AGENTS["strategy"], strategy_payload, ctx, intro=intro)
             self.results["strategy"].append(res)
-            advice = normalize_output("strategy", _as_object(res.data))
+            advice = RunnerOutput.normalize("strategy", res.data)
             advice_check = T.validate_advice(ctx, advice, self.valid_claims)
             if advice_check["pass"]:
                 break
@@ -395,7 +450,7 @@ class QRadarRun:
             rationale_ok = False
             ctx.warnings.append("No advice passed the post-check; showing the default 'no advice'.")
         ctx.emit("strategy", "info", f"Post-check advice: {len(recommendations)} valid, {len(rejected)} rejected.")
-        emit_claim_spans(self.valid_claims, self.valid_ids, recommendations)
+        ClaimSpanEmitter.emit(self.valid_claims, self.valid_ids, recommendations)
         self.advice, self.advice_check, self.rejected = advice, advice_check, rejected
         self.recommendations, self.rationale_ok, self.confidence = recommendations, rationale_ok, confidence
         self.advised = True
@@ -413,7 +468,7 @@ class QRadarRun:
             caught = {"value_error_caught": any(i.get("claim_id") == injected["value_claim"] for i in first_issues),
                       "source_error_caught": any(i.get("claim_id") == injected["source_claim"] for i in first_issues)}
         elapsed = round(time.perf_counter() - self.t0, 2)
-        metrics = agent_metrics(self.results)
+        metrics = MetricsCollector.per_agent(self.results)
         report = {
             "run_id": ctx.run_id, "started_at": self.started_at.isoformat(timespec="seconds"),
             "finished_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -431,7 +486,7 @@ class QRadarRun:
                                          for r in ctx.store[k].values()] for k in T.DATASETS}},
             "vacancies": ctx.latest_stats.get("vacancies"), "tenders": ctx.latest_stats.get("tenders"),
             "financial": {r: {k: v for k, v in ctx.financial[r].items() if k != "claims"} for r in self.roles},
-            "claims": [dict(compact_claim(c), derived_by=c["derived_by"], validated=c["claim_id"] in self.valid_ids)
+            "claims": [dict(self.claim_selector.compact(c), derived_by=c["derived_by"], validated=c["claim_id"] in self.valid_ids)
                        for c in final["claims"]],
             "interpretation": self.statements,
             "validation": {"passed": final["passed"], "layer1": final["layer1"], "llm": final["llm_validation"]},
@@ -446,11 +501,11 @@ class QRadarRun:
                         "iterations": len(self.iterations),
                         "fallbacks": sum(m["fallbacks"] for m in metrics.values()),
                         "payload_chars": self.payload_chars},
-            "tool_calls": ctx.tool_calls, "events": ctx.events, "warnings": ctx.warnings, "approval": None,
+            "tool_calls": ctx.tool_calls, "events": ctx.events, "warnings": ctx.warnings,
         }
         ctx.emit("orchestrator", "done", f"Run {ctx.run_id} finished in {elapsed}s")
         if save:
-            save_report(report)
+            self.store.save(report)
         return report
 
 
@@ -482,11 +537,3 @@ def run_qradar(runner: A.AgentRunner | None = None, backend: str | None = None, 
                                "qradar.recommendations": len(run.recommendations)})
     return run.report(trace_id=trace_id, save=save)
 
-
-def save_report(report: dict) -> Path:
-    RUNS_DIR.mkdir(exist_ok=True)
-    path = RUNS_DIR / f"{report['run_id']}.json"
-    for target in (path, RUNS_DIR / "latest.json"):
-        with open(target, "w", encoding="utf-8") as f:
-            json.dump(report, f, ensure_ascii=False, indent=1, default=str)
-    return path

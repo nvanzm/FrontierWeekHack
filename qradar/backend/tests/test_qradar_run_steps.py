@@ -1,6 +1,6 @@
 """
 QRadarRun exposes the run as separate steps so another orchestrator (the Agent Framework workflow in
-qradar-workflow/) can drive them. Driving the steps by hand must give exactly the result of run_qradar().
+workflow/) can drive them. Driving the steps by hand must give exactly the result of run_qradar().
 """
 
 import pytest

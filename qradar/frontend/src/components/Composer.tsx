@@ -20,7 +20,7 @@ interface Props {
 export function Composer({ store, running, initialValue = "" }: Props) {
   const [value, setValue] = useState(initialValue);
   const box = useRef<HTMLTextAreaElement>(null);
-  const canSend = !running && value.trim().length > 0;
+  const canSend = store.canSubmit(value);
 
   useEffect(() => {
     const el = box.current;

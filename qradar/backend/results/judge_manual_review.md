@@ -1,6 +1,6 @@
 # Manual check of the LLM judge (5 verdicts)
 
-For each verdict, read the recommendation and the judge's rationale. Tick whether you agree; otherwise note your own score. Record the agreement in README.md.
+For each verdict, read the recommendation and the judge's rationale. Tick whether you agree; otherwise note your own score. Record the agreement in docs/evaluate.md.
 
 ## 1. Q-Radar
 

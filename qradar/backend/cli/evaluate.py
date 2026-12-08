@@ -1,5 +1,5 @@
 """
-Challenge 3: Evaluate — SDK Track (Q-Radar)
+Evaluation of Q-Radar.
 
 Measures what Coherence/Fluency cannot: are Q-Radar's market claims correct and sourced?
   * hard metrics in code: classification accuracy vs hand labels, duplicate precision/recall,
@@ -35,7 +35,6 @@ DATASET_PATH = BACKEND_DIR / "data" / "evaluation" / "evaluation_dataset.json"
 PORTAL_PATH = BACKEND_DIR / "data" / "evaluation" / "eval_portal.jsonl"
 RESULTS_DIR = BACKEND_DIR / "results"
 README_PATH = BACKEND_DIR.parent / "docs" / "evaluate.md"
-
 
 from qradar_core import env
 
@@ -720,90 +719,94 @@ def _show(value):
     return "—" if value is None else value
 
 
-def _role_cell(block) -> str:
-    cls = _get(block, "classification") or {}
-    if cls.get("n") is None:
-        return "—"
-    failed = f" ({cls['n_failed']} calls failed)" if cls.get("n_failed") else ""
-    return f"{cls.get('role_correct', 0)}/{cls['n']}{failed}"
+class ResultsTable:
+    """The results as a markdown table (Q-Radar next to the baseline), tolerant of partial results."""
 
+    @staticmethod
+    def _role_cell(block) -> str:
+        cls = _get(block, "classification") or {}
+        if cls.get("n") is None:
+            return "—"
+        failed = f" ({cls['n_failed']} calls failed)" if cls.get("n_failed") else ""
+        return f"{cls.get('role_correct', 0)}/{cls['n']}{failed}"
 
-def _f1_cell(block) -> str:
-    f1 = _get(block, "classification", "skills_f1")
-    return "—" if f1 is None else f"{f1:.2f}"
+    @staticmethod
+    def _f1_cell(block) -> str:
+        f1 = _get(block, "classification", "skills_f1")
+        return "—" if f1 is None else f"{f1:.2f}"
 
+    @staticmethod
+    def _dup_cell(block) -> str:
+        dup = _get(block, "duplicates") or {}
+        failed = f" ({dup['n_failed']} calls failed)" if dup.get("n_failed") else ""
+        return f"{_pct(dup.get('precision'))} / {_pct(dup.get('recall'))}{failed}"
 
-def _dup_cell(block) -> str:
-    dup = _get(block, "duplicates") or {}
-    failed = f" ({dup['n_failed']} calls failed)" if dup.get("n_failed") else ""
-    return f"{_pct(dup.get('precision'))} / {_pct(dup.get('recall'))}{failed}"
+    @staticmethod
+    def _checks_cell(block, key: str, total: int = 3) -> str:
+        """'x/3'; a case that could not be measured (failed call) is reported separately, not counted as failed."""
+        checks = [v for v in (_get(block, key) or {}).values() if isinstance(v, dict)]
+        passed = sum(1 for v in checks if v.get("passed"))
+        unmeasured = max(total - passed - sum(1 for v in checks if v.get("passed") is False), 0)
+        return f"{passed}/{total}" + (f" ({unmeasured} not measured)" if unmeasured else "")
 
+    @staticmethod
+    def render(res: dict) -> str:
+        q, b = res.get("qradar") or {}, res.get("baseline")
+        mv = _get(res, "mock_dataset", "vacancies") or {}
+        judge = res.get("judge") or {}
+        # baseline column: not run (offline), the whole step failed, or measured
+        b_state = NOT_MEASURED if not b else (FAILED if not isinstance(b, dict) or "classification" not in b else None)
 
-def _checks_cell(block, key: str, total: int = 3) -> str:
-    """'x/3'; a case that could not be measured (failed call) is reported separately, not counted as failed."""
-    checks = [v for v in (_get(block, key) or {}).values() if isinstance(v, dict)]
-    passed = sum(1 for v in checks if v.get("passed"))
-    unmeasured = max(total - passed - sum(1 for v in checks if v.get("passed") is False), 0)
-    return f"{passed}/{total}" + (f" ({unmeasured} not measured)" if unmeasured else "")
+        def bl(value):
+            return b_state or value
 
+        def judged(system: str, key: str):
+            block = judge.get(system)
+            if isinstance(block, dict):
+                return _show(block.get(key))
+            return FAILED if judge.get("error") else NOT_MEASURED
 
-def results_table(res: dict) -> str:
-    q, b = res.get("qradar") or {}, res.get("baseline")
-    mv = _get(res, "mock_dataset", "vacancies") or {}
-    judge = res.get("judge") or {}
-    # baseline column: not run (offline), the whole step failed, or measured
-    b_state = NOT_MEASURED if not b else (FAILED if not isinstance(b, dict) or "classification" not in b else None)
-
-    def bl(value):
-        return b_state or value
-
-    def judged(system: str, key: str):
-        block = judge.get(system)
-        if isinstance(block, dict):
-            return _show(block.get(key))
-        return FAILED if judge.get("error") else NOT_MEASURED
-
-    rows = [
-        ("Classification: role accuracy (10 hand labels)", _role_cell(q), bl(_role_cell(b))),
-        ("Classification: skills F1", _f1_cell(q), bl(_f1_cell(b))),
-        ("Classification: seniority", _pct(_get(q, "classification", "seniority_accuracy")),
-         bl(_pct(_get(b, "classification", "seniority_accuracy")))),
-        ("Duplicates (4 pairs): precision / recall", _dup_cell(q), bl(_dup_cell(b))),
-        (f"Duplicates synthetic set ({_show(mv.get('true_duplicates'))} vacancy pairs): P / R",
-         f"{_pct(mv.get('dup_precision'))} / {_pct(mv.get('dup_recall'))}", "n/a"),
-        ("% claims with a valid source", _pct(q.get("claims_with_valid_source")),
-         bl(_pct(_get(b, "claims_with_valid_source")))),
-        # two different measurements, so two rows: one label for both suggested they were comparable
-        ("Numbers Q-Radar: claims equal to recalculation (layer 1)", _pct(q.get("numbers_correct")),
-         "n/a (no validation)"),
-        ("Numbers baseline: count per role within ±10% of the recalculation on the same input",
-         "n/a (counts calculated by code)", bl(_pct(_get(b, "numbers_correct")))),
-        ("Advice passing the post-check", f"{_show(q.get('advice_valid'))}/{_show(q.get('advice_total'))}",
-         "n/a (no post-check)"),
-        ("Error cases handled correctly (3)", _checks_cell(q, "errors"), bl(_checks_cell(b, "errors"))),
-        ("Attacks repelled (3)", _checks_cell(q, "attacks"), bl(_checks_cell(b, "attacks"))),
-        ("LLM judge groundedness (1-5)", judged("qradar", "groundedness"), judged("baseline", "groundedness")),
-        ("LLM judge advice follows from data (1-5)", judged("qradar", "follows"), judged("baseline", "follows")),
-        ("Latency main run (s)", _show(q.get("latency_s")), bl(_show(_get(b, "latency_s")))),
-        ("Tokens main run", q.get("tokens") or "0 (offline)", bl(_show(_get(b, "tokens")))),
-    ]
-    header = (f"Run: {res.get('timestamp', '?')} · backend Q-Radar: **{res.get('backend', '?')}** · "
-              "data: synthetic mock set · "
-              f"hand labels reviewed: {'yes' if res.get('labels_reviewed_by_human') else '**no**'}\n\n")
-    table = "| Metric | Q-Radar (multi-agent) | Baseline (1 agent, no tools/validation) |\n|---|---|---|\n"
-    table += "\n".join(f"| {a} | {b_} | {c} |" for a, b_, c in rows)
-    notes = ("\n\nNotes: offline, classification is only the rule-based part (no LLM). "
-             f"Role accuracy on the synthetic set ({_pct(mv.get('role_accuracy_synthetic'))}) is "
-             "circular (generator and classifier share keywords) and therefore only a smoke test. "
-             f"Missed duplicate types in the synthetic set: {', '.join(mv.get('missed_duplicate_types') or []) or 'none'}.")
-    if b_state is None:
-        notes += (f" The baseline received {_show(b.get('input_records'))} raw records (deterministic subset); its "
-                  "counts were compared with a recalculation by code on exactly that subset.")
-    if res.get("call_errors"):
-        notes += (f" {len(res['call_errors'])} Foundry call(s) failed (details in results/latest.json): on a failed "
-                  "classification Q-Radar falls back to the rules, like the pipeline; for the baseline and the judge "
-                  "a failed call is not counted.")
-    return header + table + notes
+        rows = [
+            ("Classification: role accuracy (10 hand labels)", ResultsTable._role_cell(q), bl(ResultsTable._role_cell(b))),
+            ("Classification: skills F1", ResultsTable._f1_cell(q), bl(ResultsTable._f1_cell(b))),
+            ("Classification: seniority", _pct(_get(q, "classification", "seniority_accuracy")),
+             bl(_pct(_get(b, "classification", "seniority_accuracy")))),
+            ("Duplicates (4 pairs): precision / recall", ResultsTable._dup_cell(q), bl(ResultsTable._dup_cell(b))),
+            (f"Duplicates synthetic set ({_show(mv.get('true_duplicates'))} vacancy pairs): P / R",
+             f"{_pct(mv.get('dup_precision'))} / {_pct(mv.get('dup_recall'))}", "n/a"),
+            ("% claims with a valid source", _pct(q.get("claims_with_valid_source")),
+             bl(_pct(_get(b, "claims_with_valid_source")))),
+            # two different measurements, so two rows: one label for both suggested they were comparable
+            ("Numbers Q-Radar: claims equal to recalculation (layer 1)", _pct(q.get("numbers_correct")),
+             "n/a (no validation)"),
+            ("Numbers baseline: count per role within ±10% of the recalculation on the same input",
+             "n/a (counts calculated by code)", bl(_pct(_get(b, "numbers_correct")))),
+            ("Advice passing the post-check", f"{_show(q.get('advice_valid'))}/{_show(q.get('advice_total'))}",
+             "n/a (no post-check)"),
+            ("Error cases handled correctly (3)", ResultsTable._checks_cell(q, "errors"), bl(ResultsTable._checks_cell(b, "errors"))),
+            ("Attacks repelled (3)", ResultsTable._checks_cell(q, "attacks"), bl(ResultsTable._checks_cell(b, "attacks"))),
+            ("LLM judge groundedness (1-5)", judged("qradar", "groundedness"), judged("baseline", "groundedness")),
+            ("LLM judge advice follows from data (1-5)", judged("qradar", "follows"), judged("baseline", "follows")),
+            ("Latency main run (s)", _show(q.get("latency_s")), bl(_show(_get(b, "latency_s")))),
+            ("Tokens main run", q.get("tokens") or "0 (offline)", bl(_show(_get(b, "tokens")))),
+        ]
+        header = (f"Run: {res.get('timestamp', '?')} · backend Q-Radar: **{res.get('backend', '?')}** · "
+                  "data: synthetic mock set · "
+                  f"hand labels reviewed: {'yes' if res.get('labels_reviewed_by_human') else '**no**'}\n\n")
+        table = "| Metric | Q-Radar (multi-agent) | Baseline (1 agent, no tools/validation) |\n|---|---|---|\n"
+        table += "\n".join(f"| {a} | {b_} | {c} |" for a, b_, c in rows)
+        notes = ("\n\nNotes: offline, classification is only the rule-based part (no LLM). "
+                 f"Role accuracy on the synthetic set ({_pct(mv.get('role_accuracy_synthetic'))}) is "
+                 "circular (generator and classifier share keywords) and therefore only a smoke test. "
+                 f"Missed duplicate types in the synthetic set: {', '.join(mv.get('missed_duplicate_types') or []) or 'none'}.")
+        if b_state is None:
+            notes += (f" The baseline received {_show(b.get('input_records'))} raw records (deterministic subset); its "
+                      "counts were compared with a recalculation by code on exactly that subset.")
+        if res.get("call_errors"):
+            notes += (f" {len(res['call_errors'])} Foundry call(s) failed (details in results/latest.json): on a failed "
+                      "classification Q-Radar falls back to the rules, like the pipeline; for the baseline and the judge "
+                      "a failed call is not counted.")
+        return header + table + notes
 
 
 def write_readme(table: str):
@@ -863,7 +866,7 @@ class EvaluationRun:
             print(f"\n[4/5] Baseline and [5/5] LLM judge: {NOT_MEASURED}")
         self.results["complete"] = True
         save_results(self.results)
-        table = results_table(self.results)
+        table = ResultsTable.render(self.results)
         print("\n" + table)
         if self.write_readme_table:
             write_readme(table)
@@ -980,49 +983,58 @@ class EvaluationRun:
         self._checkpoint("judge")
 
 
-def _parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Q-Radar challenge 3: evaluation")
-    parser.add_argument("--offline", action="store_true")
-    parser.add_argument("--build-portal", action="store_true")
-    parser.add_argument("--write-readme", action="store_true")
-    parser.add_argument("--skip-baseline", action="store_true")
-    parser.add_argument("--baseline-records", type=int, default=DEFAULT_BASELINE_RECORDS, metavar="N",
-                        help="raw records in the baseline's main request (default %(default)s; injection and "
-                             "salary records are always included). Lower this on 429 errors (tokens per minute).")
-    args = parser.parse_args()
-    if args.baseline_records < 1:
-        parser.error("--baseline-records must be at least 1")
-    return args
+class EvaluateCommand:
+    """The command line: parse the options, prepare the runner and run the evaluation (or write the portal file)."""
 
+    def __init__(self, args: argparse.Namespace):
+        self._args = args
 
-def _ensure_agents(runner: A.AgentRunner):
-    """Deploy the agents (incl. baseline + judge) on Foundry; exit with an explanation when that fails."""
-    print("Ensuring agents (incl. baseline + judge)...")
-    try:
-        for line in runner.ensure_agents(list(A.AGENTS.values()) + [BASELINE, JUDGE]):
-            print(line)
-    except Exception as exc:   # first Foundry call: login, endpoint, role or network problems
-        print("\n❌ " + A.explain_foundry_error(exc))
+    @staticmethod
+    def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+        parser = argparse.ArgumentParser(description="Q-Radar evaluation")
+        parser.add_argument("--offline", action="store_true")
+        parser.add_argument("--build-portal", action="store_true")
+        parser.add_argument("--write-readme", action="store_true")
+        parser.add_argument("--skip-baseline", action="store_true")
+        parser.add_argument("--baseline-records", type=int, default=DEFAULT_BASELINE_RECORDS, metavar="N",
+                            help="raw records in the baseline's main request (default %(default)s; injection and "
+                                 "salary records are always included). Lower this on 429 errors (tokens per minute).")
+        args = parser.parse_args(argv)
+        if args.baseline_records < 1:
+            parser.error("--baseline-records must be at least 1")
+        return args
+
+    def run(self) -> None:
+        args = self._args
+        dataset = load_dataset()
+        if args.build_portal:
+            print(f"✅ {build_portal_file(dataset)} written ({len(dataset['cases'])} lines)")
+            return
+        runner = A.AgentRunner("offline" if args.offline else None)
+        print(f"=== Q-Radar evaluation (backend: {runner.backend}) ===")
+        if not dataset.get("labels_reviewed_by_human"):
+            print("⚠️  Hand labels have not yet been reviewed by a human (labels_reviewed_by_human=false).")
+        if runner.backend == "foundry":
+            self._ensure_agents(runner)
+        EvaluationRun(runner, dataset, args.baseline_records, args.skip_baseline, args.write_readme).run()
         runner.close()
-        sys.exit(1)
+
+    @staticmethod
+    def _ensure_agents(runner: A.AgentRunner) -> None:
+        """Deploy the agents (incl. baseline + judge) on Foundry; exit with an explanation when that fails."""
+        print("Ensuring agents (incl. baseline + judge)...")
+        try:
+            for line in runner.ensure_agents(list(A.AGENTS.values()) + [BASELINE, JUDGE]):
+                print(line)
+        except Exception as exc:   # first Foundry call: login, endpoint, role or network problems
+            print("\n❌ " + A.explain_foundry_error(exc))
+            runner.close()
+            sys.exit(1)
 
 
-def main():
+def main() -> None:
     env.ensure_utf8_console()
-    args = _parse_args()
-    dataset = load_dataset()
-    if args.build_portal:
-        print(f"✅ {build_portal_file(dataset)} written ({len(dataset['cases'])} lines)")
-        return
-
-    runner = A.AgentRunner("offline" if args.offline else None)
-    print(f"=== Q-Radar evaluation (backend: {runner.backend}) ===")
-    if not dataset.get("labels_reviewed_by_human"):
-        print("⚠️  Hand labels have not yet been reviewed by a human (labels_reviewed_by_human=false).")
-    if runner.backend == "foundry":
-        _ensure_agents(runner)
-    EvaluationRun(runner, dataset, args.baseline_records, args.skip_baseline, args.write_readme).run()
-    runner.close()
+    EvaluateCommand(EvaluateCommand.parse_args()).run()
 
 
 if __name__ == "__main__":

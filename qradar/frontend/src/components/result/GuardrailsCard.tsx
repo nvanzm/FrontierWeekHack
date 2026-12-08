@@ -102,8 +102,8 @@ export function GuardrailsCard({ report }: { report: ReportView }) {
           </div>
         </Layer>
 
-        <Layer number={5} ok title="Human approves">
-          <div className="d">{g.human_approval}</div>
+        <Layer number={5} ok title="Advice only">
+          <div className="d">{g.advice_only}</div>
         </Layer>
       </div>
 

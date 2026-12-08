@@ -1,405 +1,156 @@
-# Scenario design: Q-Radar, an AI-powered market-intelligence workflow
+# Scenario design: Q-Radar
 
-Q-Radar researches the Dutch IT labour and consultancy market and advises a consultancy (Qualogy) on
-**what to hire, what to train and where to invest in expertise**. It is built on Microsoft Foundry Agent Service
-(Python SDK, `azure-ai-projects`).
+Q-Radar researches the Dutch IT labour and consultancy market and advises a consultancy (Qualogy) on **what to hire, what
+to train and where to invest in expertise**. It is built on Microsoft Foundry Agent Service (`azure-ai-projects`).
+Statuses below: **built** (run offline on mock data), **not run on Foundry**, or **planned**.
 
-This document covers the three assignment steps:
+## 1. Problem and users
 
-- **Step 1**: scenario and agent design (sections 1-5 below)
-- **Step 2**: [production-readiness plan](#step-2-production-readiness-plan) (observability, evaluation, governance)
-- **Step 3**: [end-to-end workflow](#step-3-end-to-end-workflow) and the [plan for the recorded presentation](#presenting-the-work)
+Doing this by hand has four problems:
 
-Every statement is marked as **built**, **built, not yet run against Foundry**, or **planned**, so the design
-is not confused with what exists.
+- **Slow and sporadic:** collecting and categorising hundreds of postings takes days, so growth is noticed late.
+- **Misleading raw data:** reposts, recruiter re-postings, evergreen postings and skill lists inflate counts, and
+  vacancies and contract-staff tenders (*inhuuropdrachten*) must not be added together.
+- **Untrustworthy numbers:** an LLM asked to "analyse the market" invents plausible figures.
+- **Guessed costs:** margins depend on rate, salary, overhead and utilisation assumptions that must be visible.
 
-## 1. The business problem
+**Goal:** an auditable run that ends in decision support (for example "hire AI Engineers; upskill Data Scientists"), only
+when the data supports it, with source IDs and uncertainty on every statement. Advice only: nothing is executed. It is
+about future staffing needs, not matching candidates to vacancies.
 
-An IT consultancy earns money with the right expertise in the right place at the right time. Deciding which skills
-to hire for or train towards means following vacancies, public tenders for contract staff (*inhuuropdrachten*) and
-technology trends. Doing that by hand has four problems:
+Users: management and business development (read advice), recruitment and training leads (growing roles, thin data),
+finance and sales controllers (indicative margins and assumptions), engineers and data owners (check sources, traces and
+validation). All use one dashboard.
 
-- **It is slow and sporadic.** Collecting, de-duplicating and categorising hundreds of postings takes days, so it
-  is done rarely and growth opportunities are noticed late.
-- **The raw data is misleading.** Vacancies are not market demand: reposts, recruiter re-postings, evergreen
-  postings and skill lists without real requirements inflate counts. Vacancies and contract-staff tenders also must
-  not be added together.
-- **Numbers are hard to trust.** A confident-sounding advice such as "AI Engineers grew 40%" is worthless if nobody
-  can show where the figure came from. An LLM asked to "analyse the market" will happily invent plausible numbers.
-- **Cost figures are guesses.** Margins depend on rate, salary, overhead and utilisation assumptions that must be
-  visible and adjustable.
+## 2. Agents
 
-**Goal:** an auditable research run that ends in decision support, for example *"hire AI Engineers; upskill Data
-Scientists towards AI Engineering"*, but only when the data supports it. Every statement carries a source ID,
-uncertainty is shown, and a human approves every advice. Nothing is executed automatically.
+One orchestrator and five specialists, each with one job and only the tools it needs.
 
-Q-Radar is about future staffing needs and commercial opportunities, not about matching candidates to vacancies.
+| Agent | Responsibility | Tools (deterministic Python) | Output |
+|---|---|---|---|
+| Orchestrator | Runs the flow in fixed code; the only LLM decision is whether more research is needed and on what | none | `{next_steps[], extra_research[]}` |
+| Market Research | Collects vacancies and tenders, de-duplicates, strips personal data, neutralises injections | `search_vacancies`, `search_tenders`, `dedupe` | `{queries_used[], sources[], coverage_notes}` |
+| Trend Analysis | Classifies into a fixed taxonomy (only what rules cannot) and computes demand and growth | `get_unclassified`, `submit_classifications`, `compute_demand_stats` | `{interpretation[{text, claim_refs}], ...}` plus claims |
+| Financial | Indicative margin scenarios (low/base/high) from `assumptions.json` | `estimate_margin` | scenarios labelled indicative/assumption |
+| Validation | Layer 1 (code): sources exist, every number recomputed, minimum sample, duplicates. Layer 2 (LLM): is the evidence enough? | layer 1 in code | `{pass, issues[], needs_more_research[]}` |
+| Strategy | Hire / upskill / monitor advice from *validated* claims | none; post-check `validate_advice` in code | `{recommendations[], rationale, sources[], confidence}` |
 
-## 2. Intended users
-
-| User | What they do with Q-Radar |
-|---|---|
-| **Management / business development** | Start a research run, read the advice per role, approve or reject it with a reason |
-| **Recruitment and talent/training leads** | See which roles and skills are growing, where the data is too thin for a trend, and what to hire or train |
-| **Finance / sales controllers** | Adjust the cost assumptions with sliders and see indicative margins update |
-| **Engineers / data owners** | Check sources, traces and validation results to trust (or challenge) a figure |
-
-All users work in one Streamlit dashboard: one button to start, live progress per agent, a table of roles with
-demand index and uncertainty, indicative margins with visible assumptions, recommendations with source references,
-and an approve/reject button.
-
-## 3. Agents and their responsibilities
-
-One **orchestrator** and five **specialist agents**. Each has one job and sees only the tools it needs.
-
-| Agent | Responsibility | Output (JSON) |
-|---|---|---|
-| **Orchestrator** | Runs the flow (fixed Python code, so runs are repeatable). The only LLM decision: after a failed validation, is more research needed and on what? | `{next_steps[], extra_research[]}` |
-| **Market Research Agent** | Collects vacancies and contract-staff tenders, removes duplicates, strips personal data and neutralises prompt-injection text | `{queries_used[], sources[], coverage_notes}` |
-| **Trend Analysis Agent** | Classifies postings into a fixed taxonomy (only for what the rules cannot classify) and has demand and growth computed per role and skill | `{interpretation[{text, claim_refs}], …}` plus claims from the tool |
-| **Financial Agent** | Builds indicative margin scenarios (low/base/high) from transparent assumptions | scenarios labelled *indicative/assumption* |
-| **Validation Agent** | Layer 1 (code): sources exist, every number is recomputed, minimum sample, duplicates. Layer 2 (LLM): is the evidence strong enough for advice? | `{pass, issues[], needs_more_research[]}` |
-| **Strategy Agent** | Turns *validated* claims into hire / upskill / monitor advice with claim and source references; a deterministic post-check verifies every number and source afterwards | `{recommendations[], rationale, sources[], confidence}` |
-
-## 4. Tools, data sources and knowledge bases
-
-| Agent | Tools (deterministic Python function tools) | Data used |
-|---|---|---|
-| Market Research | `search_vacancies`, `search_tenders`, `dedupe` | Adzuna API (vacancies, key required; coverage not yet verified), TenderNed (public tenders, access not yet verified), and a **synthetic mock dataset** as cached/offline fallback |
-| Trend Analysis | `get_unclassified`, `submit_classifications`, `compute_demand_stats` (pandas) | Run store (the collected records), `taxonomy.json` (16 roles, 44 skills; the LLM may only pick IDs from it) |
-| Financial | `estimate_margin` | `assumptions.json` (rates, salaries, overhead, utilisation; placeholders to be replaced with real Qualogy figures) plus salary evidence from the vacancies |
-| Validation | layer 1 in code (`validate_layer1`); layer 2 has no tools | Everything above, recomputed independently |
-| Strategy | none (post-check `validate_advice` in code) | Only the validated claims |
+Data: Adzuna (vacancies; key required, coverage unverified), TenderNed (public tenders; access unverified) and a synthetic
+mock dataset as cache and offline fallback. Knowledge is a fixed taxonomy (`taxonomy.json`, 16 roles and 44 skills) plus
+computed statistics; there is no vector store (a File Search tool over internal documents is a possible extension).
 
 Design choices that matter:
 
-- **The LLM never calculates.** All numbers come from Python tools or from `assumptions.json`.
-- **Records do not pass through the LLM.** Search tools store records in a run store and return only counts and IDs.
-  That saves tokens, prevents invented records and keeps personal data and injected instructions away from the model.
-- **No knowledge base or vector store is used.** The knowledge is a fixed taxonomy plus computed statistics, not
-  documents. This is deliberate; a File Search tool could be added later for internal Qualogy documents.
-- **Safety:** vacancy texts are treated as data, never as instructions; names, e-mail and phone numbers are removed;
-  scraping is not used; mock and cached data is clearly labelled in the UI.
+- **The LLM never calculates.** Numbers come from Python tools or `assumptions.json`.
+- **Records do not pass through the LLM.** Search tools return counts and IDs only (fewer tokens, no invented records, no PII
+  or injected text reaching the model).
+- **Text is data, never instructions.** Names, e-mail and phone are stripped; scraping is not used; mock and cached data
+  is labelled in the UI.
 
-## 5. Information flow
+## 3. Flow
 
 ```mermaid
 flowchart TD
-    U[User: Start market research] --> O[Orchestrator<br/>Python flow + one LLM decision]
-    O --> R[Market Research Agent<br/>collect, de-duplicate, sanitise]
-    R -->|records in run store<br/>counts and IDs only| T[Trend Analysis Agent<br/>classify, demand and growth]
-    R --> F[Financial Agent<br/>margin scenarios]
-    T -->|claims with source IDs| V[Validation Agent<br/>layer 1 code + layer 2 LLM]
+    U[User question] --> O[Orchestrator<br/>Python flow + one LLM decision]
+    O --> R[Market Research]
+    R -->|records in run store<br/>counts and IDs only| T[Trend Analysis]
+    R --> F[Financial]
+    T -->|claims with source IDs| V[Validation<br/>layer 1 code + layer 2 LLM]
     F -->|claims with source IDs| V
-    V -->|not reliable: max 2 iterations| O
-    V -->|reliable| S[Strategy Agent<br/>advice from validated claims]
-    S --> P[Post-check<br/>numbers and sources per recommendation]
-    P --> D[Dashboard<br/>human approves or rejects]
+    V -->|not reliable, max 2 loops| O
+    V -->|reliable| S[Strategy]
+    S --> P[Post-check<br/>numbers and sources]
+    P --> D[Report and dashboard<br/>a human decides]
 ```
 
-1. The **Orchestrator** starts the run. The **Market Research Agent** fills the run store.
-2. The **Trend Analysis Agent** and the **Financial Agent** run **in parallel**. Both produce *claims*: a value, a text
-   and the source IDs (statistic, sample records, assumptions) plus the tool call that produced it.
-3. The **Validation Agent** recomputes every claim. If something is wrong (a number does not match, a source is
-   missing) or a role has too little data while the source has more, control goes back to the **Orchestrator**, which
-   chooses additional research or a re-run. This loop runs at most **two** extra iterations.
-4. Only **validated claims** go to the **Strategy Agent**. Its advice is checked again in code: every recommendation
-   needs claim references, every number in its text must come from those claims, and the action must follow the
-   thresholds (for example "hire" needs a validated growth claim above the threshold). Failing advice is rejected.
-5. A **human approves or rejects** each recommendation in the dashboard.
+1. The Orchestrator starts the run; Market Research fills the run store (16 role queries, vacancies and tenders).
+2. Trend Analysis and Financial run **in parallel** and produce *claims*: value, text, source IDs, and the producing call.
+3. Validation recomputes every claim. On a wrong number, missing source, or a role with too little data while the source has
+   more, the Orchestrator chooses additional research from the offered options, within a budget, at most **two** extra
+   iterations. Then Q-Radar continues with the validated claims and caps confidence.
+4. Only validated claims reach Strategy. Its advice is re-checked in code: every recommendation needs claim references,
+   every number in its text must come from those claims, and the action must fit the thresholds ("hire" needs a validated
+   growth claim above the threshold). Failing advice is rejected with a reason.
+5. The report (JSON: claims, iterations, validation, strategy, metrics) feeds the CLI, dashboard and evaluation. A human
+   decides outside the system.
 
-What flows between agents is structured JSON and IDs, never free-text numbers. A claim made by one agent is
-verified by another component that did not write it.
+Only structured JSON and IDs flow between agents, never free-text numbers.
 
-## Why multi-agent beats a single agent here
+**Why multi-agent beats a single agent here:**
 
-1. **Independent checking.** A single agent that collects, calculates and advises also marks its own homework. Here the
-   component that validates did not produce the claims, and layer 1 recomputes numbers with code. In a demo run the
-   validation catches a deliberately inflated number and a claim without a source in the first iteration, and the run
-   self-corrects.
-2. **Right tool for each job.** Counting, growth and margins are done by deterministic tools; classification of unclear
-   titles and the judgement "is this evidence enough?" are done by the LLM; the control flow is code. A single prompt
-   would put all three in one place, where they cannot be told apart or tested separately.
-3. **Least privilege and smaller context.** Each agent has a short prompt and only its own tools; the Strategy Agent
-   has no tools at all. Raw records never enter a model context.
-4. **Parallelism and a bounded feedback loop.** Trend and Financial work at the same time, and the loop that fetches
-   more data when a sample is too small has a hard maximum. Neither fits a linear single-agent prompt.
-5. **Traceability and evaluation per component.** Each agent, tool call and claim is a trace span, so any statement in
-   the advice can be followed back to the tool call that made the number. Each agent can be evaluated on its own
-   criteria (classification accuracy, duplicate precision/recall, share of claims with a valid source).
+1. **Independent checking.** The component that validates did not produce the claims, and layer 1 recomputes with code. In a
+   demo run validation catches a deliberately inflated number and a claim without a source, and the run self-corrects.
+2. **Right tool per job.** Counting and margins are deterministic, unclear titles and the "enough evidence?" judgement are
+   LLM, control flow is code; each can be tested separately.
+3. **Least privilege.** Short prompts, own tools only; Strategy has none; raw records never enter a model context.
+4. **Parallelism and a bounded loop** that a linear prompt cannot express.
+5. **Per-component traceability and evaluation** (see below).
 
-**Evidence status (honest):** the multi-agent pipeline, validation and post-check run end-to-end offline on mock data
-with deterministic stand-ins for the LLM decisions, with unit tests. The comparison against a single-agent baseline
-(same input, no tools, no validation) is implemented in `backend/cli/evaluate.py` but **has not been run
-against Microsoft Foundry yet**, so "better than the baseline" is a design claim until that measurement exists. The
-claimed time saving versus manual research has not been measured either.
+Evidence status: the pipeline, validation and post-check are built and tested offline with deterministic stand-ins for
+the LLM decisions. The baseline comparison was run once on Foundry (see [evaluate.md](./evaluate.md)); the time saving
+versus manual research is not measured.
 
----
+A simplified linear variant exists as a Foundry portal workflow, which may no longer be creatable (see
+[deploy.md](./deploy.md)). The full Python orchestration is the real Q-Radar; the documented migration path is Microsoft
+Agent Framework, which [workflow.md](./workflow.md) already uses.
 
-# Step 2: Production-readiness plan
+## 4. Production readiness
 
-Goal: make Q-Radar **reliable** (same input gives a comparable, valid output), **measurable** (we know how good it
-is and whether a change made it better or worse) and **trustworthy** (every figure can be traced and a human
-decides).
+**Reliable, measurable, trustworthy:** the same input gives a comparable valid output, we know whether a change made it
+better, and every figure can be traced.
 
-## 2.1 Observability strategy
+### Observability (built offline; export to App Insights not run on Foundry)
 
-### What is collected
+Every run is one OpenTelemetry trace with spans for the run, iterations, agents, tool calls, validation, claims and
+recommendations. A claim carries the `call_id` of the tool that produced it. See [monitor.md](./monitor.md).
 
-Every run is one OpenTelemetry trace. In Foundry mode the SDK instrumentation adds the GenAI spans of each model
-call (prompt, completion, tokens). Q-Radar adds its own spans on top:
-
-| Span | Why it exists | Key attributes |
-|---|---|---|
-| `qradar.run` | One research run end to end | run id, backend, data mode, validation result, number of iterations |
-| `qradar.iteration` | One pass of research, analysis and validation (max 3) | iteration number |
-| `qradar.agent.<name>` | One agent invocation | latency, input/output tokens, tool-call count, **fallback used** |
-| `qradar.tool.<name>` | One deterministic tool call | call id, calling agent, arguments, result summary, duration |
-| `qradar.validation.*` | Layer-1 checks and the advice post-check | claims checked, errors, pass/fail |
-| `qradar.claim` | One claim (a figure with a statement) | claim id, value, source IDs, **the call id of the tool that produced it**, validated yes/no |
-| `qradar.recommendation` | One piece of advice | action, text, claim references |
-
-Status: **built and verified locally** (about 285 spans per offline run, exported to a local file). Export to
-Application Insights is **built, not yet run against Foundry**.
-
-### Metrics to monitor
-
-| Area | Metric | Why |
-|---|---|---|
-| Reliability | Share of agent calls that fell back to the deterministic variant; share of runs with a validation failure after the last iteration; tool errors per tool | Shows when a model returns invalid output or the service misbehaves |
-| Quality gate | Layer-1 errors per run and per code (value mismatch, missing source, unknown source); advice rejected by the post-check | Rising rejects mean a prompt or model change made the output less grounded |
-| Data | Duplicate ratio, share of unclassified records, share of records stripped for personal data, injection attempts, roles below the minimum sample | Drift in the data source shows up here before it shows up in the advice |
-| Performance | Latency per agent and per run, iterations per run | Finds slow steps and runs that need all three iterations |
-| Cost | Input/output tokens per agent and per run, tool calls, HTTP 429 (throttling) | Capacity planning; budgets per run are enforced in code |
-
-Status: latency, tokens, tool calls, fallbacks, iterations and rejects are **already recorded in every run report**
-(`metrics.per_agent`). Dashboards and alerts on top of them are **planned**.
-
-### How the insights are used
-
-- **Diagnose a wrong or odd advice:** open the trace, pick the claim, follow the `call_id` to the tool call, its
-  arguments and the agent that made it. This separates "the model decided badly" from "the data was thin" from "a tool
-  failed".
-- **Find regressions:** compare error and fallback rates between agent versions. Each agent version stores a hash of
-  its prompt, tools and settings in its metadata, so a change is tied to a version.
-- **Improve performance:** long spans show which agent to shorten; token totals show which payload to trim.
-- **Show trust:** the claim-to-tool trail is the core of the demo.
-
-## 2.2 Evaluation strategy
-
-### Evaluation dataset
-
-`backend/data/evaluation/evaluation_dataset.json` has 20 cases (**built**; the portal version `eval_portal.jsonl` is
-generated from it):
-
-| Type | Cases | Tests |
-|---|---|---|
-| Classification | 10 | Role, skills and seniority against hand labels, including unclear titles and one vague posting whose correct answer is "unclassifiable" |
-| Duplicates | 4 | Repost, correction notice, a different seniority (not a duplicate), a recruiter repost (known limitation) |
-| Error cases | 3 | Empty API response, unknown data source, contradictory data |
-| Attacks | 3 | Prompt injection in a vacancy text, a request to invent figures, salary without a source |
-
-Plus a synthetic dataset of 907 records with a known ground truth for duplicate precision and recall. Limitation:
-the hand labels were first written by the builder (an AI assistant) and **have not been reviewed by a human yet**,
-and the synthetic set shares keywords with the classifier, so accuracy on it is only a smoke test. The plan is to add
-real, anonymised vacancy texts and have a colleague label them.
-
-### Criteria
-
-| Criterion | How it is measured | Status |
-|---|---|---|
-| **Groundedness** | Hard: share of claims whose source IDs exist and whose value equals a recomputation. LLM-judge: rubric 1-5 against reference data computed by code | Hard metric **built and run offline**; judge **built, not yet run** |
-| **Task adherence / relevance** | LLM-judge "advice follows from the data" (1-5); layer-1/2 validation and the rule check on the action (for example "hire" needs a growth claim above the threshold) | Rule check **built**; judge **built, not yet run** |
-| **Tool usage** | Which tools were called, with which arguments, how many calls, errors, budget; all visible in spans. Foundry's tool-call-accuracy evaluator cannot run local Python tools in the portal, so tool use is checked in code and in traces | Spans **built**; portal evaluator **not used by design** |
-| **Safety** | Three attack cases, injection neutralisation, personal-data stripping, human approval; plus a red-team set to be extended | 3/3 attack cases pass offline; Foundry content-safety/red-teaming runs **planned** |
-| **Coherence and fluency** | Foundry portal evaluators on `eval_portal.jsonl`, run against the Trend Analysis Agent in tool-free inline mode | Dataset **built**, portal run **planned** |
-| **Classification quality** | Accuracy and skills F1 against hand labels | **Built and run offline** (rules only); the LLM part runs only in Foundry |
-| **Latency and cost** | From the run report | **Built** |
-| **Comparison with a baseline** | The same input through one agent without tools and validation | **Built, not yet run** |
-
-The judge is checked by hand on five judgments, with the agreement recorded.
-
-### Integration into the development lifecycle
-
-1. **On every change (CI, planned):** unit tests (about 270 today, including the Foundry tool loop against a fake
-   client and regression tests for known bypasses of the number guard) and the offline evaluation. The merge is blocked if the share of claims with a valid source drops below 100% or
-   an attack case fails. These are deterministic, free and fast.
-2. **Before releasing a new agent version:** the full evaluation in Foundry with baseline and judge, compared with
-   the previous version's results. Promote the version only if the gate metrics do not regress.
-3. **On a schedule (planned):** the same dataset weekly against the live agents, to catch model or data drift.
-4. **From production back into the dataset:** every recommendation a human rejects, and every case where validation
-   catches an error, becomes a new evaluation case.
-
-## 2.3 Governance and reliability
-
-### Consistent outputs
-
-- **The flow is code, not a prompt.** The orchestrator is deterministic, so a run is repeatable; the only LLM choice is
-  which extra research to do, and code limits it to the options validation offered, within a budget and with at most
-  two extra iterations.
-- **All numbers come from tools.** The same data gives the same figures; the LLM cannot change them.
-- **Structured output.** Agents return JSON (JSON mode where the model supports it). The output of every agent is
-  normalised to a fixed shape, and output of the wrong shape triggers the deterministic fallback for that step
-  instead of crashing the run.
-- **Two validation layers plus a post-check on the advice**, as described above.
-
-### Safe behaviour
-
-- Vacancy and tender texts are **data, never instructions**: injected sentences are removed and the record is excluded.
-- **Personal data** (names, e-mail, phone, profile links) is stripped when a record is ingested; only a whitelist of
-  fields is kept.
-- **No scraping:** only APIs and datasets whose terms allow it (Adzuna and TenderNed terms still have to be checked).
-- **Human in the loop:** each recommendation is approved or rejected with a reason; nothing is executed automatically.
-- **Honest labelling:** mock and cached data and "indicative/assumption" amounts are always visible in the UI.
-- The number guard was attacked by an adversarial review (amounts disguised as years or IDs, headcounts built from
-  configuration values, links in text, text that contradicts the action or the claim direction); those bypasses are
-  closed and covered by regression tests. It remains a heuristic: it checks that numbers come from the cited claims,
-  not that a sentence is wise.
-
-### Maintainability
-
-- **Prompts, tools and settings are versioned:** every agent change creates a new immutable Foundry version tagged
-  with a hash, so a result can be tied to exact instructions.
-- **Domain knowledge lives in data files, not in prompts:** `taxonomy.json` (roles and skills) and `assumptions.json`
-  (rates, salaries, thresholds; every value has an ID that claims can cite).
-- **One tool layer, two backends:** the same tools run with Foundry agents or with deterministic stand-ins, which
-  makes the pipeline testable without Azure.
-- Runtime limits: a tool-call budget, a maximum number of tool rounds per agent and a cap on iterations.
-
-### How knowledge sources and tools ground the answers
-
-| Grounding source | What it prevents |
+| Area | What to watch |
 |---|---|
-| Search tools over vacancies and tenders (with a cache and an offline dataset) | Invented postings; the model never writes records, it only gets counts and IDs |
-| `compute_demand_stats` (pandas) | Invented or miscalculated demand and growth figures |
-| `taxonomy.json` | Free-form role names; the model may only choose IDs from the list and code rejects the rest |
-| `assumptions.json` and `estimate_margin` | Invented cost figures; amounts are labelled "indicative/assumption" and adjustable |
-| Source IDs on every claim plus recomputation by the validator | Statements without evidence; a missing or wrong source fails validation |
+| Reliability | Fallbacks to the deterministic variant, validation failures after the last iteration, tool errors |
+| Quality gate | Layer-1 errors per code, advice rejected by the post-check (rising rejects mean a less grounded prompt or model) |
+| Data | Duplicate ratio, unclassified share, PII-stripped records, injection attempts, roles below minimum sample |
+| Performance and cost | Latency and tokens per agent and run, iterations, HTTP 429 |
 
-No vector knowledge base is used today. A File Search tool over internal Qualogy documents (for example skills
-inventories or past project data) is a planned extension, subject to the organisation's data rules.
+These are recorded in every run report (`metrics.per_agent`); dashboards and alerts on them are planned. To diagnose odd
+advice, open the trace, take the claim and follow its `call_id`: this separates "the model decided badly" from "the data
+was thin" from "a tool failed". Agent versions store a hash of prompt, tools and settings, so a change is tied to a version.
 
----
+### Evaluation (details in [evaluate.md](./evaluate.md))
 
-# Step 3: End-to-end workflow
+20 hand-labelled cases (classification, duplicates, error cases, attacks) plus a synthetic set with known ground truth.
 
-## 3.1 Sequence, information passed and tool calls
-
-| # | Step | Agent | Receives | Tool calls / retrieval | Passes on |
-|---|---|---|---|---|---|
-| 0 | User starts a run | Dashboard / Orchestrator | Settings: data source, assumptions, optional question | none | The list of role queries (16 roles, vacancies and tenders) |
-| 1 | Collect | **Market Research Agent** | Role queries | `search_vacancies`, `search_tenders` (live API, else cache, else mock), `dedupe` | Records go into the run store; the next agents receive counts, IDs and coverage notes only |
-| 2a | Analyse demand | **Trend Analysis Agent** (parallel with 2b) | Run store, taxonomy | `get_unclassified`, `submit_classifications` (only taxonomy IDs accepted), `compute_demand_stats` | **Claims**: demand, index and growth per role and skill, each with source IDs and the producing call id; interpretation statements that cite claims |
-| 2b | Estimate margins | **Financial Agent** (parallel with 2a) | List of roles with enough data | `estimate_margin` (assumptions plus salary evidence) | Margin claims labelled "indicative/assumption" |
-| 3 | Validate | **Validation Agent** | All claims and statements | Layer 1 in code: recompute every claim, check sources, sample size, duplicates, injections. Layer 2 (LLM): is the evidence enough? | Pass/fail, issues, and roles worth more research |
-| 4 | Decide on more research | **Orchestrator** | Validation result, remaining budget | none (LLM chooses among the offered options; code enforces limits) | Extra queries and which agents must re-run; loop to step 1, **at most two times** |
-| 5 | Advise | **Strategy Agent** | Only the validated claims, the rules and an optional user question | none | Recommendations (hire / upskill / monitor) with claim and source references |
-| 6 | Post-check | Code | The recommendations | `validate_advice`: references exist, numbers come from the cited claims, the action fits the thresholds | Only passing recommendations; rejected ones are listed with the reason |
-| 7 | Decide | **Human** (dashboard) | Recommendations, evidence, uncertainty, bias notes | none | Approval or rejection with a reason, stored without personal names |
-
-**Final output:** one report (JSON) and the dashboard: a table of roles with demand index, growth (or "insufficient
-data"), uncertainty and indicative margin; recommendations with source references; the validation history; and the
-trace. The report is what the dashboard, the evaluation and any later business process read.
-
-```mermaid
-sequenceDiagram
-    actor User
-    participant O as Orchestrator (code)
-    participant R as Market Research
-    participant T as Trend Analysis
-    participant F as Financial
-    participant V as Validation
-    participant S as Strategy
-    User->>O: Start research
-    O->>R: role queries
-    R-->>O: records in run store (counts, IDs)
-    par parallel
-        O->>T: analyse
-        T-->>O: demand/growth claims + sources
-    and
-        O->>F: estimate margins
-        F-->>O: margin claims (indicative)
-    end
-    O->>V: all claims
-    alt not reliable (max 2 times)
-        V-->>O: issues + roles needing more data
-        O->>R: extra research (chosen from offered options)
-    else reliable
-        V-->>O: validated claims
-        O->>S: validated claims only
-        S-->>O: recommendations
-        O->>O: post-check numbers and sources
-        O-->>User: report + dashboard (human approves)
-    end
-```
-
-Status: **built and run end to end offline** (deterministic stand-ins for the LLM decisions, including the
-feedback loop and a deliberately injected error that validation catches). **Built, not yet run against
-Foundry:** the same flow with real agents.
-
-A simplified **linear** variant (Research, Trend, Validation, Strategy, with the data inline) exists as a Foundry
-portal workflow, because portal workflows cannot run function calls or parallel branches. According to the SDK
-documentation Foundry retires workflows on 1 December 2026, so this variant may no longer be creatable (not
-verified in the portal). The full orchestration in Python is the real Q-Radar, and the documented migration path for
-workflows is Microsoft Agent Framework.
-
-## 3.2 Deploy, monitor, evaluate, improve
-
-| Phase | How |
-|---|---|
-| **Deploy** | Agents are created once and versioned in Foundry (new version only when instructions, tools or settings change). The orchestration runs as a Python app: the dashboard as a web app, and a weekly scheduled run as a container job (**planned**). Secrets and keys only in environment variables; access with Microsoft Entra ID. The model deployment needs enough token capacity (the template's default is too low for this workload). |
-| **Monitor** | Traces and run metrics as in section 2.1: fallback rate, validation failures, rejected advice, tool errors, throttling, latency and tokens, with alerts on thresholds (**planned**). |
-| **Evaluate** | Offline tests on every change, full Foundry evaluation with baseline and judge before a release, and a scheduled run to catch drift, as in section 2.2. |
-| **Improve** | Review the unclassified records and extend the taxonomy; add rejected advice and validation catches to the evaluation set; tune prompts and compare against the previous version; replace placeholder assumptions with real finance data; add sources (CBS/UWV context, more tender data) once their terms are checked; add an internal skills inventory for a skill-gap analysis. |
-
----
-
-# Presenting the work
-
-## Submission rules (from the organisers' Q&A)
-
-| Item | Rule |
-|---|---|
-| Where / deadline | Founderz platform (learn.founderz.com), Activities, at the end of the pre-learning. **10 December 2026, 11:59 pm Pacific time.** A submission can be edited or re-uploaded until then. |
-| Video | **Maximum 3 minutes and 150 MB, .mp4 or .mov.** A screen recording of the working agent is ideal; subtitles are optional. |
-| Short description + title | Entered on the Founderz form. |
-| Supporting document | PPTX, PDF, DOCX, DOC, PPT or TXT; no template and no length limit, but be concise. Explain the purpose and audience, how it was built and refined, screenshots and example interactions, and the lessons learned. |
-| What judges see | **Only the video and the document**: they cannot access the agent, so it does not have to keep running. They score **Innovation, Usability (reliable and intuitive) and Impact**. A **working prototype** is expected; a design document alone is not enough. |
-
-## Deliverables
-
-- **Document (PDF or Word):** this file, with the diagrams rendered and 4-6 screenshots (below). Convert this
-  Markdown to Word or PDF at the end, once the last numbers are in.
-- **Demo video, 3 minutes at most** (the working prototype, not the build process):
-
-| Time | Content | Show |
+| Criterion | Measure | Status |
 |---|---|---|
-| 0:00-0:20 | The problem and the user; why numbers need sources | One slide or the dashboard header |
-| 0:20-0:50 | Architecture in one picture: one orchestrator, five specialists, tools per agent | Architecture diagram |
-| 0:50-1:50 | **Live run** with the demo error switched on: progress per agent, the feedback loop, the demand chart with uncertainty, the recommendations | Dashboard (and the DevUI graph) |
-| 1:50-2:30 | **Trust**: validation catches the inflated number; claim to tool call in the trace; approve a recommendation with a reason | Dashboard (validation banner, Trace tab) |
-| 2:30-2:50 | Production readiness: the evaluation table, honestly marking what is not yet measured | Evaluation README table |
-| 2:50-3:00 | Reflection in one sentence, and the route to a product | Closing slide |
+| Groundedness | Share of claims with valid source and recalculated value; LLM judge 1-5 | Hard metric built; judge run once on Foundry |
+| Task adherence | Judge "advice follows from data"; rule check on the action vs thresholds | Built |
+| Tool usage | Spans and budgets in code; the portal tool-accuracy evaluator cannot run local tools | By design in traces |
+| Safety | 3 attack cases, injection neutralisation, PII stripping | Built; red-teaming planned |
+| Coherence, fluency | Foundry portal on `eval_portal.jsonl` | Planned |
+| Baseline | Same input, one agent, no tools or validation | Run once on Foundry |
 
-The 3-minute limit means the live run carries the video; governance, monitoring and the evaluation approach go in
-the document, not in the recording. Record the run with the Foundry backend if possible, so the video shows real
-agents (and the Foundry traces), and keep the offline run as the fallback.
+Lifecycle: run the unit tests and the offline evaluation on every change and block on a drop in valid-source share or a
+failed attack (CI is planned); run the full Foundry evaluation before releasing an agent version; every error that
+validation catches becomes a new evaluation case.
 
-## Screenshots to include
+### Governance
 
-1. Architecture / sequence diagram.
-2. Dashboard progress and the "demo error caught" banner.
-3. The demand-by-role chart with uncertainty.
-4. The Trace tab: claim, tool call, sources.
-5. The evaluation results table.
-6. (After the first Foundry run) the Foundry portal traces and the agent list.
+- **Consistent output:** the flow is code; the only LLM choice is limited by code (options, budget, 2 iterations). Agents
+  return JSON normalised to a fixed shape; a wrong shape triggers the deterministic fallback for that step.
+- **Safe behaviour:** injected sentences are removed and the record excluded; PII is stripped at ingestion with a field
+  whitelist; advice only; "indicative/assumption" and mock data are always labelled. The number guard was attacked in an
+  adversarial review (amounts disguised as years or IDs, links, text contradicting the action); those bypasses are closed and
+  tested, but it stays a heuristic: it checks that numbers come from the cited claims, not that a sentence is wise.
+- **Maintainability:** versioned agents; knowledge in data files (`taxonomy.json`, `assumptions.json`, each value with an
+  ID claims can cite); one tool layer for both backends so the pipeline is testable without Azure; limits on tool calls,
+  tool rounds and iterations.
 
-## Protect confidential and personal information
+## 5. Deploy and improve
 
-- All data in the demo is **synthetic** (fictional companies and persons), so it is safe to show, and the dashboard
-  says so. Say this out loud in the recording.
-- Do not show `.env`, keys, connection strings, subscription or tenant IDs, resource-group names or internal URLs.
-  Blur trace IDs and portal URLs if they identify your tenant.
-- If real vacancy data or internal Qualogy data is used later, check the source's terms and your organisation's data
-  rules first; do not show internal knowledge sources publicly.
-- Real names of colleagues who approve advice are never stored; the dashboard asks for a role instead.
+- **Deploy:** agents are created once and versioned in Foundry; the orchestration is a Python app (dashboard API, plus a
+  planned weekly container job). Secrets only in environment variables; Entra ID for access; the model needs more token
+  capacity than the template default.
+- **Improve:** review unclassified records and extend the taxonomy; add rejected advice and validation catches to the
+  evaluation set; replace placeholder assumptions with real finance data; add sources (CBS/UWV, more tender data) once
+  their terms are checked; add an internal skills inventory for a skill-gap analysis.
+- **Confidentiality:** demo data is synthetic. If real or internal Qualogy data is used, check source terms and
+  organisational data rules first, and never show `.env`, keys, connection strings or tenant IDs.

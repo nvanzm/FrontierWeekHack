@@ -18,10 +18,10 @@ its own module, for example `from qradar_core.shapes import as_text`.
 """
 
 from .classification import classify_record
-from .config import DATA_DIR, DATASET_LABEL, DATASETS, SALARY_BOUNDS, load_assumptions, load_json
+from .config import DATA_DIR, DATASET_LABEL, DATASETS, SALARY_BOUNDS, load_json
 from .context import RunContext
 from .dedupe import dedupe_records
-from .financial import base_scenario, estimate_margin
+from .financial import base_scenario
 from .formatting import fmt_growth, fmt_num
 from .hygiene import ingest_record, record_weight, strip_pii
 from .numguard import allowed_numbers, ungrounded_numbers
@@ -47,12 +47,10 @@ __all__ = [
     "classify_record",
     "dedupe_records",
     "demand_stats",
-    "estimate_margin",
     "fmt_growth",
     "fmt_num",
     "get_taxonomy",
     "ingest_record",
-    "load_assumptions",
     "load_json",
     "parse_dataset",
     "record_weight",

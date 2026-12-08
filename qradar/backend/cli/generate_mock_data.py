@@ -461,21 +461,32 @@ class Generator:
         return out, out_truth
 
 
-def main():
+class MockDataWriter:
+    """Generates the synthetic dataset and writes the three JSON files to the data folder."""
+
+    def __init__(self, directory: Path = DATA_DIR):
+        self._dir = directory
+
+    def write(self) -> tuple[int, int]:
+        gen = Generator()
+        vacancies, v_truth = gen.vacancies()
+        tenders, t_truth = gen.tenders()
+        meta = {"synthetic": True, "seed": SEED, "generated_by": "generate_mock_data.py",
+                "window": [WINDOW_START.isoformat(), WINDOW_END.isoformat()],
+                "warning": "SYNTHETIC DATA - fictional companies and persons; no market insight."}
+        for name, payload in [("mock_vacancies.json", {"meta": meta, "records": vacancies}),
+                              ("mock_tenders.json", {"meta": meta, "records": tenders}),
+                              ("mock_truth.json", {"meta": meta, "vacancies": v_truth, "tenders": t_truth})]:
+            with open(self._dir / name, "w", encoding="utf-8") as f:
+                json.dump(payload, f, ensure_ascii=False, indent=1)
+        return len(vacancies), len(tenders)
+
+
+def main() -> None:
     if hasattr(sys.stdout, "reconfigure"):  # Windows consoles default to cp1252
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    gen = Generator()
-    vacancies, v_truth = gen.vacancies()
-    tenders, t_truth = gen.tenders()
-    meta = {"synthetic": True, "seed": SEED, "generated_by": "generate_mock_data.py",
-            "window": [WINDOW_START.isoformat(), WINDOW_END.isoformat()],
-            "warning": "SYNTHETIC DATA - fictional companies and persons; no market insight."}
-    for name, payload in [("mock_vacancies.json", {"meta": meta, "records": vacancies}),
-                          ("mock_tenders.json", {"meta": meta, "records": tenders}),
-                          ("mock_truth.json", {"meta": meta, "vacancies": v_truth, "tenders": t_truth})]:
-        with open(DATA_DIR / name, "w", encoding="utf-8") as f:
-            json.dump(payload, f, ensure_ascii=False, indent=1)
-    print(f"✅ {len(vacancies)} vacancies, {len(tenders)} tenders written to {DATA_DIR}")
+    n_vacancies, n_tenders = MockDataWriter().write()
+    print(f"✅ {n_vacancies} vacancies, {n_tenders} tenders written to {DATA_DIR}")
 
 
 if __name__ == "__main__":

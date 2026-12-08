@@ -35,18 +35,7 @@ HERE = Path(__file__).resolve().parent
 load_dotenv(HERE / ".env")
 
 
-def _find_qradar_dir() -> Path:
-    """The Q-Radar core lives in <repo>/qradar; find it from this file or from QRADAR_DIR."""
-    override = os.getenv("QRADAR_DIR")
-    if override:
-        return Path(override).resolve()
-    for parent in HERE.parents:
-        if (parent / "qradar" / "backend" / "qradar_core" / "__init__.py").exists():
-            return parent / "qradar"
-    raise RuntimeError("Q-Radar not found: set QRADAR_DIR to the repo's 'qradar' folder.")
-
-
-QRADAR_DIR = _find_qradar_dir()
+QRADAR_DIR = HERE.parent   # the Q-Radar backend lives next to this folder: <qradar>/backend
 sys.path.insert(0, str(QRADAR_DIR / "backend"))
 
 BACKEND = os.getenv("QRADAR_BACKEND", "offline").strip().lower()
@@ -113,16 +102,23 @@ class Handoff:
     route: str = ""                  # used by the conditional edges: "loop" | "research" | "advise" | ""
 
 
-def _requested_options(text: str) -> dict[str, Any]:
-    """Parse the chat message. '--inject-error' (or 'demo-error') builds a deliberate error into the run;
-    'question: ...' passes a question to the Strategy Agent."""
-    lowered = text.lower()
-    options: dict[str, Any] = {"inject_error": "--inject-error" in lowered or "demo-error" in lowered
-                               or "inject" in lowered, "question": None}
-    marker = "question:"
-    if marker in lowered:
-        options["question"] = text[lowered.index(marker) + len(marker):].strip() or None
-    return options
+@dataclass(frozen=True)
+class ChatRequest:
+    """The options in a chat message: 'inject' (e.g. '--inject-error', 'demo-error') builds a deliberate error into
+    the run; 'question: ...' passes a question to the Strategy Agent."""
+
+    inject_error: bool = False
+    question: str | None = None
+
+    QUESTION_MARKER = "question:"
+
+    @classmethod
+    def parse(cls, text: str) -> ChatRequest:
+        lowered = text.lower()
+        question = None
+        if cls.QUESTION_MARKER in lowered:
+            question = text[lowered.index(cls.QUESTION_MARKER) + len(cls.QUESTION_MARKER):].strip() or None
+        return cls(inject_error="inject" in lowered or "demo-error" in lowered, question=question)
 
 
 # =============================================================================
@@ -138,13 +134,13 @@ class OrchestratorStart(Executor):
 
     @handler
     async def start(self, message: str, ctx: WorkflowContext[Handoff]) -> None:
-        options = _requested_options(message)
+        request = ChatRequest.parse(message)
         await asyncio.to_thread(self.session.ensure_foundry_agents)
-        run = self.session.new_run(options["inject_error"], options["question"])
+        run = self.session.new_run(request.inject_error, request.question)
         run.begin()
         await ctx.send_message(Handoff(run.ctx.run_id, self.id, {
-            "backend": run.runner.backend, "data_mode": run.ctx.data_mode, "inject_error": options["inject_error"],
-            "question": options["question"], "queries": len(run.queries),
+            "backend": run.runner.backend, "data_mode": run.ctx.data_mode, "inject_error": request.inject_error,
+            "question": request.question, "queries": len(run.queries),
             "note": "Orchestrator: main flow in code; the LLM only decides on additional research."}))
 
 
@@ -245,92 +241,123 @@ class Strategy(Executor):
         await asyncio.to_thread(run.advise)
         report = await asyncio.to_thread(run.report, None, True)
         self.session.finish(message.run_id, report)
-        await ctx.yield_output(format_report(report))
+        await ctx.yield_output(ReportFormatter().format(report))
 
 
 # =============================================================================
 # Final output
 # =============================================================================
 
-_ACTION = {"hire": ("🟢", "HIRE"), "upskill": ("🔵", "UPSKILL"), "monitor": ("🟡", "MONITOR")}
-_LEVEL = {"low": "🟢 low", "medium": "🟠 medium", "high": "🔴 high"}
-_CONFIDENCE = {"low": "🔴 low", "medium": "🟠 medium", "high": "🟢 high"}
-_RULE = "─" * 78
+class RoleNames:
+    """Turns raw role ids that an LLM may have written ("ai_engineer") into the labels shown to people."""
 
+    def __init__(self, labels: dict[str, str]):
+        self._labels = labels
 
-def _bar(value: float, width: int = 14) -> str:
-    filled = max(0, min(width, round(value / 100 * width)))
-    return "█" * filled + "░" * (width - filled)
+    def label(self, role_id: str | None) -> str | None:
+        return self._labels.get(role_id) if role_id else None
 
-
-def _wrap(text: str, indent: str, width: int = 78) -> list[str]:
-    return textwrap.wrap(text, width=width, initial_indent=indent, subsequent_indent=indent) or [indent]
-
-
-def format_report(report: dict) -> str:
-    """The final answer as plain monospace text (no markdown): aligned columns, rules and emoji instead of markdown. Full JSON: qradar/backend/runs."""
-    m, strat = report["metrics"], report["strategy"]
-    roles = [r for r in report["vacancies"]["roles"] if r["n"] > 0]
-    labels = {r["role_id"]: r["label"] for r in roles}
-
-    def humanize(text: str) -> str:  # raw role ids from the LLM ("ai_engineer", "Security_engineer") -> labels
-        for rid, label in labels.items():
-            text = re.sub(re.escape(rid), label, text, flags=re.IGNORECASE)
+    def humanize(self, text: str | None) -> str:
+        text = text or ""
+        for role_id, label in self._labels.items():
+            text = re.sub(re.escape(role_id), label, text, flags=re.IGNORECASE)
         return text
 
-    last = report["iterations"][-1] if report["iterations"] else None
-    ok = bool(last and last["layer1"]["pass"] and last["llm_validation"].get("pass"))
-    out = ["Q-RADAR MARKET REPORT" + ("  (synthetic mock data)" if report["synthetic_data"] else ""), _RULE,
-           f"Confidence : {_CONFIDENCE.get(strat['confidence'], strat['confidence'])}",
-           f"Validation : {'✅ passed' if ok else '⚠️  not fully passed'}",
-           f"Run        : {m['iterations']} iterations · {m['tool_calls_total']} tool calls · {m['latency_s_total']} s "
-           f"· backend {report['backend']} · data {report['data_mode']}", ""]
-    out += _wrap(humanize(strat["rationale"]), "  ") + [""]
 
-    out += ["✅ RECOMMENDATIONS (a human approves)", _RULE]
-    recs = strat["recommendations"]
-    for action, (icon, title) in _ACTION.items():
-        group = [r for r in recs if r.get("action") == action]
-        if not group:
-            continue
-        out += ["", f"{icon} {title}"]
-        for rec in group:
-            out += _wrap(f"{rec.get('id')}  {humanize(rec.get('text', ''))}", "  ")
-            out.append("      sources: " + (", ".join(map(str, rec.get("claim_refs") or [])) or "-"))
-    for rec in recs:
-        if rec.get("action") not in _ACTION:
-            out += _wrap(f"{rec.get('id')} [{rec.get('action')}]  {humanize(rec.get('text', ''))}", "  ")
-    for rec in strat["rejected"]:
-        out.append(f"  ❌ {rec.get('id')} rejected by the post-check: {'; '.join(map(str, rec.get('issues') or []))}")
+class ReportFormatter:
+    """The final answer as plain monospace text (no markdown): aligned columns, rules and emoji.
 
-    fin = report["financial"]
-    w = max([len(r["label"]) for r in roles] + [4])
-    out += ["", "📊 DEMAND PER ROLE (vacancies)", _RULE,
-            f"{'Role':<{w}}  {'Index':>5}  {'':<14}  {'Growth':>17}  {'Margin':>6}  Uncertainty"]
-    for r in roles:
-        base = T.base_scenario(fin.get(r["role_id"]))
-        margin = f"{T.fmt_num(base['margin_pct'])}%" if base else "n/a"
-        gp = r["growth_pct"]
-        growth = "➖ " + T.fmt_growth(gp, "insufficient data") if gp is None else \
-            ("📈 " if gp > 0 else "📉 ") + T.fmt_growth(gp)
-        out.append(f"{r['label']:<{w}}  {T.fmt_num(r['demand_index']):>5}  {_bar(r['demand_index'])}  "
-                   f"{growth:>17}  {margin:>6}  {_LEVEL.get(r['uncertainty'], r['uncertainty'])}")
+    The full JSON of a run is saved under qradar/backend/runs.
+    """
 
-    out += ["", "🔁 VALIDATION PER ITERATION", _RULE]
-    for it in report["iterations"]:
-        l1 = it["layer1"]
-        out.append(f"  Iteration {it['iteration']}:  layer 1 {'✅' if l1['pass'] else '❌'} ({l1['n_errors']} errors, "
-                   f"{len(l1['needs_more_research'])} roles need more research)   "
-                   f"layer 2 {'✅' if it['llm_validation'].get('pass') else '❌'}")
-    if report.get("demo_injected_error"):
-        d = report["demo_injected_error"]
-        out.append(f"  Demo error: inflated value {'✅ caught' if d['value_error_caught'] else '❌ missed'}, "
-                   f"missing source {'✅ caught' if d['source_error_caught'] else '❌ missed'}")
-    for warning in report["warnings"]:
-        out += _wrap(f"⚠️  {warning}", "  ")
-    out += ["", _RULE, f"Run {report['run_id']}",
-            "Amounts are indicative (assumption), not proof of commercial viability."]
-    return "\n".join(out)
+    ACTIONS = {"hire": ("🟢", "HIRE"), "upskill": ("🔵", "UPSKILL"), "monitor": ("🟡", "MONITOR")}
+    LEVELS = {"low": "🟢 low", "medium": "🟠 medium", "high": "🔴 high"}
+    CONFIDENCE = {"low": "🔴 low", "medium": "🟠 medium", "high": "🟢 high"}
+    WIDTH = 78
+    BAR_WIDTH = 14
+
+    def __init__(self):
+        self._rule = "─" * self.WIDTH
+
+    def format(self, report: dict) -> str:
+        roles = [r for r in report["vacancies"]["roles"] if r["n"] > 0]
+        names = RoleNames({r["role_id"]: r["label"] for r in roles})
+        lines = [*self._header(report, names), *self._recommendations(report["strategy"], names),
+                 *self._demand(roles, report["financial"]), *self._validation(report), *self._footer(report, names)]
+        return "\n".join(lines)
+
+    def _bar(self, value: float) -> str:
+        filled = max(0, min(self.BAR_WIDTH, round(value / 100 * self.BAR_WIDTH)))
+        return "█" * filled + "░" * (self.BAR_WIDTH - filled)
+
+    def _wrap(self, text: str, indent: str = "  ") -> list[str]:
+        return textwrap.wrap(text, width=self.WIDTH, initial_indent=indent, subsequent_indent=indent) or [indent]
+
+    def _header(self, report: dict, names: RoleNames) -> list[str]:
+        metrics, strategy = report["metrics"], report["strategy"]
+        last = report["iterations"][-1] if report["iterations"] else None
+        passed = bool(last and last["layer1"]["pass"] and last["llm_validation"].get("pass"))
+        return ["Q-RADAR MARKET REPORT" + ("  (synthetic mock data)" if report["synthetic_data"] else ""), self._rule,
+                f"Confidence : {self.CONFIDENCE.get(strategy['confidence'], strategy['confidence'])}",
+                f"Validation : {'✅ passed' if passed else '⚠️  not fully passed'}",
+                f"Run        : {metrics['iterations']} iterations · {metrics['tool_calls_total']} tool calls · "
+                f"{metrics['latency_s_total']} s · backend {report['backend']} · data {report['data_mode']}", "",
+                *self._wrap(names.humanize(strategy["rationale"])), ""]
+
+    def _recommendations(self, strategy: dict, names: RoleNames) -> list[str]:
+        out = ["✅ RECOMMENDATIONS (advice only)", self._rule]
+        recs = strategy["recommendations"]
+        for action, (icon, title) in self.ACTIONS.items():
+            group = [r for r in recs if r.get("action") == action]
+            if not group:
+                continue
+            out += ["", f"{icon} {title}"]
+            for rec in group:
+                out += self._wrap(f"{rec.get('id')}  {names.humanize(rec.get('text', ''))}")
+                out.append("      sources: " + (", ".join(map(str, rec.get("claim_refs") or [])) or "-"))
+        for rec in recs:
+            if rec.get("action") not in self.ACTIONS:
+                out += self._wrap(f"{rec.get('id')} [{rec.get('action')}]  {names.humanize(rec.get('text', ''))}")
+        for rec in strategy["rejected"]:
+            out.append(f"  ❌ {rec.get('id')} rejected by the post-check: "
+                       f"{'; '.join(map(str, rec.get('issues') or []))}")
+        return out
+
+    def _demand(self, roles: list[dict], financial: dict) -> list[str]:
+        width = max([len(r["label"]) for r in roles] + [4])
+        out = ["", "📊 DEMAND PER ROLE (vacancies)", self._rule,
+               f"{'Role':<{width}}  {'Index':>5}  {'':<{self.BAR_WIDTH}}  {'Growth':>17}  {'Margin':>6}  Uncertainty"]
+        for r in roles:
+            base = T.base_scenario(financial.get(r["role_id"]))
+            margin = f"{T.fmt_num(base['margin_pct'])}%" if base else "n/a"
+            growth_pct = r["growth_pct"]
+            if growth_pct is None:
+                growth = "➖ " + T.fmt_growth(growth_pct, "insufficient data")
+            else:
+                growth = ("📈 " if growth_pct > 0 else "📉 ") + T.fmt_growth(growth_pct)
+            out.append(f"{r['label']:<{width}}  {T.fmt_num(r['demand_index']):>5}  {self._bar(r['demand_index'])}  "
+                       f"{growth:>17}  {margin:>6}  {self.LEVELS.get(r['uncertainty'], r['uncertainty'])}")
+        return out
+
+    def _validation(self, report: dict) -> list[str]:
+        out = ["", "🔁 VALIDATION PER ITERATION", self._rule]
+        for it in report["iterations"]:
+            l1 = it["layer1"]
+            out.append(f"  Iteration {it['iteration']}:  layer 1 {'✅' if l1['pass'] else '❌'} "
+                       f"({l1['n_errors']} errors, {len(l1['needs_more_research'])} roles need more research)   "
+                       f"layer 2 {'✅' if it['llm_validation'].get('pass') else '❌'}")
+        demo = report.get("demo_injected_error")
+        if demo:
+            out.append(f"  Demo error: inflated value {'✅ caught' if demo['value_error_caught'] else '❌ missed'}, "
+                       f"missing source {'✅ caught' if demo['source_error_caught'] else '❌ missed'}")
+        return out
+
+    def _footer(self, report: dict, names: RoleNames) -> list[str]:
+        out = []
+        for warning in report["warnings"]:
+            out += self._wrap(f"⚠️  {warning}")
+        return out + ["", self._rule, f"Run {report['run_id']}",
+                      "Amounts are indicative (assumption), not proof of commercial viability."]
 
 
 # =============================================================================

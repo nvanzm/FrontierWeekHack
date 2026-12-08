@@ -60,7 +60,7 @@ def test_skip_workflow_message_is_not_misleading(monkeypatch, capsys):
 
     monkeypatch.setattr(A, "AgentRunner", OfflineLike)
     monkeypatch.setattr(D, "run_qradar", lambda **kw: {"run_id": "x"})
-    monkeypatch.setattr(D, "print_report", lambda report: None)
+    monkeypatch.setattr(D.ReportPrinter, "print", lambda self, report: None)
     monkeypatch.setattr(sys, "argv", ["deploy.py", "--offline", "--skip-workflow"])
     D.main()
     assert "--skip-workflow" in capsys.readouterr().out
@@ -70,7 +70,7 @@ def _fake_main(monkeypatch, offline_report, run_qradar=None, create_workflow_age
     closed = []
     runner = SimpleNamespace(backend="foundry", close=lambda: closed.append(True))
     monkeypatch.setattr(D.A, "AgentRunner", lambda backend=None: runner)
-    monkeypatch.setattr(D, "ensure_agents_deployed", lambda runner, redeploy=False: [])
+    monkeypatch.setattr(D.AgentDeployer, "ensure", lambda self, redeploy=False: [])
     monkeypatch.setattr(D, "run_qradar", run_qradar or (lambda **kwargs: offline_report))
     if create_workflow_agent:
         monkeypatch.setattr(D, "create_workflow_agent", create_workflow_agent)

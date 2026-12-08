@@ -1,7 +1,7 @@
 """
 Q-Radar dashboard: a custom interface (ChatGPT look) for the Q-Radar workflow.
 
-    cd qradar-workflow/src/agent-framework-workflows-responses
+    cd qradar/workflow
     .venv/Scripts/python.exe qradar_dashboard.py          # opens http://127.0.0.1:8091
 
 You ask a question, the workflow graph lights up node by node, then the graph moves up and the result appears
@@ -32,7 +32,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Streamin
 from fastapi.staticfiles import StaticFiles
 from qradar_workflow import T  # qradar_core (formatting helpers)
 
-FRONTEND_DIR = Path(__file__).resolve().parents[2] / "frontend"   # <qradar-workflow>/frontend
+FRONTEND_DIR = Path(__file__).resolve().parents[1] / "frontend"   # <qradar>/frontend
 
 
 # =============================================================================
@@ -55,22 +55,6 @@ class PriceList:
         return (tokens_in * self.input_per_m + tokens_out * self.output_per_m) / 1e6
 
 
-class RoleNames:
-    """Turns raw role ids that an LLM may have written ("ai_engineer") into the labels shown to people."""
-
-    def __init__(self, labels: dict[str, str]):
-        self._labels = labels
-
-    def label(self, role_id: str | None) -> str | None:
-        return self._labels.get(role_id) if role_id else None
-
-    def humanize(self, text: str | None) -> str:
-        text = text or ""
-        for role_id, label in self._labels.items():
-            text = re.sub(re.escape(role_id), label, text, flags=re.IGNORECASE)
-        return text
-
-
 class ReportViewBuilder:
     """Condenses the consolidated run report into a small JSON document (tokens, cost and guardrails included)."""
 
@@ -80,14 +64,14 @@ class ReportViewBuilder:
                    "evergreen": "Evergreen vacancy down-weighted", "recruiter": "Recruiter repost down-weighted",
                    "salary_rejected": "Unrealistic salary rejected", "rate_rejected": "Unrealistic rate rejected",
                    "bad_date": "Invalid date"}
-    HUMAN_APPROVAL = "A human approves every recommendation; nothing is executed automatically."
+    ADVICE_ONLY = "Q-Radar only advises: nothing is executed automatically. A human decides what to do."
 
     def __init__(self, prices: PriceList):
         self._prices = prices
 
     def build(self, report: dict) -> dict:
         roles = [r for r in report["vacancies"]["roles"] if r["n"] > 0]
-        names = RoleNames({r["role_id"]: r["label"] for r in roles})
+        names = W.RoleNames({r["role_id"]: r["label"] for r in roles})
         strategy = report["strategy"]
         return {
             "run_id": report["run_id"], "question": report.get("question"), "backend": report["backend"],
@@ -103,7 +87,7 @@ class ReportViewBuilder:
         }
 
     @staticmethod
-    def _recommendation(rec: dict, names: RoleNames) -> dict:
+    def _recommendation(rec: dict, names: W.RoleNames) -> dict:
         return {"id": rec.get("id"), "action": rec.get("action"), "text": names.humanize(rec.get("text")),
                 "claims": rec.get("claim_refs") or [], "role": names.label(rec.get("role_id")),
                 "to_role": names.label(rec.get("to_role_id"))}
@@ -134,7 +118,7 @@ class ReportViewBuilder:
                 "latency_s": metrics["latency_s_total"], "tool_calls": metrics["tool_calls_total"],
                 "iterations": metrics["iterations"], "fallbacks": metrics["fallbacks"]}
 
-    def _guardrails(self, report: dict, names: RoleNames) -> dict:
+    def _guardrails(self, report: dict, names: W.RoleNames) -> dict:
         iterations = [self._iteration(it, names) for it in report["iterations"]]
         last_checks = iterations[-1]["checks"] if iterations else {}
         check, strategy = report["strategy"]["check"], report["strategy"]
@@ -150,10 +134,10 @@ class ReportViewBuilder:
                         for f, n in self._hygiene(records).most_common()],
             "records_total": sum(len(v) for v in records.values()),
             "warnings": [names.humanize(w) for w in report["warnings"]],
-            "human_approval": self.HUMAN_APPROVAL}
+            "advice_only": self.ADVICE_ONLY}
 
     @staticmethod
-    def _iteration(it: dict, names: RoleNames) -> dict:
+    def _iteration(it: dict, names: W.RoleNames) -> dict:
         l1, l2 = it["layer1"], it["llm_validation"]
         severities = Counter(i.get("severity", "info") for i in l1["issues"])
         return {"iteration": it["iteration"], "l1_pass": bool(l1["pass"]), "l1_errors": l1["n_errors"],
@@ -235,7 +219,7 @@ class RunStreamer:
                 if W.SESSION.last_report is None:
                     raise RuntimeError("The workflow did not produce a report.")
                 yield self.sse({"type": "report", "view": self._views.build(W.SESSION.last_report),
-                                "text": W.format_report(W.SESSION.last_report)})
+                                "text": W.ReportFormatter().format(W.SESSION.last_report)})
             except Exception as exc:
                 yield self.sse({"type": "error", "message": ErrorTranslator.friendly(exc)})
 
@@ -245,14 +229,14 @@ class RunStreamer:
 # =============================================================================
 
 class FrontendAssets:
-    """The built React app (frontend/dist). Build it once with `npm install && npm run build` in qradar-workflow/frontend/."""
+    """The built React app (frontend/dist). Build it once with `npm install && npm run build` in qradar/frontend/."""
 
     MISSING_PAGE = (
         "<!DOCTYPE html><meta charset=utf-8><title>Q-Radar</title>"
         "<body style='font:16px system-ui;background:#171717;color:#ececec;padding:48px;max-width:640px;margin:auto'>"
         "<h1>The dashboard has not been built yet</h1><p>Run these commands once, then reload this page:</p>"
-        "<pre style='background:#212121;padding:16px;border-radius:8px'>cd qradar-workflow/src/"
-        "agent-framework-workflows-responses/dashboard\nnpm install\nnpm run build</pre></body>")
+        "<pre style='background:#212121;padding:16px;border-radius:8px'>cd qradar/frontend\nnpm install\nnpm run build</pre></body>")
+
 
     def __init__(self, directory: Path = FRONTEND_DIR / "dist"):
         self._dir = directory
@@ -303,7 +287,7 @@ class DashboardApp:
             return JSONResponse({"error": f"Run {run} not found."}, status_code=404)
         try:
             report = json.loads(path.read_text(encoding="utf-8"))
-            return {"view": self.views.build(report), "text": W.format_report(report)}
+            return {"view": self.views.build(report), "text": W.ReportFormatter().format(report)}
         except (KeyError, TypeError, ValueError):
             return JSONResponse({"error": f"Run {run} was written by an older version and cannot be shown."},
                                 status_code=422)
@@ -319,7 +303,7 @@ class DashboardApp:
 
     def serve(self, port: int, open_browser: bool) -> None:
         if not self.assets.available:
-            print("The dashboard has not been built yet. Run `npm install && npm run build` in qradar-workflow/frontend/ first.")
+            print("The dashboard has not been built yet. Run `npm install && npm run build` in qradar/frontend/ first.")
         if open_browser:
             threading.Timer(1.5, lambda: webbrowser.open(f"http://127.0.0.1:{port}")).start()
         uvicorn.run(self.app, host="127.0.0.1", port=port, log_level="warning")
@@ -327,11 +311,6 @@ class DashboardApp:
 
 DASHBOARD = DashboardApp()
 app = DASHBOARD.app          # for `uvicorn qradar_dashboard:app`
-
-
-def build_view(report: dict) -> dict:
-    """Module-level shortcut used by the tests."""
-    return DASHBOARD.views.build(report)
 
 
 def main() -> None:

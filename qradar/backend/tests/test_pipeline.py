@@ -25,8 +25,8 @@ EXPECTED_OFFLINE_RECS = [
 
 def test_dataset_of_never_raises_on_invalid_arguments(monkeypatch):
     # the Dutch alias is accepted on purpose: an agent may echo the Dutch dataset name from real postings
-    assert P.dataset_of({"args": {"dataset": "vacatures"}}) == "vacancies"
-    assert P.dataset_of({"args": {}}) == "vacancies"  # the tool's own default
+    assert P.IterationAnalysis.dataset_of({"args": {"dataset": "vacatures"}}) == "vacancies"
+    assert P.IterationAnalysis.dataset_of({"args": {}}) == "vacancies"  # the tool's own default
     for args in (
         {"dataset": ["vacancies", "tenders"]},
         {"dataset": {"name": "tenders"}},
@@ -34,10 +34,10 @@ def test_dataset_of_never_raises_on_invalid_arguments(monkeypatch):
         {"dataset": "both"},
         ["vacancies"],
     ):
-        assert P.dataset_of({"args": args}) is None
+        assert P.IterationAnalysis.dataset_of({"args": args}) is None
     # whatever parse_dataset raises for a wrong type (AttributeError before it was hardened), it is caught
     monkeypatch.setattr(P.T, "parse_dataset", lambda value: value.lower())
-    assert P.dataset_of({"args": {"dataset": ["vacancies", "tenders"]}}) is None
+    assert P.IterationAnalysis.dataset_of({"args": {"dataset": ["vacancies", "tenders"]}}) is None
 
 
 def test_sanitize_decision_drops_malformed_items_and_research_rerun():
@@ -64,7 +64,7 @@ def test_sanitize_decision_drops_malformed_items_and_research_rerun():
             {"dataset": "tenders", "role_id": "ai_engineer"},
         ],
     }
-    out = P.sanitize_decision(decision, options, budget=1)
+    out = P.DecisionSanitizer.sanitize(decision, options, budget=1)
     # the orchestrator never chooses a "research" rerun (research only happens through extra_research)
     # a wrong-shaped identifier (agent: ["trend"]) is not coerced into a valid-looking one: that step is dropped
     assert out["next_steps"] == [
@@ -74,7 +74,7 @@ def test_sanitize_decision_drops_malformed_items_and_research_rerun():
     # the page always comes from the options, never from the model; the budget is enforced in code
     assert out["extra_research"] == [{"dataset": "vacancies", "role_id": "ai_engineer", "page": 2}]
 
-    single = P.sanitize_decision(
+    single = P.DecisionSanitizer.sanitize(
         {
             "next_steps": {"agent": "financial", "action": "rerun"},
             "extra_research": {"dataset": "tenders", "role_id": "ai_engineer"},
@@ -87,7 +87,7 @@ def test_sanitize_decision_drops_malformed_items_and_research_rerun():
         "extra_research": [{"dataset": "tenders", "role_id": "ai_engineer", "page": 3}],
     }
     for not_a_decision in (None, ["not", "dict"], "rerun"):
-        assert P.sanitize_decision(not_a_decision, options, 5) == {"next_steps": [], "extra_research": []}
+        assert P.DecisionSanitizer.sanitize(not_a_decision, options, 5) == {"next_steps": [], "extra_research": []}
 
 
 # --- run level: a fake runner with malformed output ---------------------------------------------------------
@@ -192,7 +192,7 @@ def test_run_qradar_survives_malformed_llm_output_and_keeps_only_validated_outpu
     assert strategy["confidence"] == "medium"  # "High" from the model, capped because validation did not pass
 
     # consumers of the report do not crash
-    deploy.print_report(report)
+    deploy.ReportPrinter().print(report)
     out = capsys.readouterr().out
     assert "R1 [no_advice]" in out and "claims: -" in out
     json.dumps(report, ensure_ascii=False, default=str)

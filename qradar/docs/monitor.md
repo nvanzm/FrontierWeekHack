@@ -1,69 +1,49 @@
-# Challenge 2: Monitor with Application Insights
+# Monitor: from a statement to a tool call
 
-Time: ~20 minutes
-
-## Goal
-
-By the end of this challenge you have:
-
-- ✅ GenAI tracing on for a **full Q-Radar run** (orchestrator + 5 specialists), not for a single test agent
-- ✅ Every tool call, every claim and every recommendation as a span in Application Insights
-- ✅ The **"statement → tool call"** demo: from a number in the advice back to the tool call that calculated it
-
-## Why this is our reliability demo
-
-A recommendation like *"Hire AI Engineers: share rose 55.5%"* can only be trusted if you can show where
-55.5 comes from. Q-Radar records that chain in the trace:
+A recommendation such as "Hire AI Engineers: share rose 55.5%" is only trustworthy if you can show where 55.5 comes
+from. Every Q-Radar run is one OpenTelemetry trace that records that chain.
 
 ```
 qradar.run
-└─ qradar.iteration (2)
-   ├─ qradar.agent.trend                      ← Trend Analysis Agent (Foundry: + GenAI spans of the model)
-   │  └─ qradar.tool.compute_demand_stats     ← qradar.call_id = TC-0089, args = {"dataset": "vacancies"}
+└─ qradar.iteration
+   ├─ qradar.agent.trend                      <- Foundry: plus the GenAI spans of the model
+   │  └─ qradar.tool.compute_demand_stats     <- qradar.call_id = TC-0089, args = {"dataset": "vacancies"}
    └─ ...
-qradar.claim                                  ← qradar.claim_id = C-VAC-ai_engineer-growth
-                                                 qradar.claim.call_id = TC-0089  ──► the tool span above
-                                                 qradar.claim.source_ids = S-VAC-role.ai_engineer, V-0019, …
-qradar.recommendation                         ← R1, claim_refs = [C-VAC-ai_engineer-growth, …]
+qradar.claim                                  <- claim_id = C-VAC-ai_engineer-growth
+                                                 qradar.claim.call_id = TC-0089  --> the tool span above
+qradar.recommendation                         <- R1, claim_refs = [C-VAC-ai_engineer-growth, ...]
 ```
 
 | Span | Main attributes |
 |---|---|
-| `qradar.run` | `qradar.run_id`, `qradar.backend`, `qradar.data_mode`, `qradar.validation.pass`, `qradar.demo.injected_error` |
-| `qradar.iteration` | `qradar.iteration` (0, 1, 2) |
-| `qradar.agent.<key>` | `gen_ai.agent.name`, `qradar.latency_s`, `gen_ai.usage.input_tokens/output_tokens`, `qradar.fallback_used` |
-| `qradar.tool.<name>` | `qradar.call_id`, `qradar.agent`, `qradar.tool.args`, `qradar.tool.result`, `qradar.tool.duration_ms` |
-| `qradar.validation.layer1` / `.advice` | number of claims, errors, additional research |
-| `qradar.claim` | `qradar.claim_id`, `.text`, `.value`, `.source_ids`, `.tool`, **`.call_id`**, `.validated` |
-| `qradar.recommendation` | `.id`, `.action`, `.text`, `.claim_refs`, `.source_ids` |
+| `qradar.run` | run id, backend, data mode, validation result, whether an error was injected |
+| `qradar.iteration` | iteration number (0 to 2) |
+| `qradar.agent.<key>` | agent name, latency, input/output tokens, `qradar.fallback_used` |
+| `qradar.tool.<name>` | `qradar.call_id`, calling agent, arguments, result, duration |
+| `qradar.validation.layer1` / `.advice` | claims checked, errors, additional research |
+| `qradar.claim` | claim id, text, value, source IDs, tool, **`call_id`**, validated |
+| `qradar.recommendation` | id, action, text, claim refs, source IDs |
 
-In Foundry mode, `AIProjectInstrumentor` adds the GenAI spans of every `responses.create` to that:
-prompt, completion and tokens. That way you also see what the model "saw".
+In Foundry mode `AIProjectInstrumentor` adds the GenAI spans of every model call (prompt, completion, tokens). An offline
+run produces about 285 spans.
 
 ## Run
 
 ```bash
 cd qradar/backend
-python -m cli.monitor --local --inject-error   # without Azure: spans locally to traces/<run_id>.json
-python monitor.py --inject-error           # with Foundry + Application Insights (after challenge 0)
+python -m cli.monitor --local --inject-error   # no Azure: spans go to backend/traces/<run_id>.json
+python -m cli.monitor --inject-error           # Foundry + Application Insights (needs setup.md)
 ```
 
-As in the template, the environment variables are loaded **before** `azure.ai.projects` is imported.
-`AIProjectInstrumentor().instrument()` and `configure_azure_monitor(...)` follow. For the first recommendation
-the script shows the chain claim → tool call → agent span → sources. That output was verified locally:
-285 spans per run, of which 101 tool spans and 156 claim spans.
+The program prints, for the first recommendation, the chain claim -> tool call -> agent span -> sources. It loads `.env`
+before importing `azure.ai.projects`, because tracing reads its environment at import time.
 
-### Foundry portal
+## Where to look in Azure
 
-1. [Foundry portal](https://ai.azure.com/nextgen) → `qradar-project` → for example `qradar-trend-analysis-agent` → **Traces**.
-2. Open a run: you see the model calls and the function calls (`compute_demand_stats`, …) with input and output.
-3. **Monitor** tab: runs, tokens and estimated cost per agent.
-
-### Application Insights (KQL)
-
-**Investigate → Logs.** `monitor.py` prints this query with the trace ID of your run filled in. Custom spans from
-OpenTelemetry end up in the `dependencies` table. This query has **not** been tested against a live workspace:
-check the column names on the first run.
+- **Foundry portal:** `qradar-project` -> an agent (for example `qradar-trend-analysis-agent`) -> **Traces** for model and
+  function calls with input and output; **Monitor** for runs, tokens and estimated cost.
+- **Application Insights -> Logs:** custom spans land in the `dependencies` table. `monitor.py` prints this query with your
+  trace ID filled in. It has **not been tested against a live workspace**; check the column names on the first run.
 
 ```kusto
 dependencies
@@ -80,12 +60,5 @@ dependencies
 | project claim_id, tool, agent, args, tool_ms
 ```
 
-**Agents (preview)** dashboard: agent runs, tool calls (errors, duration) and token usage per model.
-
-## Success criteria
-
-- [ ] `monitor.py` runs and shows the chain claim → tool call for a recommendation
-- [ ] In the Foundry portal you see the Q-Radar agents with their function calls
-- [ ] In Application Insights, for a `qradar.claim` you find the `qradar.tool.*` span with the same `call_id`
-- [ ] With `--inject-error` you see the validation errors in iteration 0 and the recalculation in iteration 1
-- [ ] You can explain where you look when an agent behaves strangely (fallback, tool error, tokens)
+Latency, tokens, tool calls, fallbacks, iterations and rejected advice are also in every run report
+(`metrics.per_agent`). Alerts and dashboards on top of them are not built.

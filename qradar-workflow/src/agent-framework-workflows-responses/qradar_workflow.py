@@ -20,7 +20,9 @@ from __future__ import annotations
 
 import asyncio
 import os
+import re
 import sys
+import textwrap
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -41,7 +43,7 @@ def _find_qradar_dir() -> Path:
     for parent in HERE.parents:
         if (parent / "qradar" / "challenge-1-build" / "qradar_core" / "__init__.py").exists():
             return parent / "qradar"
-    raise RuntimeError("Q-Radar niet gevonden: zet QRADAR_DIR naar de map 'qradar' van de repo.")
+    raise RuntimeError("Q-Radar not found: set QRADAR_DIR to the repo's 'qradar' folder.")
 
 
 QRADAR_DIR = _find_qradar_dir()
@@ -61,6 +63,7 @@ import qradar_core as T  # noqa: E402
 
 _runner: A.AgentRunner | None = None
 _agents_checked = False
+LAST_REPORT: dict | None = None   # the consolidated report of the latest finished run (read by the custom dashboard)
 RUNS: dict[str, P.QRadarRun] = {}   # run_id -> run; messages carry only the id, so they stay serialisable
 
 
@@ -95,12 +98,12 @@ class Handoff:
 
 
 def _requested_options(text: str) -> dict[str, Any]:
-    """Parse the chat message. '--inject-error' (or 'demo-fout') builds a deliberate error into the run;
-    'vraag: ...' passes a question to the Strategy Agent."""
+    """Parse the chat message. '--inject-error' (or 'demo-error') builds a deliberate error into the run;
+    'question: ...' passes a question to the Strategy Agent."""
     lowered = text.lower()
-    options: dict[str, Any] = {"inject_error": "--inject-error" in lowered or "demo-fout" in lowered
+    options: dict[str, Any] = {"inject_error": "--inject-error" in lowered or "demo-error" in lowered
                                or "inject" in lowered, "question": None}
-    marker = "vraag:"
+    marker = "question:"
     if marker in lowered:
         options["question"] = text[lowered.index(marker) + len(marker):].strip() or None
     return options
@@ -126,11 +129,11 @@ class OrchestratorStart(Executor):
         await ctx.send_message(Handoff(run.ctx.run_id, self.id, {
             "backend": run.runner.backend, "data_mode": run.ctx.data_mode, "inject_error": options["inject_error"],
             "question": options["question"], "queries": len(run.queries),
-            "note": "Orchestrator: hoofdstroom in code; het LLM beslist alleen over aanvullend onderzoek."}))
+            "note": "Orchestrator: main flow in code; the LLM only decides on additional research."}))
 
 
 class MarketResearch(Executor):
-    """Market Research Agent: collect, de-duplicate and sanitise vacancies and inhuuropdrachten."""
+    """Market Research Agent: collect, de-duplicate and sanitise vacancies and contract-staff tenders."""
 
     def __init__(self):
         super().__init__(id="market_research")
@@ -160,7 +163,7 @@ class TrendAnalysis(Executor):
 
 
 class Financial(Executor):
-    """Financial Agent: indicative margin scenarios from assumptions.json (label: indicatief/aanname)."""
+    """Financial Agent: indicative margin scenarios from assumptions.json (label: indicative/assumption)."""
 
     def __init__(self):
         super().__init__(id="financial")
@@ -219,6 +222,8 @@ class Strategy(Executor):
         run = RUNS.pop(message.run_id)
         await asyncio.to_thread(run.advise)
         report = await asyncio.to_thread(run.report, None, True)
+        global LAST_REPORT
+        LAST_REPORT = report
         await ctx.yield_output(format_report(report))
 
 
@@ -226,43 +231,86 @@ class Strategy(Executor):
 # Final output
 # =============================================================================
 
+_ACTION = {"hire": ("🟢", "HIRE"), "upskill": ("🔵", "UPSKILL"), "monitor": ("🟡", "MONITOR")}
+_LEVEL = {"low": "🟢 low", "medium": "🟠 medium", "high": "🔴 high"}
+_CONFIDENCE = {"low": "🔴 low", "medium": "🟠 medium", "high": "🟢 high"}
+_RULE = "─" * 78
+
+
+def _bar(value: float, width: int = 14) -> str:
+    filled = max(0, min(width, round(value / 100 * width)))
+    return "█" * filled + "░" * (width - filled)
+
+
+def _wrap(text: str, indent: str, width: int = 78) -> list[str]:
+    return textwrap.wrap(text, width=width, initial_indent=indent, subsequent_indent=indent) or [indent]
+
+
 def format_report(report: dict) -> str:
-    """The final answer shown in DevUI: a compact Dutch summary (the full JSON is saved in challenge-4-deploy/runs)."""
-    m = report["metrics"]
-    lines = ["# Q-Radar marktrapport" + ("  (synthetische mock-data)" if report["synthetic_data"] else ""),
-             f"Run `{report['run_id']}` · backend **{report['backend']}** · data **{report['data_mode']}** · "
-             f"{m['iterations']} iteratie(s) · {m['tool_calls_total']} tool-calls · {m['latency_s_total']} s", ""]
+    """The final answer shown in DevUI. DevUI shows it as plain monospace text (no markdown), so this uses aligned
+    columns, rules and emoji instead of markdown. Full JSON: challenge-4-deploy/runs."""
+    m, strat = report["metrics"], report["strategy"]
+    roles = [r for r in report["vacancies"]["roles"] if r["n"] > 0]
+    labels = {r["role_id"]: r["label"] for r in roles}
+
+    def humanize(text: str) -> str:  # raw role ids from the LLM ("ai_engineer", "Security_engineer") -> labels
+        for rid, label in labels.items():
+            text = re.sub(re.escape(rid), label, text, flags=re.IGNORECASE)
+        return text
+
+    last = report["iterations"][-1] if report["iterations"] else None
+    ok = bool(last and last["layer1"]["pass"] and last["llm_validation"].get("pass"))
+    out = ["📡 Q-RADAR MARKET REPORT" + ("  (synthetic mock data)" if report["synthetic_data"] else ""), _RULE,
+           f"Confidence : {_CONFIDENCE.get(strat['confidence'], strat['confidence'])}",
+           f"Validation : {'✅ passed' if ok else '⚠️  not fully passed'}",
+           f"Run        : {m['iterations']} iterations · {m['tool_calls_total']} tool calls · {m['latency_s_total']} s "
+           f"· backend {report['backend']} · data {report['data_mode']}", ""]
+    out += _wrap(humanize(strat["rationale"]), "  ") + [""]
+
+    out += ["✅ RECOMMENDATIONS (a human approves)", _RULE]
+    recs = strat["recommendations"]
+    for action, (icon, title) in _ACTION.items():
+        group = [r for r in recs if r.get("action") == action]
+        if not group:
+            continue
+        out += ["", f"{icon} {title}"]
+        for rec in group:
+            out += _wrap(f"{rec.get('id')}  {humanize(rec.get('text', ''))}", "  ")
+            out.append("      sources: " + (", ".join(map(str, rec.get("claim_refs") or [])) or "-"))
+    for rec in recs:
+        if rec.get("action") not in _ACTION:
+            out += _wrap(f"{rec.get('id')} [{rec.get('action')}]  {humanize(rec.get('text', ''))}", "  ")
+    for rec in strat["rejected"]:
+        out.append(f"  ❌ {rec.get('id')} rejected by the post-check: {'; '.join(map(str, rec.get('issues') or []))}")
+
+    fin = report["financial"]
+    w = max([len(r["label"]) for r in roles] + [4])
+    out += ["", "📊 DEMAND PER ROLE (vacancies)", _RULE,
+            f"{'Role':<{w}}  {'Index':>5}  {'':<14}  {'Growth':>17}  {'Margin':>6}  Uncertainty"]
+    for r in roles:
+        base = T.base_scenario(fin.get(r["role_id"]))
+        margin = f"{T.fmt_num(base['margin_pct'])}%" if base else "n/a"
+        gp = r["growth_pct"]
+        growth = "➖ " + T.fmt_growth(gp, "insufficient data") if gp is None else \
+            ("📈 " if gp > 0 else "📉 ") + T.fmt_growth(gp)
+        out.append(f"{r['label']:<{w}}  {T.fmt_num(r['demand_index']):>5}  {_bar(r['demand_index'])}  "
+                   f"{growth:>17}  {margin:>6}  {_LEVEL.get(r['uncertainty'], r['uncertainty'])}")
+
+    out += ["", "🔁 VALIDATION PER ITERATION", _RULE]
     for it in report["iterations"]:
         l1 = it["layer1"]
-        lines.append(f"- Iteratie {it['iteration']}: laag 1 {'akkoord' if l1['pass'] else 'niet akkoord'} "
-                     f"({l1['n_errors']} fouten, {len(l1['needs_more_research'])} rollen voor aanvullend onderzoek), "
-                     f"laag 2 {'akkoord' if it['llm_validation'].get('pass') else 'niet akkoord'}")
+        out.append(f"  Iteration {it['iteration']}:  layer 1 {'✅' if l1['pass'] else '❌'} ({l1['n_errors']} errors, "
+                   f"{len(l1['needs_more_research'])} roles need more research)   "
+                   f"layer 2 {'✅' if it['llm_validation'].get('pass') else '❌'}")
     if report.get("demo_injected_error"):
         d = report["demo_injected_error"]
-        lines.append(f"- **Demo-fout**: opgeblazen waarde {'GEVANGEN' if d['value_error_caught'] else 'GEMIST'}, "
-                     f"ontbrekende bron {'GEVANGEN' if d['source_error_caught'] else 'GEMIST'}")
-    lines += ["", "## Vraag per rol (vacatures)", "", "| Rol | Vraag-index | Groei | Marge (indicatief) | Onzekerheid |",
-              "|---|---|---|---|---|"]
-    fin = report["financial"]
-    for r in report["vacancies"]["roles"]:
-        if r["n"] == 0:
-            continue
-        growth = T.fmt_growth(r["growth_pct"])
-        base = T.base_scenario(fin.get(r["role_id"]))
-        margin = f"{T.fmt_nl(base['margin_pct'])}%" if base else "n.v.t."
-        lines.append(f"| {r['label']} | {T.fmt_nl(r['vraag_index'])} | {growth} | {margin} | {r['uncertainty']} |")
-    lines += ["", "## Aanbevelingen (een mens keurt goed)", ""]
-    for rec in report["strategy"]["recommendations"]:
-        lines.append(f"- **{rec.get('id')} [{rec.get('action')}]** {rec.get('text', '')}  \n"
-                     f"  claims: {', '.join(map(str, rec.get('claim_refs') or [])) or '-'}")
-    for rec in report["strategy"]["rejected"]:
-        lines.append(f"- ✗ {rec.get('id')} afgewezen door de post-check: "
-                     f"{'; '.join(map(str, rec.get('issues') or []))}")
-    lines += ["", f"**Vertrouwen:** {report['strategy']['confidence']} — {report['strategy']['rationale']}"]
+        out.append(f"  Demo error: inflated value {'✅ caught' if d['value_error_caught'] else '❌ missed'}, "
+                   f"missing source {'✅ caught' if d['source_error_caught'] else '❌ missed'}")
     for warning in report["warnings"]:
-        lines.append(f"⚠️ {warning}")
-    lines.append("\n_Bedragen zijn indicatief (aanname), geen bewijs van commerciële haalbaarheid._")
-    return "\n".join(lines)
+        out += _wrap(f"⚠️  {warning}", "  ")
+    out += ["", _RULE, f"Run {report['run_id']}",
+            "Amounts are indicative (assumption), not proof of commercial viability."]
+    return "\n".join(out)
 
 
 # =============================================================================
@@ -281,9 +329,9 @@ def build_workflow():
     return (
         WorkflowBuilder(
             name="Q-Radar",
-            description="Marktradar voor de Nederlandse IT-markt: 1 orchestrator + 5 specialisten, met "
-                        "parallelle tak, feedbackloop (max. 2x) en post-check. Typ: Start marktonderzoek "
-                        "(optioneel: --inject-error, of 'vraag: ...').",
+            description="Market radar for the Dutch IT market: 1 orchestrator + 5 specialists, with a "
+                        "parallel branch, feedback loop (max. 2x) and post-check. Type: Start market research "
+                        "(optional: --inject-error, or 'question: ...').",
             start_executor=start,
             output_executors=[strategy],
         )

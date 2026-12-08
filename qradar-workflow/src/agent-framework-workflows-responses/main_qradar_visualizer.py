@@ -6,9 +6,9 @@ Open the Q-Radar workflow in the Agent Framework DevUI to see it visually.
     uv run --no-sync python main_qradar_visualizer.py
 
 Then type in the chat box, for example:
-    Start marktonderzoek
-    Start marktonderzoek --inject-error          (a deliberate error: watch Validation catch it and loop back)
-    Start marktonderzoek vraag: Waar moeten we in investeren?
+    Start market research
+    Start market research --inject-error          (a deliberate error: watch Validation catch it and loop back)
+    Start market research question: Where should we invest?
 
 Same options as main_visualizer.py: host 127.0.0.1, port 8090, token from DEVUI_AUTH_TOKEN in .env.
 Extra environment variables:
@@ -31,7 +31,7 @@ def main():
     token = os.getenv("DEVUI_AUTH_TOKEN")
     auth = os.getenv("QRADAR_DEVUI_AUTH", "true" if token else "false").strip().lower() == "true"
     if auth and not token:
-        raise SystemExit("QRADAR_DEVUI_AUTH=true vereist DEVUI_AUTH_TOKEN in .env")
+        raise SystemExit("QRADAR_DEVUI_AUTH=true requires DEVUI_AUTH_TOKEN in .env")
 
     serve(
         entities=[workflow],

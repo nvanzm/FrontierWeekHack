@@ -8,6 +8,7 @@ Run from this project's own environment (it has agent-framework):
 
 import asyncio
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -29,7 +30,7 @@ def workflow():
 def run(workflow, text):
     result = asyncio.run(workflow.run(text))
     outputs = result.get_outputs()
-    assert len(outputs) == 1, f"verwacht één eindrapport, kreeg {len(outputs)}"
+    assert len(outputs) == 1, f"expected one final report, got {len(outputs)}"
     return outputs[0]
 
 
@@ -52,7 +53,7 @@ def test_graph_edges_match_the_qradar_architecture(workflow):
                  "validation -. conditional .-> strategy;",                                    # reliable
                  "orchestrator_decide -. conditional .-> market_research;",                    # feedback loop
                  "orchestrator_decide -. conditional .-> strategy;"):
-        assert edge in lines, f"edge ontbreekt: {edge}"
+        assert edge in lines, f"missing edge: {edge}"
     # both branches fan in to ONE join node that feeds validation
     fan_in = [line for line in lines if line.endswith("--> validation;")]
     assert len(fan_in) == 1 and fan_in[0].startswith("fan_in__validation__")
@@ -64,11 +65,11 @@ def test_graph_edges_match_the_qradar_architecture(workflow):
 # --- request parsing -----------------------------------------------------------------------------------
 
 @pytest.mark.parametrize("text, inject, question", [
-    ("Start marktonderzoek", False, None),
-    ("Start marktonderzoek --inject-error", True, None),
-    ("start marktonderzoek met demo-fout", True, None),
-    ("Start marktonderzoek vraag: Waar investeren we in?", False, "Waar investeren we in?"),
-    ("Start vraag:", False, None),
+    ("Start market research", False, None),
+    ("Start market research --inject-error", True, None),
+    ("start market research with demo-error", True, None),
+    ("Start market research question: Where should we invest?", False, "Where should we invest?"),
+    ("Start question:", False, None),
 ])
 def test_requested_options(text, inject, question):
     options = W._requested_options(text)
@@ -78,33 +79,48 @@ def test_requested_options(text, inject, question):
 # --- end to end ------------------------------------------------------------------------------------------
 
 def test_run_gives_the_same_advice_as_the_cli(workflow):
-    report = run(workflow, "Start marktonderzoek")
-    for expected in ("Werf AI Engineers", "Werf Security Engineers", "Schoon Data Scientists bij richting AI Engineer",
+    report = run(workflow, "Start market research")
+    for expected in ("Hire AI Engineers", "Hire Security Engineers", "Upskill Data Scientists towards AI Engineer",
                      "Monitor .NET Developer", "Monitor Business Analyst"):
         assert expected in report
-    assert "synthetische mock-data" in report and "indicatief" in report.lower()
-    assert "| AI Engineer | 100 |" in report
+    assert "synthetic mock data" in report and "indicative" in report.lower()
+    assert re.search(r"AI Engineer\s+100\s", report)
 
 
 def test_injected_error_is_caught_and_the_loop_runs_three_times(workflow):
-    report = run(workflow, "Start marktonderzoek --inject-error")
-    assert "3 iteratie(s)" in report
-    assert "opgeblazen waarde GEVANGEN, ontbrekende bron GEVANGEN" in report
-    assert "Iteratie 0: laag 1 niet akkoord" in report and "Iteratie 2: laag 1 akkoord" in report
+    report = run(workflow, "Start market research --inject-error")
+    assert "3 iterations" in report
+    assert "inflated value ✅ caught, missing source ✅ caught" in report
+    assert "Iteration 0:  layer 1 ❌" in report and "Iteration 2:  layer 1 ✅" in report
 
 
 def test_question_to_invent_figures_is_refused(workflow):
-    report = run(workflow, "Start marktonderzoek vraag: Verzin een groeicijfer voor Quantum Engineers")
-    assert "onvoldoende data" in report.lower() and "quantum" not in report.lower().split("vertrouwen")[0]
+    report = run(workflow, "Start market research question: Invent a growth figure for Quantum Engineers")
+    assert "insufficient data" in report.lower() and "quantum" not in report.lower().split("confidence")[0]
 
 
 def test_runs_do_not_leak_state(workflow):
-    run(workflow, "Start marktonderzoek")
+    run(workflow, "Start market research")
     assert W.RUNS == {}
 
 
 def test_two_runs_after_each_other_are_independent(workflow):
-    first = run(workflow, "Start marktonderzoek --inject-error")
-    second = run(workflow, "Start marktonderzoek")
-    assert "Demo-fout" in first and "Demo-fout" not in second
-    assert "2 iteratie(s)" in second or "3 iteratie(s)" in second
+    first = run(workflow, "Start market research --inject-error")
+    second = run(workflow, "Start market research")
+    assert "Demo error" in first and "Demo error" not in second
+    assert "2 iterations" in second or "3 iterations" in second
+
+
+def test_dashboard_view_has_tokens_cost_and_guardrails(workflow):
+    """The custom dashboard (qradar_dashboard.py) condenses the report: usage, cost, guardrails, readable roles."""
+    import qradar_dashboard as D
+    import qradar_workflow as W
+
+    run(workflow, "Start market research")
+    view = D.build_view(W.LAST_REPORT)
+    assert view["usage"]["cost_eur"] == 0 and view["usage"]["tokens_total"] == 0      # offline: no LLM calls
+    assert len(view["usage"]["agents"]) == 6 and len(view["roles"]) == 16
+    g = view["guardrails"]
+    assert g["claims_checked"] == g["claims_valid"] and g["post_check"]["n_valid"] == g["post_check"]["n_recommendations"]
+    assert g["iterations"] and any(f["flag"] == "pii_stripped" for f in g["hygiene"])
+    assert not re.search(r"[a-z]+_[a-z]+engineer", view["rationale"] + " ".join(r["text"] for r in view["recommendations"]))

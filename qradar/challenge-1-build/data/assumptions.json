@@ -1,7 +1,7 @@
 {
   "version": "1.0",
-  "label": "indicatief/aanname",
-  "_comment": "ALLE waarden hieronder zijn PLACEHOLDER-AANNAMES, geen metingen en geen interne Qualogy-data. Vervang ze door echte cijfers van Finance/Sales vóór gebruik. Bedragen zijn nooit bewijs van commerciële haalbaarheid. Elke waarde heeft een ID (A-<pad>) waar claims naar verwijzen.",
+  "label": "indicative/assumption",
+  "_comment": "ALL values below are PLACEHOLDER ASSUMPTIONS, not measurements and not internal Qualogy data. Replace them with real figures from Finance/Sales before use. Amounts are never proof of commercial feasibility. Every value has an ID (A-<path>) that claims refer to.",
   "global": {
     "hours_per_year": 1720,
     "overhead_pct": 0.30,

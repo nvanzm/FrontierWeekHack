@@ -22,7 +22,7 @@ DATASETS = ("vacancies", "tenders")
 DATASET_PREFIX = {"vacancies": "VAC", "tenders": "TND"}
 
 
-DATASET_LABEL = {"vacancies": "vacatures", "tenders": "inhuuropdrachten"}
+DATASET_LABEL = {"vacancies": "vacancies", "tenders": "contract-staff tenders"}
 
 
 KNOWN_SOURCES = ("auto", "mock", "cache", "adzuna", "tenderned")
@@ -31,7 +31,7 @@ KNOWN_SOURCES = ("auto", "mock", "cache", "adzuna", "tenderned")
 DATA_MODES = ("mock", "cache", "live")
 
 
-ALLOWED_ACTIONS = ("werf", "schoon_bij", "monitor", "geen_advies")
+ALLOWED_ACTIONS = ("hire", "upskill", "monitor", "no_advice")
 
 
 SALARY_BOUNDS = (20000, 300000)  # EUR/yr; values outside are rejected as implausible

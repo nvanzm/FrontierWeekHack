@@ -45,8 +45,8 @@ def _claim(claims, claim_id):
 
 def _good_rec(claims, **override):
     growth = _claim(claims, "C-VAC-ai_engineer-growth")
-    rec = {"id": "R1", "action": "werf", "role_id": "ai_engineer",
-           "text": f"Werf AI Engineers: aandeel steeg {T.fmt_nl(growth['value'])}%.",
+    rec = {"id": "R1", "action": "hire", "role_id": "ai_engineer",
+           "text": f"Hire AI Engineers: share rose {T.fmt_num(growth['value'])}%.",
            "claim_refs": [growth["claim_id"]], "source_ids": list(growth["source_ids"])}
     rec.update(override)
     return rec
@@ -60,22 +60,23 @@ def _codes(result, key=None):
 
 @pytest.mark.parametrize("value", [["vacancies", "tenders"], {"name": "vacancies"}, 7, True, []])
 def test_dataset_raises_value_error_for_non_text(value):
-    with pytest.raises(ValueError, match="nooit samengevoegd"):
+    with pytest.raises(ValueError, match="never combined"):
         T.parse_dataset(value)
 
 
 def test_dataset_keeps_defaults_and_aliases():
     assert T.parse_dataset(None) == T.parse_dataset("") == "vacancies"
+    # Dutch aliases are deliberately still accepted ("inhuuropdrachten", "vacatures")
     assert T.parse_dataset("Inhuuropdrachten") == T.parse_dataset("TENDERS") == "tenders"
     assert T.parse_dataset("vacatures") == "vacancies"
 
 
 @pytest.mark.parametrize("tool, extra", [("dedupe", {}), ("get_unclassified", {}), ("compute_demand_stats", {}),
                                          ("submit_classifications", {"items": []})])
-def test_tools_called_with_a_list_dataset_return_the_dutch_error(tool, extra):
+def test_tools_called_with_a_list_dataset_return_the_clean_error(tool, extra):
     ctx = T.RunContext(data_mode="mock")
     res = ctx.call_tool(tool, {"dataset": ["vacancies", "tenders"], **extra}, agent="trend")
-    assert "nooit samengevoegd" in res["error"] and "AttributeError" not in res["error"]
+    assert "never combined" in res["error"] and "AttributeError" not in res["error"]
     assert ctx.tool_calls[-1]["error"] == res["error"] and not ctx.latest_stats
     with pytest.raises(ValueError):   # what deploy's _dataset_of() catches when it re-reads the logged call
         T.parse_dataset(ctx.tool_calls[-1]["args"]["dataset"])
@@ -85,7 +86,7 @@ def test_tools_called_with_a_list_dataset_return_the_dutch_error(tool, extra):
 def test_call_tool_with_non_object_arguments_returns_an_error(args):
     ctx = T.RunContext(data_mode="mock")
     res = ctx.call_tool("dedupe", args, agent="research")
-    assert "verwacht een JSON-object" in res["error"]
+    assert "expected a JSON object" in res["error"]
     assert ctx.tool_calls == []
 
 
@@ -113,7 +114,7 @@ def test_foundry_loop_returns_the_clean_dataset_error_to_the_model():
         create=lambda: SimpleNamespace(id="conv-1"), delete=lambda conversation_id: None))
     runner.run(A.AGENTS["trend"], {"datasets": list(T.DATASETS)}, T.RunContext(data_mode="mock"))
     output = json.loads(responses.calls[1]["input"][0]["output"])
-    assert "nooit samengevoegd" in output["error"]
+    assert "never combined" in output["error"]
 
 
 # --- submit_classifications -------------------------------------------------------------------------
@@ -121,22 +122,22 @@ def test_foundry_loop_returns_the_clean_dataset_error_to_the_model():
 def _unclassified_ctx():
     ctx = T.RunContext(data_mode="mock")
     ctx.store["vacancies"]["V-1"] = _rec("V-1", "Data Wizard")
-    ctx.store["vacancies"]["V-2"] = _rec("V-2", "Digitale Duizendpoot", company="Demo Zorg")
+    ctx.store["vacancies"]["V-2"] = _rec("V-2", "Digital Jack-of-all-trades", company="Demo Zorg")
     return ctx
 
 
 @pytest.mark.parametrize("item, reason", [
-    ("V-1", "geen object"),
-    (7, "geen object"),
-    (None, "geen object"),
-    ({"id": "V-1", "role": ["ai_engineer"], "skills": []}, "rol moet"),
-    ({"id": "V-1", "role": {"id": "ai_engineer"}}, "rol moet"),
-    ({"id": "V-1", "role": 3}, "rol moet"),
-    ({"id": "V-1", "skills": []}, "rol moet"),                        # role missing
-    ({"id": "V-1", "role": "ai_engineer", "skills": "python"}, "skills moet"),
-    ({"id": "V-1", "role": "ai_engineer", "skills": [{"id": "python"}]}, "skills moet"),
-    ({"id": "V-1", "role": "ai_engineer", "skills": ["python", 3]}, "skills moet"),
-    ({"id": ["V-1"], "role": "ai_engineer"}, "onbekend record-ID"),
+    ("V-1", "not an object"),
+    (7, "not an object"),
+    (None, "not an object"),
+    ({"id": "V-1", "role": ["ai_engineer"], "skills": []}, "role must"),
+    ({"id": "V-1", "role": {"id": "ai_engineer"}}, "role must"),
+    ({"id": "V-1", "role": 3}, "role must"),
+    ({"id": "V-1", "skills": []}, "role must"),                        # role missing
+    ({"id": "V-1", "role": "ai_engineer", "skills": "python"}, "skills must"),
+    ({"id": "V-1", "role": "ai_engineer", "skills": [{"id": "python"}]}, "skills must"),
+    ({"id": "V-1", "role": "ai_engineer", "skills": ["python", 3]}, "skills must"),
+    ({"id": ["V-1"], "role": "ai_engineer"}, "unknown record ID"),
 ])
 def test_submit_classifications_rejects_malformed_items(item, reason):
     ctx = _unclassified_ctx()
@@ -165,7 +166,7 @@ def test_submit_classifications_with_a_single_item_instead_of_a_list(items, acce
 # --- validate_layer1: statements ----------------------------------------------------------------------
 
 def test_layer1_flags_non_dict_statements_instead_of_crashing(full_ctx, claims):
-    result = T.validate_layer1(full_ctx, claims, ["Sterke groei AI Engineer.", 42, None, ["x"]])
+    result = T.validate_layer1(full_ctx, claims, ["Strong growth for AI Engineer.", 42, None, ["x"]])
     invalid = [i for i in result["issues"] if i["code"] == "statement_invalid"]
     assert [i["statement"] for i in invalid] == [0, 1, 2, 3]
     assert all(i["severity"] == "error" for i in invalid) and not result["pass"]
@@ -173,20 +174,20 @@ def test_layer1_flags_non_dict_statements_instead_of_crashing(full_ctx, claims):
 
 def test_layer1_accepts_a_single_statement_dict(full_ctx, claims):
     count = _claim(claims, "C-VAC-ai_engineer-count")
-    statement = {"text": f"AI Engineer: {T.fmt_nl(count['value'])} vacatures.", "claim_refs": [count["claim_id"]]}
+    statement = {"text": f"AI Engineer: {T.fmt_num(count['value'])} vacancies.", "claim_refs": [count["claim_id"]]}
     result = T.validate_layer1(full_ctx, claims, statement)
     assert result["checks"]["statements_valid"] == 1 and _codes(result, "statement") == []
-    single_text = T.validate_layer1(full_ctx, claims, "Sterke groei")
+    single_text = T.validate_layer1(full_ctx, claims, "Strong growth")
     assert [i["statement"] for i in single_text["issues"] if i["code"] == "statement_invalid"] == [0]
 
 
 @pytest.mark.parametrize("refs", [[{"id": "C-VAC-ai_engineer-count"}], [7], 7, {"claim_id": "C-VAC-x"}, [None]])
 def test_layer1_statement_with_non_str_claim_refs_is_unknown(full_ctx, claims, refs):
-    result = T.validate_layer1(full_ctx, claims, [{"text": "Zie claim.", "claim_refs": refs}])
+    result = T.validate_layer1(full_ctx, claims, [{"text": "See claim.", "claim_refs": refs}])
     assert _codes(result, "statement") == ["statement_unknown_claim"]
 
 
-@pytest.mark.parametrize("text, codes", [(None, []), ({"t": "geen getallen"}, []), (["Groei 999%"], ["ungrounded_number"]),
+@pytest.mark.parametrize("text, codes", [(None, []), ({"t": "no numbers"}, []), (["Growth 999%"], ["ungrounded_number"]),
                                          (999, ["ungrounded_number"])])
 def test_layer1_statement_text_of_the_wrong_type(full_ctx, claims, text, codes):
     result = T.validate_layer1(full_ctx, claims, [{"text": text, "claim_refs": ["C-VAC-ai_engineer-count"]}])
@@ -199,10 +200,10 @@ def test_layer1_flags_malformed_claims_instead_of_crashing(full_ctx, claims):
     broken = copy.deepcopy(claims[:4])
     broken[0]["source_ids"] = [{"id": broken[0]["source_ids"][0]}]   # dict inside an ID list
     broken[1]["source_ids"] = 5                                       # int instead of a list
-    broken[2]["value"] = "veel"                                       # text instead of a number
+    broken[2]["value"] = "many"                                       # text instead of a number
     broken[3]["claim_id"] = ["C-VAC-x"]                               # unhashable claim ID
-    statements = [{"text": "Zie claim.", "claim_refs": [{"x": 1}]}, "los"]
-    result = T.validate_layer1(full_ctx, claims + broken + ["claim als tekst", 12, None], statements)
+    statements = [{"text": "See claim.", "claim_refs": [{"x": 1}]}, "loose"]
+    result = T.validate_layer1(full_ctx, claims + broken + ["claim as text", 12, None], statements)
     assert Counter(_codes(result))["claim_invalid"] == 4
     found = {(i.get("claim_id"), i["code"]) for i in result["issues"]}
     assert (broken[0]["claim_id"], "unknown_source") in found
@@ -226,7 +227,7 @@ def test_layer1_survives_wrongly_typed_claim_fields(full_ctx, claims):
                      growth["claim_id"]: "sample_too_small"}
 
 
-@pytest.mark.parametrize("claims_arg", [None, {"claim_id": "C-VAC-x", "dataset": "vacancies"}, "tekst"])
+@pytest.mark.parametrize("claims_arg", [None, {"claim_id": "C-VAC-x", "dataset": "vacancies"}, "text"])
 def test_layer1_accepts_claims_that_are_not_a_list(full_ctx, claims_arg):
     result = T.validate_layer1(full_ctx, claims_arg)
     assert result["checks"].get("claims_checked", 0) == (0 if claims_arg is None else 1)
@@ -254,7 +255,7 @@ def test_advice_baseline_recommendation_is_valid(full_ctx, claims):
     ({"claim_refs": [7]}, "advice_unknown_claim"),
     ({"claim_refs": 7}, "advice_unknown_claim"),
     ({"text": 2500}, "ungrounded_number"),
-    ({"text": ["Werf 2500 AI Engineers."]}, "ungrounded_number"),
+    ({"text": ["Hire 2500 AI Engineers."]}, "ungrounded_number"),
 ])
 def test_advice_with_wrongly_typed_fields_gives_issues(full_ctx, claims, override, code):
     result = T.validate_advice(full_ctx, {"recommendations": [_good_rec(claims, **override)], "rationale": ""},
@@ -263,7 +264,7 @@ def test_advice_with_wrongly_typed_fields_gives_issues(full_ctx, claims, overrid
 
 
 def test_advice_non_dict_recommendations_become_issues(full_ctx, claims):
-    recs = ["Werf AI Engineers", 5, None, ["x"], _good_rec(claims)]
+    recs = ["Hire AI Engineers", 5, None, ["x"], _good_rec(claims)]
     result = T.validate_advice(full_ctx, {"recommendations": recs, "rationale": ""}, claims)
     assert Counter(_codes(result)) == Counter({"advice_invalid": 4})
     assert result["valid_ids"] == ["R1"] and result["n_recommendations"] == 5
@@ -275,7 +276,7 @@ def test_advice_single_recommendation_dict_is_wrapped(full_ctx, claims):
     assert result["valid_ids"] == ["R1"] and result["n_recommendations"] == 1
 
 
-@pytest.mark.parametrize("advice", [None, [], "geen advies", 7])
+@pytest.mark.parametrize("advice", [None, [], "no advice", 7])
 def test_advice_that_is_not_an_object_does_not_crash(full_ctx, claims, advice):
     result = T.validate_advice(full_ctx, advice, claims)
     # An answer without a single usable recommendation is never "checked and fine"
@@ -286,16 +287,16 @@ def test_advice_missing_or_null_text_counts_as_empty(full_ctx, claims):
     count = _claim(claims, "C-VAC-ai_engineer-count")
     monitor = {"id": "R1", "action": "monitor", "role_id": "ai_engineer", "claim_refs": [count["claim_id"]],
                "source_ids": count["source_ids"][:1]}
-    recs = [monitor, dict(monitor, id="R2", text=None), {"id": "R3", "action": "geen_advies", "claim_refs": None},
-            {"id": "R4", "action": "geen_advies", "text": None, "claim_refs": [], "source_ids": None}]
+    recs = [monitor, dict(monitor, id="R2", text=None), {"id": "R3", "action": "no_advice", "claim_refs": None},
+            {"id": "R4", "action": "no_advice", "text": None, "claim_refs": [], "source_ids": None}]
     result = T.validate_advice(full_ctx, {"recommendations": recs, "rationale": None}, claims)
-    # monitor/werf/schoon_bij need a text; 'geen_advies' does not (the report supplies a default text)
+    # monitor/hire/upskill need a text; 'no_advice' does not (the report supplies a default text)
     assert result["valid_ids"] == ["R3", "R4"] and not result["pass"]
     assert _codes(result).count("advice_no_text") == 2
 
 
-@pytest.mark.parametrize("rationale, flagged", [(None, False), (["onvoldoende data"], False),
-                                                (["Groei 2500%"], True), (2500, True)])
+@pytest.mark.parametrize("rationale, flagged", [(None, False), (["insufficient data"], False),
+                                                (["Growth 2500%"], True), (2500, True)])
 def test_advice_rationale_of_the_wrong_type(full_ctx, claims, rationale, flagged):
     result = T.validate_advice(full_ctx, {"recommendations": [_good_rec(claims)], "rationale": rationale}, claims)
     assert any(i.get("recommendation") == "rationale" for i in result["issues"]) is flagged
@@ -303,7 +304,7 @@ def test_advice_rationale_of_the_wrong_type(full_ctx, claims, rationale, flagged
 
 
 def test_advice_ignores_malformed_entries_in_the_claim_list(full_ctx, claims):
-    noisy = claims + ["tekst", None, {"claim_id": ["C-VAC-x"]}, {"dataset": "financial", "subject": {"x": 1}}]
+    noisy = claims + ["text", None, {"claim_id": ["C-VAC-x"]}, {"dataset": "financial", "subject": {"x": 1}}]
     result = T.validate_advice(full_ctx, {"recommendations": [_good_rec(claims)], "rationale": ""}, noisy)
     assert result["valid_ids"] == ["R1"]
 
@@ -313,19 +314,19 @@ def test_advice_ignores_malformed_entries_in_the_claim_list(full_ctx, claims):
 def test_allowed_numbers_ignores_non_numeric_values():
     claims = [
         {"value": 12.5, "n": "47", "ci95": 3, "inputs": ["x"]},
-        {"value": float("nan"), "n": float("inf"), "ci95": "1 tot 2", "inputs": "geen dict"},
+        {"value": float("nan"), "n": float("inf"), "ci95": "1 to 2", "inputs": "not a dict"},
         {"value": True, "n": 10 ** 400, "ci95": [None, "x", 4], "inputs": {"a": 2, "b": "c", "d": None}},
-        "geen claim", None, 5,
+        "not a claim", None, 5,
     ]
     allowed = T.allowed_numbers(claims, [95.0, "abc", None])
     assert allowed == [95.0, 12.5, 3.0, 4.0, 2.0]
-    assert T.ungrounded_numbers("Groei 12,5% en 4 rollen (95%-BI).", allowed) == []
-    assert T.ungrounded_numbers(["Werf 77 consultants."], allowed) == ["77"]
+    assert T.ungrounded_numbers("Growth 12.5% and 4 roles (95%-CI).", allowed) == []
+    assert T.ungrounded_numbers(["Hire 77 consultants."], allowed) == ["77"]
     assert T.ungrounded_numbers(77, allowed) == ["77"]
     assert T.ungrounded_numbers(None, allowed) == []
 
 
-@pytest.mark.parametrize("a, b, same", [("veel", 1.0, False), ([1], 1.0, False), ({"v": 1}, 1.0, False),
+@pytest.mark.parametrize("a, b, same", [("many", 1.0, False), ([1], 1.0, False), ({"v": 1}, 1.0, False),
                                         (10 ** 400, 1.0, False), (2.0, 2, True), (None, None, True),
                                         (None, 0, False)],
                          ids=["text", "list", "dict", "huge-int", "equal", "both-none", "one-none"])

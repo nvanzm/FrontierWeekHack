@@ -47,22 +47,36 @@ def _strip_ids_and_dates(text: str) -> str:
     return _DATE_RX.sub(date_repl, _ID_TOKEN_RX.sub(" ", text))
 
 
-def parse_number(token: str) -> float | None:
+def _split_token(token: str) -> tuple[float, float, str]:
+    """(sign, multiplier, bare digits) of a number token such as '-1,234.5' or '85k'."""
     t = token.replace("−", "-").strip()
     mult = 1000.0 if t[-1:] in "kK" else 1.0
     t = t.rstrip("kK ").strip()
     sign = -1.0 if t.startswith("-") else 1.0
-    t = t.lstrip("+-")
-    if re.fullmatch(r"\d{1,3}(\.\d{3})+(,\d+)?", t):  # 85.000 / 1.234,5 (Dutch)
-        t = t.replace(".", "").replace(",", ".")
-    elif re.fullmatch(r"\d{1,3}(,\d{3})+(\.\d+)?", t):  # 85,000 (English)
+    return sign, mult, t.lstrip("+-")
+
+
+def parse_number(token: str) -> float | None:
+    """English number formatting first: '1,234.5' -> 1234.5, '85,000' -> 85000, '12.5' -> 12.5."""
+    sign, mult, t = _split_token(token)
+    if re.fullmatch(r"\d{1,3}(,\d{3})+(\.\d+)?", t):  # 85,000 / 1,234.5 (English)
         t = t.replace(",", "")
+    elif re.fullmatch(r"\d{1,3}(\.\d{3})+,\d+", t):  # 1.234,5 (Dutch fallback: unambiguous because of the comma)
+        t = t.replace(".", "").replace(",", ".")
     else:
-        t = t.replace(",", ".")
+        t = t.replace(",", ".")  # 12,5 (Dutch decimal comma, harmless fallback)
     try:
         return sign * float(t) * mult
     except ValueError:
         return None
+
+
+def _dutch_reading(token: str) -> float | None:
+    """The Dutch reading of an ambiguous token ('85.000' = 85000): only used as an extra way to match a claim."""
+    sign, mult, t = _split_token(token)
+    if re.fullmatch(r"\d{1,3}(\.\d{3})+", t):
+        return sign * float(t.replace(".", "")) * mult
+    return None
 
 
 def allowed_numbers(claims: list[dict], extra: list[float] = ()) -> list[float]:
@@ -98,7 +112,7 @@ def ungrounded_numbers(text: str, allowed: list[float], contextual: list[float] 
 
     `contextual` values (configuration such as thresholds and the 95% interval) are only accepted in their
     natural phrasing: directly followed by '%' or after a comparison sign. A headcount such as
-    "Werf 95 extra consultants" therefore stays flagged even though 95 is a configuration value.
+    "Hire 95 extra consultants" therefore stays flagged even though 95 is a configuration value.
     """
     if not isinstance(text, str):  # null -> no text; a number or list from the LLM is still checked as text
         text = str(text) if text else ""
@@ -113,9 +127,10 @@ def ungrounded_numbers(text: str, allowed: list[float], contextual: list[float] 
         if re.fullmatch(r"\d{4}", token.strip()) and _YEAR_RANGE[0] <= x <= _YEAR_RANGE[1]:
             continue
         signed = token.strip()[:1] in ("+", "-", "−")
-        if any(_number_matches(x, v, signed) for v in allowed):
+        readings = [x] + [d for d in [_dutch_reading(token)] if d is not None and d != x]
+        if any(_number_matches(r, v, signed) for r in readings for v in allowed):
             continue
-        if contextual and any(_number_matches(x, v, signed) for v in contextual):
+        if contextual and any(_number_matches(r, v, signed) for r in readings for v in contextual):
             after = cleaned[match.end() : match.end() + 3].lstrip()
             before = cleaned[max(0, match.start() - 4) : match.start()]
             if after.startswith("%") or re.search(r"(?:≥|≤|>=|<=|<|>)\s*$", before):

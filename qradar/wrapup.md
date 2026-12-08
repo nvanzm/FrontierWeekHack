@@ -1,64 +1,64 @@
 # 🎉 Lab Complete — Q-Radar (Qualogy)
 
-Je hebt een multi-agentsysteem gebouwd, geïnstrumenteerd, geëvalueerd en georkestreerd dat marktonderzoek doet
-en elke bewering kan onderbouwen.
+You have built, instrumented, evaluated and orchestrated a multi-agent system that does market research
+and can back up every statement it makes.
 
 ---
 
 ## Recap
 
-| # | Challenge | Wat je hebt gebouwd |
+| # | Challenge | What you built |
 |---|-----------|---------------------|
-| 0 | **Setup** | Foundry-resource, project `qradar-project`, `gpt-5.4`, Log Analytics en Application Insights via `deploy.sh` |
-| 1 | **Build Agents** | Market Research Agent en Trend Analysis Agent met deterministische tools, een vaste taxonomie en een synthetische dataset met echte datakwaliteitsproblemen |
-| 2 | **Monitor** | Tracing van een volledige run: elke claim is via `call_id` te herleiden tot de toolaanroep die het getal maakte |
-| 3 | **Evaluate** | Harde metrics, LLM-judge met eigen rubric, single-agent-baseline, en Coherence/Fluency in de portal |
-| 4 | **Production Workflow** | 1 orchestrator + 5 specialisten in Python (parallel, feedbackloop, post-check) en een poging tot een lineaire portal-workflow (kan door de uitfasering falen) |
-| — | **Dashboard** | Streamlit: start, live voortgang, onzekerheid, aannames als schuifjes, bronnen, goedkeuren met reden |
+| 0 | **Setup** | Foundry resource, project `qradar-project`, `gpt-5.4`, Log Analytics and Application Insights via `deploy.sh` |
+| 1 | **Build Agents** | Market Research Agent and Trend Analysis Agent with deterministic tools, a fixed taxonomy and a synthetic dataset with real data-quality problems |
+| 2 | **Monitor** | Tracing of a full run: every claim can be traced via `call_id` to the tool call that produced the number |
+| 3 | **Evaluate** | Hard metrics, LLM judge with its own rubric, single-agent baseline, and Coherence/Fluency in the portal |
+| 4 | **Production Workflow** | 1 orchestrator + 5 specialists in Python (parallel, feedback loop, post-check) and an attempt at a linear portal workflow (may fail because of the phase-out) |
+| — | **Dashboard** | Streamlit: start, live progress, uncertainty, assumptions as sliders, sources, approve with a reason |
 
-### Wat je hebt geoefend
+### What you practised
 
-- Agents ontwerpen met afgebakende rollen, en het LLM níet laten rekenen
-- Grounding via tools en claims met bron-ID's, en validatie door herberekening
-- Een feedbackloop met budget en maximum, die herhaalbaar en evalueerbaar blijft
-- Distributed tracing met OpenTelemetry, tot op het niveau van één bewering
-- Evaluatie die meet wat ertoe doet: correctheid, bronnen en robuustheid tegen aanvallen, vergeleken met een baseline
-- Responsible AI in de praktijk: PII-stripping, injectie-neutralisatie, biascorrectie en human-in-the-loop
-
----
-
-## Volgende stappen
-
-- **Echte data:** Adzuna-sleutels in `.env`, `check_sources.py --live`, daarna `QRADAR_DATA_MODE=live`.
-  TenderNed pas koppelen na controle van de API en de voorwaarden.
-- **Handmatige tijd meten** bij een collega, en vastleggen in het dashboard (tab Impact).
-- **Handlabels laten nakijken** en de evaluatieset uitbreiden met echte vacatureteksten.
-- **Periodieke monitoring:** een wekelijkse Container Apps Job die trends over meerdere runs vergelijkt.
-- **Interne skill-gap:** beschikbare expertise naast de marktvraag (alleen met toestemming en dataminimalisatie).
+- Designing agents with bounded roles, and *not* letting the LLM calculate
+- Grounding via tools and claims with source IDs, and validation by recalculation
+- A feedback loop with a budget and a maximum, which stays repeatable and evaluable
+- Distributed tracing with OpenTelemetry, down to the level of a single statement
+- Evaluation that measures what matters: correctness, sources and robustness against attacks, compared with a baseline
+- Responsible AI in practice: PII stripping, injection neutralisation, bias correction and human-in-the-loop
 
 ---
 
-## Azure-resources opruimen
+## Next steps
 
-> **Belangrijk:** de resources uit challenge 0 kosten geld zolang ze bestaan.
+- **Real data:** Adzuna keys in `.env`, `check_sources.py --live`, then `QRADAR_DATA_MODE=live`.
+  Only connect TenderNed after checking the API and the terms.
+- **Measure the manual time** with a colleague, and record it in the dashboard (Impact tab).
+- **Have the hand labels reviewed** and extend the evaluation set with real vacancy texts.
+- **Periodic monitoring:** a weekly Container Apps Job that compares trends across multiple runs.
+- **Internal skill gap:** available expertise next to market demand (only with permission and data minimisation).
 
-Wat wordt verwijderd: de resource group `foundry-hackathon-rg-<suffix>` met de Foundry-resource en het
-project (inclusief alle `qradar-*` agents), de modeldeployment, Log Analytics en Application Insights.
+---
 
-### Optie 1 — Script
+## Clean up Azure resources
+
+> **Important:** the resources from challenge 0 cost money for as long as they exist.
+
+What is deleted: the resource group `foundry-hackathon-rg-<suffix>` with the Foundry resource and the
+project (including all `qradar-*` agents), the model deployment, Log Analytics and Application Insights.
+
+### Option 1 — Script
 
 ```bash
 bash qradar/cleanup.sh
 ```
 
-Het script leest `qradar/.env` (dat bestand schrijft `deploy.sh`) en vraagt om bevestiging.
+The script reads `qradar/.env` (that file is written by `deploy.sh`) and asks for confirmation.
 
-### Optie 2 — Azure Portal
+### Option 2 — Azure Portal
 
 1. [portal.azure.com](https://portal.azure.com) → **Resource groups**
 2. Open `foundry-hackathon-rg-<suffix>` → **Delete resource group**
 
-### Optie 3 — Azure CLI
+### Option 3 — Azure CLI
 
 ```bash
 az group delete --name foundry-hackathon-rg-<suffix> --yes --no-wait

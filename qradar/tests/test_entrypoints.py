@@ -14,11 +14,11 @@ import pytest
 QRADAR_DIR = Path(__file__).resolve().parents[1]
 
 ENTRYPOINTS = [
-    ("challenge-1-build", ["agents.py", "--offline"], "Klaar:"),
-    ("challenge-1-build", ["check_sources.py"], "bronnencheck"),
+    ("challenge-1-build", ["agents.py", "--offline"], "Done:"),
+    ("challenge-1-build", ["check_sources.py"], "source check"),
     ("challenge-2-monitor", ["monitor.py", "--local"], "Monitoring is active"),
     ("challenge-3-evaluate", ["evaluate.py", "--offline"], "Q-Radar (multi-agent)"),
-    ("challenge-4-deploy", ["deploy.py", "--offline", "--inject-error", "--skip-workflow"], "Q-RADAR MARKTRAPPORT"),
+    ("challenge-4-deploy", ["deploy.py", "--offline", "--inject-error", "--skip-workflow"], "Q-RADAR MARKET REPORT"),
 ]
 
 
@@ -36,7 +36,7 @@ def test_script_runs_as_a_program(folder, args, expected, tmp_path):
         timeout=180,
     )
     assert result.returncode == 0, result.stderr[-1500:]
-    assert expected in result.stdout, f"{args[0]} gaf geen verwachte uitvoer:\n{result.stdout[-800:]}"
+    assert expected in result.stdout, f"{args[0]} did not print the expected output:\n{result.stdout[-800:]}"
     assert "Traceback" not in result.stderr
 
 

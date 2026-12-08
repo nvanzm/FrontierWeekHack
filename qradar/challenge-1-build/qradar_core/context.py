@@ -34,7 +34,7 @@ class RunContext:
         self.run_id = run_id or datetime.now().strftime("%Y%m%d-%H%M%S-") + uuid.uuid4().hex[:6]
         self.data_mode = (data_mode or os.getenv("QRADAR_DATA_MODE") or "mock").lower()
         if self.data_mode not in DATA_MODES:
-            raise ValueError(f"QRADAR_DATA_MODE moet een van {DATA_MODES} zijn, niet '{self.data_mode}'")
+            raise ValueError(f"QRADAR_DATA_MODE must be one of {DATA_MODES}, not '{self.data_mode}'")
         self.assumptions = copy.deepcopy(assumptions) if assumptions else load_assumptions()
         self.faults = dict(faults or {})
         self.tool_budget = int(tool_budget or os.getenv("QRADAR_MAX_TOOL_CALLS") or 200)
@@ -91,12 +91,12 @@ class RunContext:
 
         fn = TOOL_FUNCTIONS.get(name)
         if args is not None and not isinstance(args, dict):  # e.g. a JSON list or 0/false: answer, never raise
-            return {"error": f"Ongeldige argumenten voor {name}: verwacht een JSON-object."}
+            return {"error": f"Invalid arguments for {name}: expected a JSON object."}
         args = dict(args or {})
         with self._lock:
             llm_calls = sum(1 for c in self.tool_calls if not c["agent"].startswith("orchestrator"))
             if not agent.startswith("orchestrator") and llm_calls >= self.tool_budget:
-                return {"error": f"Tool-budget van {self.tool_budget} calls bereikt. Rond af met de beschikbare data."}
+                return {"error": f"Tool budget of {self.tool_budget} calls reached. Finish with the data you have."}
             call_id = f"TC-{len(self.tool_calls) + 1:04d}"
             entry = {"call_id": call_id, "agent": agent, "tool": name, "args": args, "iteration": self.iteration}
             self.tool_calls.append(entry)
@@ -113,9 +113,9 @@ class RunContext:
             previous = getattr(self._tls, "call_id", None)
             self._tls.call_id = call_id
             try:
-                result = fn(self, **args) if fn else {"error": f"Onbekende tool '{name}'."}
+                result = fn(self, **args) if fn else {"error": f"Unknown tool '{name}'."}
             except TypeError as exc:
-                result = {"error": f"Ongeldige argumenten voor {name}: {exc}"}
+                result = {"error": f"Invalid arguments for {name}: {exc}"}
             except Exception as exc:  # never crash the agent loop on a tool error
                 result = {"error": f"{type(exc).__name__}: {exc}"}
             finally:

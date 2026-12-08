@@ -16,9 +16,13 @@ _PAREN_RX = re.compile(r"\(.*?\)")
 _GENDER_RX = re.compile(r"\b[mvf]\s*/\s*[vmfx](?:\s*/\s*[xdv])?\b", re.I)
 
 
-_REPUB_RX = re.compile(r"^\s*(rectificatie|herpublicatie|correctie|update|gewijzigd)\s*[:\-–]\s*", re.I)
+# Dutch prefixes are kept on purpose (real TenderNed corrections); the English ones cover the English mock data.
+_REPUB_RX = re.compile(
+    r"^\s*(rectificatie|herpublicatie|correctie|update|gewijzigd|correction|republication|amended)\s*[:\-–]\s*", re.I
+)
 
 
+# Dutch legal forms (B.V., N.V.) are kept on purpose: they are part of real company names.
 _LEGAL_RX = re.compile(r"\b(b\.?v\.?|n\.?v\.?|holding|groep|group)(?=\s|$)")
 
 
@@ -52,11 +56,11 @@ def _conflict(rec: dict, canon: dict) -> dict | None:
         a = (rec["salary_min"] + rec["salary_max"]) / 2
         b = (canon["salary_min"] + canon["salary_max"]) / 2
         if abs(a - b) / max(a, b) > 0.2:
-            return {"field": "salaris", "values": [b, a]}
+            return {"field": "salary", "values": [b, a]}
     if rec.get("max_rate_eur_h") and canon.get("max_rate_eur_h"):
         a, b = rec["max_rate_eur_h"], canon["max_rate_eur_h"]
         if abs(a - b) / max(a, b) > 0.2:
-            return {"field": "max_uurtarief", "values": [b, a]}
+            return {"field": "max_rate", "values": [b, a]}
     return None
 
 
@@ -79,7 +83,7 @@ def dedupe_records(records: list[dict], title_threshold: float = 0.88, max_days:
             if posted and c_posted and abs((posted - c_posted).days) > max_days:
                 continue
             c_level = detect_seniority(c_rec.get("title"))
-            if level != c_level and "onbekend" not in (level, c_level):
+            if level != c_level and "unknown" not in (level, c_level):
                 continue  # 'Senior X' and 'Junior X' at the same employer are different jobs
             c_role = tax.role_from_title(c_rec.get("title"))
             if role and c_role and role != c_role:

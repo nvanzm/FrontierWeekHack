@@ -1,69 +1,69 @@
 # Challenge 2: Monitor with Application Insights
 
-Tijd: ~20 minuten
+Time: ~20 minutes
 
-## Doel
+## Goal
 
-Aan het eind van deze challenge heb je:
+By the end of this challenge you have:
 
-- ✅ GenAI-tracing aan voor een **volledige Q-Radar-run** (orchestrator + 5 specialisten), niet voor één testagent
-- ✅ Elke tool-call, elke claim en elk advies als span in Application Insights
-- ✅ De demo **"bewering → toolaanroep"**: van een getal in het advies terug naar de tool-call die het berekende
+- ✅ GenAI tracing on for a **full Q-Radar run** (orchestrator + 5 specialists), not for a single test agent
+- ✅ Every tool call, every claim and every recommendation as a span in Application Insights
+- ✅ The **"statement → tool call"** demo: from a number in the advice back to the tool call that calculated it
 
-## Waarom dit onze betrouwbaarheidsdemo is
+## Why this is our reliability demo
 
-Een advies als *"Werf AI Engineers: aandeel steeg 55,5%"* is alleen te vertrouwen als je kunt laten zien waar
-55,5 vandaan komt. Q-Radar legt die keten vast in de trace:
+A recommendation like *"Hire AI Engineers: share rose 55.5%"* can only be trusted if you can show where
+55.5 comes from. Q-Radar records that chain in the trace:
 
 ```
 qradar.run
 └─ qradar.iteration (2)
-   ├─ qradar.agent.trend                      ← Trend Analysis Agent (Foundry: + GenAI-spans van het model)
+   ├─ qradar.agent.trend                      ← Trend Analysis Agent (Foundry: + GenAI spans of the model)
    │  └─ qradar.tool.compute_demand_stats     ← qradar.call_id = TC-0089, args = {"dataset": "vacancies"}
    └─ ...
 qradar.claim                                  ← qradar.claim_id = C-VAC-ai_engineer-growth
-                                                 qradar.claim.call_id = TC-0089  ──► de tool-span hierboven
+                                                 qradar.claim.call_id = TC-0089  ──► the tool span above
                                                  qradar.claim.source_ids = S-VAC-role.ai_engineer, V-0019, …
 qradar.recommendation                         ← R1, claim_refs = [C-VAC-ai_engineer-growth, …]
 ```
 
-| Span | Belangrijkste attributen |
+| Span | Main attributes |
 |---|---|
 | `qradar.run` | `qradar.run_id`, `qradar.backend`, `qradar.data_mode`, `qradar.validation.pass`, `qradar.demo.injected_error` |
 | `qradar.iteration` | `qradar.iteration` (0, 1, 2) |
 | `qradar.agent.<key>` | `gen_ai.agent.name`, `qradar.latency_s`, `gen_ai.usage.input_tokens/output_tokens`, `qradar.fallback_used` |
-| `qradar.tool.<naam>` | `qradar.call_id`, `qradar.agent`, `qradar.tool.args`, `qradar.tool.result`, `qradar.tool.duration_ms` |
-| `qradar.validation.layer1` / `.advice` | aantal claims, fouten, aanvullend onderzoek |
+| `qradar.tool.<name>` | `qradar.call_id`, `qradar.agent`, `qradar.tool.args`, `qradar.tool.result`, `qradar.tool.duration_ms` |
+| `qradar.validation.layer1` / `.advice` | number of claims, errors, additional research |
 | `qradar.claim` | `qradar.claim_id`, `.text`, `.value`, `.source_ids`, `.tool`, **`.call_id`**, `.validated` |
 | `qradar.recommendation` | `.id`, `.action`, `.text`, `.claim_refs`, `.source_ids` |
 
-In Foundry-modus voegt `AIProjectInstrumentor` daar de GenAI-spans van elke `responses.create` aan toe:
-prompt, completion en tokens. Daarmee zie je ook wat het model "zag".
+In Foundry mode, `AIProjectInstrumentor` adds the GenAI spans of every `responses.create` to that:
+prompt, completion and tokens. That way you also see what the model "saw".
 
-## Uitvoeren
+## Run
 
 ```bash
 cd qradar/challenge-2-monitor
-python monitor.py --local --inject-error   # zonder Azure: spans lokaal naar traces/<run_id>.json
-python monitor.py --inject-error           # met Foundry + Application Insights (na challenge 0)
+python monitor.py --local --inject-error   # without Azure: spans locally to traces/<run_id>.json
+python monitor.py --inject-error           # with Foundry + Application Insights (after challenge 0)
 ```
 
-Net als in de template worden de omgevingsvariabelen geladen **vóór** de import van `azure.ai.projects`.
-Daarna volgen `AIProjectInstrumentor().instrument()` en `configure_azure_monitor(...)`. Het script toont
-voor de eerste aanbeveling de keten claim → tool-call → agent-span → bronnen. Die output is lokaal
-geverifieerd: 285 spans per run, waarvan 101 tool-spans en 156 claim-spans.
+As in the template, the environment variables are loaded **before** `azure.ai.projects` is imported.
+`AIProjectInstrumentor().instrument()` and `configure_azure_monitor(...)` follow. For the first recommendation
+the script shows the chain claim → tool call → agent span → sources. That output was verified locally:
+285 spans per run, of which 101 tool spans and 156 claim spans.
 
-### Foundry-portal
+### Foundry portal
 
-1. [Foundry-portal](https://ai.azure.com/nextgen) → `qradar-project` → bijvoorbeeld `qradar-trend-analysis-agent` → **Traces**.
-2. Open een run: je ziet de modelcalls en de function calls (`compute_demand_stats`, …) met in- en output.
-3. **Monitor**-tab: runs, tokens en geschatte kosten per agent.
+1. [Foundry portal](https://ai.azure.com/nextgen) → `qradar-project` → for example `qradar-trend-analysis-agent` → **Traces**.
+2. Open a run: you see the model calls and the function calls (`compute_demand_stats`, …) with input and output.
+3. **Monitor** tab: runs, tokens and estimated cost per agent.
 
 ### Application Insights (KQL)
 
-**Investigate → Logs.** `monitor.py` print deze query met de trace-ID van je run ingevuld. Custom spans van
-OpenTelemetry komen in de tabel `dependencies`. Deze query is **niet** getest tegen een live workspace:
-controleer de kolomnamen bij de eerste run.
+**Investigate → Logs.** `monitor.py` prints this query with the trace ID of your run filled in. Custom spans from
+OpenTelemetry end up in the `dependencies` table. This query has **not** been tested against a live workspace:
+check the column names on the first run.
 
 ```kusto
 dependencies
@@ -80,12 +80,12 @@ dependencies
 | project claim_id, tool, agent, args, tool_ms
 ```
 
-**Agents (preview)**-dashboard: agentruns, tool-calls (fouten, duur) en tokenverbruik per model.
+**Agents (preview)** dashboard: agent runs, tool calls (errors, duration) and token usage per model.
 
-## Succescriteria
+## Success criteria
 
-- [ ] `monitor.py` draait en toont de keten claim → tool-call voor een aanbeveling
-- [ ] In de Foundry-portal zie je de Q-Radar-agents met hun function calls
-- [ ] In Application Insights vind je bij een `qradar.claim` de `qradar.tool.*`-span met hetzelfde `call_id`
-- [ ] Met `--inject-error` zie je in iteratie 0 de validatiefouten en in iteratie 1 de herberekening
-- [ ] Je kunt uitleggen waar je kijkt als een agent zich vreemd gedraagt (fallback, tool-fout, tokens)
+- [ ] `monitor.py` runs and shows the chain claim → tool call for a recommendation
+- [ ] In the Foundry portal you see the Q-Radar agents with their function calls
+- [ ] In Application Insights, for a `qradar.claim` you find the `qradar.tool.*` span with the same `call_id`
+- [ ] With `--inject-error` you see the validation errors in iteration 0 and the recalculation in iteration 1
+- [ ] You can explain where you look when an agent behaves strangely (fallback, tool error, tokens)

@@ -64,7 +64,7 @@ def create_workflow_agent(workflow_agent_name: str = "qradar-linear-workflow") -
     try:
         result = client.agents.create_version(agent_name=workflow_agent_name,
                                               definition=WorkflowAgentDefinition(workflow=workflow_yaml),
-                                              description="Q-Radar lineaire workflow (SDK-created)")
+                                              description="Q-Radar linear workflow (SDK-created)")
     finally:
         client.close()
     print(f"  Workflow agent: {result.name} (version {result.version})")
@@ -82,19 +82,20 @@ def build_inline_query(report: dict) -> str:
     claims = strategy_claims([c for c in report.get("claims") or [] if c.get("validated")], INLINE_CLAIM_KEYS)
     data = {
         "data_mode": report["data_mode"],
-        "vacatures": [{k: r[k] for k in ("role_id", "n_eff", "vraag_index", "growth_pct", "growth_ci95", "uncertainty")}
+        "vacancies": [{k: r[k] for k in ("role_id", "n_eff", "demand_index", "growth_pct", "growth_ci95", "uncertainty")}
                       for r in vac["roles"] if r["n"]],
-        "inhuuropdrachten": [{k: r[k] for k in ("role_id", "n_eff", "growth_pct", "uncertainty")}
-                             for r in tnd["roles"] if r["n"]],
+        "tenders": [{k: r[k] for k in ("role_id", "n_eff", "growth_pct", "uncertainty")}
+                    for r in tnd["roles"] if r["n"]],
         "claims": claims,
         "rules": report["assumptions"]["rules"],
         "bias_notes": vac["bias_notes"],
     }
-    return ("Alle data van deze run staat hieronder — roep GEEN tools aan en werk uitsluitend met deze data.\n"
-            "Market Research Agent: vat de dekking samen. Trend Analysis Agent: interpreteer met claim_refs. "
-            "Validation Agent: beoordeel de onderbouwing. Strategy Agent: geef advies met claim_refs en source_ids.\n"
-            "Claim-ID's: C-VAC-<rol>-count|index|growth = vacatures, C-TND-<rol>-growth = inhuuropdrachten, "
-            "C-FIN-<rol>-margin_pct-base = indicatieve marge in het basisscenario.\n\n"
+    return ("All data of this run is below — call NO tools and work exclusively with this data. "
+            "Write all human-readable text in English.\n"
+            "Market Research Agent: summarize the coverage. Trend Analysis Agent: interpret with claim_refs. "
+            "Validation Agent: assess the evidence. Strategy Agent: give advice with claim_refs and source_ids.\n"
+            "Claim IDs: C-VAC-<role>-count|index|growth = vacancies, C-TND-<role>-growth = contract-staff tenders, "
+            "C-FIN-<role>-margin_pct-base = indicative margin in the base scenario.\n\n"
             "PAYLOAD (JSON):\n" + json.dumps(data, ensure_ascii=False))
 
 
@@ -125,7 +126,7 @@ def run_portal_workflow(workflow_name: str, report: dict) -> str:
     try:
         openai_client = client.get_openai_client()
         print(f"\n=== Portal Workflow: {workflow_name} ===")
-        print("  Steps: research → trend → validation → strategy (lineair, data inline, geen tools)")
+        print("  Steps: research → trend → validation → strategy (linear, data inline, no tools)")
         conversation = openai_client.conversations.create()
         window = workflow_poll_window_s()
         latest = None   # last known state of the background run; None = no run was started
@@ -150,16 +151,16 @@ def run_portal_workflow(workflow_name: str, report: dict) -> str:
                     openai_client.conversations.delete(conversation_id=conversation.id)
         error = getattr(latest, "error", None)
         if error:
-            print(f"  Fout        : {getattr(error, 'code', None) or '-'} — {getattr(error, 'message', None) or error}")
+            print(f"  Error       : {getattr(error, 'code', None) or '-'} — {getattr(error, 'message', None) or error}")
         details = getattr(latest, "incomplete_details", None)
         if details:
-            print(f"  Onvolledig  : {getattr(details, 'reason', None) or details}")
+            print(f"  Incomplete  : {getattr(details, 'reason', None) or details}")
         if not stopped:
-            print(f"  Workflow na ~{window:.0f}s nog niet klaar (status={latest.status}); de run loopt mogelijk nog. "
-                  f"Conversation {conversation.id} is daarom niet verwijderd. Bekijk de run in de portal of verhoog "
+            print(f"  Workflow not finished after ~{window:.0f}s (status={latest.status}); the run may still be going. "
+                  f"Conversation {conversation.id} was therefore not deleted. Check the run in the portal or raise "
                   "QRADAR_WORKFLOW_POLL_S.")
         output_text = (getattr(latest, "output_text", None) or "") if stopped else ""
-        print("\nWorkflow output:\n" + (output_text[:3000] or "  (geen tekstuitvoer via de API; bekijk de run in de portal)"))
+        print("\nWorkflow output:\n" + (output_text[:3000] or "  (no text output via the API; check the run in the portal)"))
         return output_text
     finally:
         client.close()
@@ -167,8 +168,8 @@ def run_portal_workflow(workflow_name: str, report: dict) -> str:
 
 def print_part_b_failure(exc: Exception):
     """Part B is optional: explain the likely cause (portal workflows retired) and keep the Part A result."""
-    print(f"\n⚠️  Part B (portal-workflow) is mislukt: {type(exc).__name__}: {str(exc)[:500]}")
-    print("    Waarschijnlijke oorzaak: volgens de SDK (docstring van WorkflowAgentDefinition) zijn portal-workflows "
-          "sinds 1 december 2026 uitgefaseerd in Microsoft Foundry.")
-    print("    Part A hierboven is de volledige Q-Radar: het rapport is opgeslagen en blijft bruikbaar.")
-    print(f"    Migratiepad: Microsoft Agent Framework — {WORKFLOW_MIGRATION_URL}")
+    print(f"\n⚠️  Part B (portal workflow) failed: {type(exc).__name__}: {str(exc)[:500]}")
+    print("    Likely cause: according to the SDK (docstring of WorkflowAgentDefinition) portal workflows "
+          "have been retired in Microsoft Foundry since 1 December 2026.")
+    print("    Part A above is the complete Q-Radar: the report is saved and remains usable.")
+    print(f"    Migration path: Microsoft Agent Framework — {WORKFLOW_MIGRATION_URL}")

@@ -25,7 +25,7 @@ def test_normalizing_twice_changes_nothing(key):
     assert normalize_output(key, copy.deepcopy(once)) == once
 
 
-@pytest.mark.parametrize("data", [None, [], ["a"], "tekst", 5])
+@pytest.mark.parametrize("data", [None, [], ["a"], "text", 5])
 def test_unusable_output_raises_value_error(data):
     with pytest.raises(ValueError):
         normalize_output("strategy", data)
@@ -33,7 +33,7 @@ def test_unusable_output_raises_value_error(data):
 
 @pytest.mark.parametrize("key", ["baseline", "judge"])
 def test_agents_without_a_known_shape_pass_through(key):
-    data = {"groundedness": {"score": "5"}, "roles": "geen", "recommendations": {"x": 1}}
+    data = {"groundedness": {"score": "5"}, "roles": "none", "recommendations": {"x": 1}}
     assert normalize_output(key, data) is data
 
 
@@ -55,7 +55,7 @@ def test_research_shape():
 
 def test_trend_interpretation_shape():
     # a list of strings: dropped; a single object: wrapped
-    assert normalize_output("trend", {"interpretation": ["Sterke groei AI Engineer."]})["interpretation"] == []
+    assert normalize_output("trend", {"interpretation": ["Strong growth for AI Engineer."]})["interpretation"] == []
     single = normalize_output("trend", {"interpretation": {"text": "x", "claim_refs": []}})
     assert single["interpretation"] == [{"text": "x", "claim_refs": []}]
     out = normalize_output(
@@ -63,21 +63,21 @@ def test_trend_interpretation_shape():
         {
             "interpretation": [
                 {"text": None, "claim_refs": "C-VAC-ai_engineer-growth"},
-                "los",
+                "loose",
                 7,
                 None,
-                {"text": ["Deel 1.", "Deel 2."], "claim_refs": [{"id": "C-1"}, 5, "C-2"]},
+                {"text": ["Part 1.", "Part 2."], "claim_refs": [{"id": "C-1"}, 5, "C-2"]},
             ],
-            "uncertainty_notes": "één notitie",
+            "uncertainty_notes": "one note",
             "classified": "12",
         },
     )
     # references stay visible as strings: validation rejects an unknown claim instead of silently dropping it
     assert out["interpretation"] == [
         {"text": "", "claim_refs": ["C-VAC-ai_engineer-growth"]},
-        {"text": "Deel 1. Deel 2.", "claim_refs": ['{"id": "C-1"}', "5", "C-2"]},
+        {"text": "Part 1. Part 2.", "claim_refs": ['{"id": "C-1"}', "5", "C-2"]},
     ]
-    assert out["uncertainty_notes"] == ["één notitie"] and out["classified"] == 12
+    assert out["uncertainty_notes"] == ["one note"] and out["classified"] == 12
     assert normalize_output("trend", {"uncertainty_notes": [None, "a", {"b": 1}]})["uncertainty_notes"] == [
         "a",
         '{"b": 1}',
@@ -88,7 +88,7 @@ def test_trend_interpretation_shape():
     "value,expected",
     [
         (None, 0),
-        ("veel", 0),
+        ("many", 0),
         (True, 0),
         (3.9, 3),
         (" 4 ", 4),
@@ -113,9 +113,9 @@ def test_trend_mode_b_classification_is_kept():
 
 
 def test_financial_shape():
-    assert normalize_output("financial", {"notes": "Let op", "label": None}) == {
-        "notes": ["Let op"],
-        "label": "indicatief",
+    assert normalize_output("financial", {"notes": "Note", "label": None}) == {
+        "notes": ["Note"],
+        "label": "indicative",
     }
     assert normalize_output("financial", {"notes": [None, "a", 3]})["notes"] == ["a", "3"]
 
@@ -125,11 +125,12 @@ def test_financial_shape():
     [
         ("false", False),
         ("False", False),
-        ("nee", False),
+        ("no", False),
         (None, False),
         ("true", True),
         (" TRUE ", True),
-        ("ja", True),
+        ("yes", True),
+        ("ja", True),  # Dutch "yes" is deliberately kept as an alias
         (1, True),
         (0, False),
         (True, True),
@@ -143,16 +144,16 @@ def test_validation_shape():
     out = normalize_output(
         "validation",
         {
-            "issues": ["tekst", {"code": None, "message": ["a", "b"]}],
+            "issues": ["text", {"code": None, "message": ["a", "b"]}],
             "needs_more_research": {"dataset": "vacancies", "role_id": None, "reason": "x"},
-            "judgement": ["Zin 1.", "Zin 2."],
+            "judgement": ["Sentence 1.", "Sentence 2."],
         },
     )
     assert out == {
         "pass": False,
         "issues": [{"code": "", "message": "a b"}],
         "needs_more_research": [{"dataset": "vacancies", "role_id": "", "reason": "x"}],
-        "judgement": "Zin 1. Zin 2.",
+        "judgement": "Sentence 1. Sentence 2.",
     }
 
 
@@ -199,7 +200,7 @@ def test_strategy_shape():
         "strategy",
         {
             "recommendations": [
-                {"action": "geen_advies"},
+                {"action": "no_advice"},
                 "R2",
                 {
                     "id": "X",
@@ -212,12 +213,12 @@ def test_strategy_shape():
             ],
             "rationale": None,
             "sources": None,
-            "confidence": " Hoog ",
+            "confidence": " High ",
         },
     )
     assert out["recommendations"] == [
         {
-            "action": "geen_advies",
+            "action": "no_advice",
             "role_id": None,
             "to_role_id": None,
             "text": NO_ADVICE_TEXT,
@@ -235,13 +236,13 @@ def test_strategy_shape():
             "source_ids": ['{"id": "S-VAC-role.ai_engineer"}', "S-VAC-role.ai_engineer"],
         },
     ]
-    assert (out["rationale"], out["sources"], out["confidence"]) == ("", [], "hoog")
+    assert (out["rationale"], out["sources"], out["confidence"]) == ("", [], "high")
 
 
 def test_strategy_drops_keys_that_no_check_looks_at():
     out = normalize_output(
         "strategy",
-        {"recommendations": [{"action": "monitor", "text": "x", "claim_refs": ["C-1"], "bonus": "Werf 500!"}]},
+        {"recommendations": [{"action": "monitor", "text": "x", "claim_refs": ["C-1"], "bonus": "Hire 500!"}]},
     )
     assert "bonus" not in out["recommendations"][0]
 
@@ -251,7 +252,7 @@ def test_strategy_of_nothing_is_an_empty_advice():
         "recommendations": [],
         "rationale": "",
         "sources": [],
-        "confidence": "laag",
+        "confidence": "low",
     }
 
 
@@ -271,7 +272,7 @@ def test_strategy_keeps_the_key_order_of_the_offline_strategy():
         ],
         "rationale": "r",
         "sources": ["S-1"],
-        "confidence": "middel",
+        "confidence": "medium",
     }
     out = normalize_output("strategy", copy.deepcopy(good))
     assert out == good and list(out["recommendations"][0]) == list(good["recommendations"][0])
@@ -280,15 +281,15 @@ def test_strategy_keeps_the_key_order_of_the_offline_strategy():
 @pytest.mark.parametrize(
     "value,expected",
     [
-        (None, "laag"),
-        ("zeer hoog", "laag"),
-        (3, "laag"),
-        ({"level": "hoog"}, "laag"),
-        (" Middel ", "middel"),
-        (["hoog"], "hoog"),
+        (None, "low"),
+        ("very high", "low"),
+        (3, "low"),
+        ({"level": "high"}, "low"),
+        (" Medium ", "medium"),
+        (["high"], "high"),
     ],
 )
-def test_strategy_confidence_is_laag_middel_or_hoog(value, expected):
+def test_strategy_confidence_is_low_medium_or_high(value, expected):
     assert normalize_output("strategy", {"confidence": value})["confidence"] == expected
 
 
@@ -309,16 +310,16 @@ def test_strategy_coerces_every_field_of_every_recommendation():
                 None,
                 {
                     "id": "X",
-                    "action": "werf",
+                    "action": "hire",
                     "role_id": "ai_engineer",
                     "text": None,
                     "claim_refs": "C-VAC-ai_engineer-growth",
                     "source_ids": [{"id": "S-1"}, None, " S-2 ", ""],
                 },
-                {"action": None, "role_id": 7, "text": ["Zin een.", "Zin twee."], "claim_refs": None},
+                {"action": None, "role_id": 7, "text": ["Sentence one.", "Sentence two."], "claim_refs": None},
             ],
             "rationale": None,
-            "confidence": "Hoog",
+            "confidence": "High",
         },
     )
     first, second = advice["recommendations"]
@@ -327,8 +328,8 @@ def test_strategy_coerces_every_field_of_every_recommendation():
     assert len(first["source_ids"]) == 2 and "S-2" in first["source_ids"]
     assert all(isinstance(s, str) for s in first["source_ids"])
     assert second["action"] == "" and second["role_id"] == "7" and second["to_role_id"] is None
-    assert second["text"] == "Zin een. Zin twee." and second["claim_refs"] == [] and second["source_ids"] == []
-    assert advice["rationale"] == "" and advice["confidence"] == "hoog"
+    assert second["text"] == "Sentence one. Sentence two." and second["claim_refs"] == [] and second["source_ids"] == []
+    assert advice["rationale"] == "" and advice["confidence"] == "high"
 
 
 # --- statements -----------------------------------------------------------------------------------------------
@@ -337,7 +338,7 @@ def test_strategy_coerces_every_field_of_every_recommendation():
 def test_statements_keep_only_objects_with_text_and_references():
     out = normalize_statements(
         [
-            "losse tekst",
+            "loose text",
             None,
             {"text": None, "claim_refs": "C-VAC-ai_engineer-count"},
             {"text": "ok", "claim_refs": [{"id": 1}, None]},

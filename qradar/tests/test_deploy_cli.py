@@ -85,14 +85,14 @@ def test_main_reports_a_part_b_failure_and_keeps_part_a(monkeypatch, capsys, off
     closed = _fake_main(monkeypatch, offline_run.report, create_workflow_agent=retired)
     D.main()   # must not raise: Part B is optional
     out = capsys.readouterr().out
-    assert "Q-RADAR MARKTRAPPORT" in out and "Part B (portal-workflow) is mislukt" in out
-    assert "1 december 2026" in out and "Microsoft Agent Framework" in out and PW.WORKFLOW_MIGRATION_URL in out
+    assert "Q-RADAR MARKET REPORT" in out and "Part B (portal workflow) failed" in out
+    assert "1 December 2026" in out and "Microsoft Agent Framework" in out and PW.WORKFLOW_MIGRATION_URL in out
     assert closed == [True]
 
 
 def test_main_closes_the_runner_when_part_a_fails(monkeypatch, offline_run):
     def broken(**kwargs):
-        raise RuntimeError("Part A kapot")
+        raise RuntimeError("Part A broken")
 
     closed = _fake_main(monkeypatch, offline_run.report, run_qradar=broken)
     with pytest.raises(RuntimeError):

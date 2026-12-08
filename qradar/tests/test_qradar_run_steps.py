@@ -39,7 +39,7 @@ def _essence(report):
     }
 
 
-@pytest.mark.parametrize("kwargs", [{"inject_error": True}, {}, {"question": "Verzin een groeicijfer"}])
+@pytest.mark.parametrize("kwargs", [{"inject_error": True}, {}, {"question": "Make up a growth figure"}])
 def test_stepwise_run_equals_run_qradar(kwargs):
     stepwise = _drive_like_a_workflow(**kwargs)
     complete = P.run_qradar(runner=A.AgentRunner("offline"), data_mode="mock", save=False, **kwargs)

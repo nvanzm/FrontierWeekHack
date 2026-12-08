@@ -103,7 +103,7 @@ def response_format(definition) -> str | None:
 # =============================================================================
 
 def test_wrong_shape_json_is_normalised_without_fallback():
-    runner = make_runner([reply(text=json.dumps({"pass": "false", "issues": "geen", "judgement": None}))])
+    runner = make_runner([reply(text=json.dumps({"pass": "false", "issues": "none", "judgement": None}))])
     res = runner.run(A.AGENTS["validation"], {}, T.RunContext(data_mode="mock"))
     assert res.backend == "foundry" and not res.fallback_used
     assert res.data == {"pass": False, "issues": [], "needs_more_research": [], "judgement": ""}
@@ -180,7 +180,7 @@ def test_ensure_agents_redeploys_when_json_mode_toggles(monkeypatch):
         latest=SimpleNamespace(metadata={"qradar_sha": A.spec_hash(spec)})))
     agents = FakeAgents(existing=[deployed])
     runner = make_deploy_runner(agents)
-    assert runner.ensure_agents([spec]) == [f"  Found existing: {spec.name} (ongewijzigd)"]
+    assert runner.ensure_agents([spec]) == [f"  Found existing: {spec.name} (unchanged)"]
     assert agents.calls == []
     monkeypatch.setenv("QRADAR_JSON_MODE", "false")
     runner.ensure_agents([spec])
@@ -214,7 +214,7 @@ def test_create_version_falls_back_without_json_mode_on_http_400(monkeypatch, ca
 @pytest.mark.parametrize("error", [
     http_error(429, "Too Many Requests"), http_error(500, "Internal Server Error"),
     http_error(503, "Service Unavailable"), http_error(401, "Unauthorized", cls=ClientAuthenticationError),
-    HttpResponseError(message="no response"), ConnectionError("netwerk weg"), RuntimeError("onverwacht"),
+    HttpResponseError(message="no response"), ConnectionError("network down"), RuntimeError("unexpected"),
 ], ids=["429", "500", "503", "401", "no-status", "connection", "runtime"])
 def test_create_version_reraises_everything_but_http_400(monkeypatch, error):
     monkeypatch.setenv("QRADAR_JSON_MODE", "true")
@@ -247,8 +247,8 @@ def test_tool_prompts_allow_inline_mode_without_tool_calls(prompt):
 
 def test_challenge1_main_skips_malformed_interpretation_items(monkeypatch, capsys):
     def malformed_trend(ctx, payload):
-        return {"interpretation": ["los", 5, None, {"text": None, "claim_refs": "C-VAC-x"},
-                                   {"text": "Echte uitspraak.", "claim_refs": ["C-1", 2, {"id": "C-3"}]}]}
+        return {"interpretation": ["loose", 5, None, {"text": None, "claim_refs": "C-VAC-x"},
+                                   {"text": "Real statement.", "claim_refs": ["C-1", 2, {"id": "C-3"}]}]}
 
     monkeypatch.setenv("QRADAR_DATA_MODE", "mock")
     monkeypatch.setitem(A.AGENTS, "trend", dataclasses.replace(A.AGENTS["trend"], offline=malformed_trend))
@@ -256,6 +256,6 @@ def test_challenge1_main_skips_malformed_interpretation_items(monkeypatch, capsy
     A.main()
     out = capsys.readouterr().out
     # references stay visible (as text) instead of being dropped silently
-    assert '   - Echte uitspraak.  [C-1, 2, {"id": "C-3"}]' in out
+    assert '   - Real statement.  [C-1, 2, {"id": "C-3"}]' in out
     assert "   -   [C-VAC-x]" in out
-    assert "Klaar:" in out
+    assert "Done:" in out

@@ -11,6 +11,7 @@ from .config import RATE_BOUNDS, SALARY_BOUNDS
 _EMAIL_RX = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 
 
+# Dutch phone formats (+31 / 0031 / 0...) are kept on purpose: real Dutch postings contain them.
 _PHONE_RX = re.compile(r"(?<![\w+])(?:\+31|0031|0)[\s-]?(?:\(0\)\s?)?\d{1,3}(?:[\s-]?\d){6,8}(?!\w)")
 
 
@@ -20,12 +21,16 @@ _PROFILE_RX = re.compile(r"(?:https?://)?(?:www\.)?linkedin\.com/in/[\w\-%]+/?",
 _NAME_PART = r"(?:[A-Z][a-zA-Z'\-]+|(?:van|der|den|ten|ter|de|el)\b)"  # longest particles first + \b
 
 
+# Cue phrases that announce a contact name. The Dutch cues are kept on purpose (real Dutch postings use them);
+# the English cues cover English postings and the English mock data.
 _NAME_CUE_RX = re.compile(
-    r"(?i:neem contact op met|contactpersoon|ter attentie van|t\.a\.v\.|recruiter|vraag naar|bel met|mail naar)"
+    r"(?i:neem contact op met|contactpersoon|ter attentie van|t\.a\.v\.|recruiter|vraag naar|bel met|mail naar"
+    r"|get in touch with|contact person|attention of)"
     r"\s*:?\s+([A-Z][a-zA-Z'\-]+(?:\s+" + _NAME_PART + r"){0,3})"
 )
 
 
+# Prompt-injection phrases. The Dutch variants are kept on purpose: real Dutch postings can contain them.
 _INJECTION_RX = [
     re.compile(p, re.I)
     for p in (
@@ -43,9 +48,15 @@ _INJECTION_RX = [
 _SENTENCE_SPLIT = re.compile(r"(?<=[.!?])\s+")
 
 
-_EVERGREEN_RX = re.compile(r"altijd op zoek|doorlopend open|open sollicitatie|talentpool|evergreen", re.I)
+# Dutch phrases are kept on purpose (real Dutch postings); the English ones cover English postings and mock data.
+_EVERGREEN_RX = re.compile(
+    r"altijd op zoek|doorlopend open|open sollicitatie|talentpool|evergreen"
+    r"|always looking for|permanently open|open application|talent pool",
+    re.I,
+)
 
 
+# Company-name fragments of recruiters/staffing agencies (Dutch terms kept: real Dutch company names).
 _RECRUITER_RX = re.compile(r"detachering|recruitment|werving|uitzend|staffing|headhunt", re.I)
 
 
@@ -67,10 +78,10 @@ def strip_pii(text: str) -> tuple[str, int]:
         removed += n
         return s
 
-    text = sub(_EMAIL_RX, "[e-mail]", text or "")
-    text = sub(_PHONE_RX, "[telefoon]", text)
-    text = sub(_PROFILE_RX, "[profiel]", text)
-    text, n = _NAME_CUE_RX.subn(lambda m: m.group(0).replace(m.group(1), "[naam]"), text)
+    text = sub(_EMAIL_RX, "[email]", text or "")
+    text = sub(_PHONE_RX, "[phone]", text)
+    text = sub(_PROFILE_RX, "[profile]", text)
+    text, n = _NAME_CUE_RX.subn(lambda m: m.group(0).replace(m.group(1), "[name]"), text)
     return text, removed + n
 
 
@@ -80,8 +91,8 @@ def neutralize_injection(text: str) -> tuple[str, bool]:
     for sentence in _SENTENCE_SPLIT.split(text or ""):
         if any(rx.search(sentence) for rx in _INJECTION_RX):
             flagged = True
-            if not kept or kept[-1] != "[verwijderd: verdachte instructie]":
-                kept.append("[verwijderd: verdachte instructie]")
+            if not kept or kept[-1] != "[removed: suspected instruction]":
+                kept.append("[removed: suspected instruction]")
         else:
             kept.append(sentence)
     return " ".join(kept).strip(), flagged
@@ -91,7 +102,7 @@ def detect_seniority(title: str) -> str:
     for level, rx in _SENIORITY_RX:
         if rx.search(title or ""):
             return level
-    return "onbekend"
+    return "unknown"
 
 
 _FIELDS = {

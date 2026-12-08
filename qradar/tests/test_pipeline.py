@@ -12,9 +12,9 @@ import pipeline as P
 import qradar_core as T
 
 EXPECTED_OFFLINE_RECS = [
-    ("R1", "werf", "ai_engineer", None),
-    ("R2", "werf", "security_engineer", None),
-    ("R3", "schoon_bij", "data_scientist", "ai_engineer"),
+    ("R1", "hire", "ai_engineer", None),
+    ("R2", "hire", "security_engineer", None),
+    ("R3", "upskill", "data_scientist", "ai_engineer"),
     ("R4", "monitor", "dotnet_developer", None),
     ("R5", "monitor", "business_analyst", None),
 ]
@@ -24,13 +24,14 @@ EXPECTED_OFFLINE_RECS = [
 
 
 def test_dataset_of_never_raises_on_invalid_arguments(monkeypatch):
+    # the Dutch alias is accepted on purpose: an agent may echo the Dutch dataset name from real postings
     assert P.dataset_of({"args": {"dataset": "vacatures"}}) == "vacancies"
     assert P.dataset_of({"args": {}}) == "vacancies"  # the tool's own default
     for args in (
         {"dataset": ["vacancies", "tenders"]},
-        {"dataset": {"naam": "tenders"}},
+        {"dataset": {"name": "tenders"}},
         {"dataset": 5},
-        {"dataset": "beide"},
+        {"dataset": "both"},
         ["vacancies"],
     ):
         assert P.dataset_of({"args": args}) is None
@@ -85,7 +86,7 @@ def test_sanitize_decision_drops_malformed_items_and_research_rerun():
         "next_steps": [{"agent": "financial", "action": "rerun", "reason": ""}],
         "extra_research": [{"dataset": "tenders", "role_id": "ai_engineer", "page": 3}],
     }
-    for not_a_decision in (None, ["geen", "dict"], "rerun"):
+    for not_a_decision in (None, ["not", "dict"], "rerun"):
         assert P.sanitize_decision(not_a_decision, options, 5) == {"next_steps": [], "extra_research": []}
 
 
@@ -94,27 +95,27 @@ def test_sanitize_decision_drops_malformed_items_and_research_rerun():
 
 def _malformed_overrides():
     def research(ctx, real):
-        return {"queries_used": "alles", "sources": None, "coverage_notes": ["Dekking ok.", None]}
+        return {"queries_used": "all", "sources": None, "coverage_notes": ["Coverage ok.", None]}
 
     def trend(ctx, real):
         # the model calls compute_demand_stats for both datasets at once: logged with a list argument
         ctx.call_tool("compute_demand_stats", {"dataset": ["vacancies", "tenders"]}, agent="trend")
         return {
             "interpretation": [
-                "Losse tekst zonder claims.",
+                "Loose text without claims.",
                 {"text": None, "claim_refs": "C-VAC-ai_engineer-count"},
-                {"text": "Onbekende claim.", "claim_refs": [{"id": "C-VAC-x"}]},
+                {"text": "Unknown claim.", "claim_refs": [{"id": "C-VAC-x"}]},
             ],
-            "uncertainty_notes": "geen",
-            "classified": "nul",
+            "uncertainty_notes": "none",
+            "classified": "zero",
         }
 
     def validation(ctx, real):
-        return {"pass": "false", "issues": "geen", "needs_more_research": "alles", "judgement": ["Niet", "akkoord."]}
+        return {"pass": "false", "issues": "none", "needs_more_research": "all", "judgement": ["Not", "passed."]}
 
     def orchestrator(ctx, real):
         return {
-            "next_steps": ["trend rerun", {"agent": "research", "action": "rerun", "reason": "meer data"}],
+            "next_steps": ["trend rerun", {"agent": "research", "action": "rerun", "reason": "more data"}],
             "extra_research": ["ai_engineer", {"dataset": ["vacancies"], "role_id": "ai_engineer"}],
         }
 
@@ -122,9 +123,9 @@ def _malformed_overrides():
         return {
             "recommendations": [
                 "R1",
-                {"action": "geen_advies"},
+                {"action": "no_advice"},
                 {
-                    "action": "werf",
+                    "action": "hire",
                     "role_id": "ai_engineer",
                     "text": None,
                     "claim_refs": "C-VAC-ai_engineer-count",
@@ -140,8 +141,8 @@ def _malformed_overrides():
                 copy.deepcopy(real["recommendations"][0]),  # the deterministic advice: valid by construction
             ],
             "rationale": None,
-            "sources": "alles",
-            "confidence": "Hoog",
+            "sources": "all",
+            "confidence": "High",
         }
 
     return {
@@ -163,12 +164,12 @@ def test_run_qradar_survives_malformed_llm_output_and_keeps_only_validated_outpu
     assert len(report["iterations"]) == 1
     assert runner.calls["validation"] == 1 and runner.calls["orchestrator"] == 1
     assert report["iterations"][0]["decision"] == {"next_steps": [], "extra_research": []}
-    assert any("Geen zinvol aanvullend onderzoek" in e["detail"] for e in report["events"])
+    assert any("No useful additional research" in e["detail"] for e in report["events"])
 
     # layer 2 and research output coerced
     assert report["validation"]["llm"]["pass"] is False
-    assert report["validation"]["llm"]["judgement"] == "Niet akkoord."
-    assert report["iterations"][0]["coverage_notes"] == "Dekking ok."
+    assert report["validation"]["llm"]["judgement"] == "Not passed."
+    assert report["iterations"][0]["coverage_notes"] == "Coverage ok."
 
     # statements: the bare string is dropped, the rest has text/claim_refs of the right type
     statements = report["interpretation"]
@@ -180,7 +181,7 @@ def test_run_qradar_survives_malformed_llm_output_and_keeps_only_validated_outpu
     strategy = report["strategy"]
     valid_ids = {r["id"] for r in strategy["recommendations"]}
     assert valid_ids == set(strategy["check"]["valid_ids"]) == {"R1", "R3", "R4"}
-    assert [r["id"] for r in strategy["rejected"]] == ["R2"]  # werf with a dict as source id
+    assert [r["id"] for r in strategy["rejected"]] == ["R2"]  # hire with a dict as source id
     validated = {c["claim_id"] for c in report["claims"] if c["validated"]}
     for rec in strategy["recommendations"]:
         assert isinstance(rec["text"], str) and set(rec["claim_refs"]) <= validated
@@ -188,12 +189,12 @@ def test_run_qradar_survives_malformed_llm_output_and_keeps_only_validated_outpu
     monitor = next(r for r in strategy["recommendations"] if r["action"] == "monitor")
     assert monitor["source_ids"] == ["S-VAC-role.ai_engineer"]
     assert strategy["rationale"] == ""
-    assert strategy["confidence"] == "middel"  # "Hoog" from the model, capped because validation did not pass
+    assert strategy["confidence"] == "medium"  # "High" from the model, capped because validation did not pass
 
     # consumers of the report do not crash
     deploy.print_report(report)
     out = capsys.readouterr().out
-    assert "R1 [geen_advies]" in out and "claims: -" in out
+    assert "R1 [no_advice]" in out and "claims: -" in out
     json.dumps(report, ensure_ascii=False, default=str)
 
 
@@ -210,7 +211,7 @@ def test_offline_advice_is_unchanged_with_the_trimmed_strategy_payload(offline_r
     assert not [c for c in claims if "-skill." in c["claim_id"]]
     assert {(c["dataset"], c["metric"]) for c in claims} == {
         ("vacancies", "n_eff"),
-        ("vacancies", "vraag_index"),
+        ("vacancies", "demand_index"),
         ("vacancies", "growth_pct"),
         ("tenders", "growth_pct"),
         ("financial", "margin_pct"),

@@ -10,7 +10,7 @@ def classify_record(rec: dict, tax: Taxonomy, max_skills: int = 10) -> dict:
     title = rec.get("title") or ""
     skills = tax.find_skills(title + " \n " + (rec.get("description") or ""))
     role = tax.role_from_title(title)
-    method = "titel" if role else None
+    method = "title" if role else None
     if role is None:
         scores = sorted(
             ((len(set(skills) & set(r["signature_skills"])), rid) for rid, r in tax.roles.items()), reverse=True
@@ -24,5 +24,5 @@ def classify_record(rec: dict, tax: Taxonomy, max_skills: int = 10) -> dict:
         "skills_counted": [] if listing else skills,
         "skill_listing": listing,
         "seniority": detect_seniority(title),
-        "method": method or "geen",
+        "method": method or "none",
     }

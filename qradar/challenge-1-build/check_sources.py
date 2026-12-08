@@ -9,7 +9,7 @@ Usage:
     python check_sources.py --live                # calls Adzuna with YOUR keys from .env (costs quota)
     python check_sources.py --live --tenderned-url "<url from the official TenderNed documentation>"
 
-Writes data/source_check.json. Everything marked "niet geverifieerd" must be checked by a human
+Writes data/source_check.json. Everything marked "NOT VERIFIED" must be checked by a human
 (API terms, coverage, rate limits) before the source is used in a demo or pitch.
 """
 
@@ -34,21 +34,21 @@ def check_mock() -> dict:
         records = T.load_json(name)["records"]
         out[name] = {"records": len(records), "with_salary": sum(1 for r in records if r.get("salary_min")),
                      "date_range": [min(r["posted"] for r in records), max(r["posted"] for r in records)]}
-    return {"source": "mock (synthetisch)", "status": "OK", "detail": out,
-            "note": "Offline-fallback; fictieve data, alleen voor demo en evaluatie."}
+    return {"source": "mock (synthetic)", "status": "OK", "detail": out,
+            "note": "Offline fallback; fictional data, only for demo and evaluation."}
 
 
 def check_adzuna(live: bool) -> dict:
     app_id, app_key = os.getenv("ADZUNA_APP_ID"), os.getenv("ADZUNA_APP_KEY")
-    base = {"source": "Adzuna API (NL)", "terms": "NIET GEVERIFIEERD — lees de Adzuna API-voorwaarden zelf na"}
+    base = {"source": "Adzuna API (NL)", "terms": "NOT VERIFIED — read the Adzuna API terms yourself"}
     if not (app_id and app_key):
-        return {**base, "status": "NIET GETEST", "detail": "Geen ADZUNA_APP_ID/ADZUNA_APP_KEY in .env."}
+        return {**base, "status": "NOT TESTED", "detail": "No ADZUNA_APP_ID/ADZUNA_APP_KEY in .env."}
     if not live:
-        return {**base, "status": "KLAAR VOOR TEST", "detail": "Sleutels gevonden; draai met --live om te testen."}
+        return {**base, "status": "READY TO TEST", "detail": "Keys found; run with --live to test."}
     results = {}
     for query in TEST_QUERIES:
         try:
-            records, total = T.adzuna_search(query, "Nederland", 50, 1)
+            records, total = T.adzuna_search(query, "Netherlands", 50, 1)
         except Exception as exc:
             results[query] = {"error": f"{type(exc).__name__}: {exc}"}
             continue
@@ -62,33 +62,33 @@ def check_adzuna(live: bool) -> dict:
             "sample_titles": [r["title"] for r in records[:5]],
         }
     usable = [q for q, r in results.items() if r.get("returned", 0) >= 20]
-    status = "OK" if len(usable) == len(TEST_QUERIES) else ("DEELS" if usable else "MISLUKT")
+    status = "OK" if len(usable) == len(TEST_QUERIES) else ("PARTIAL" if usable else "FAILED")
     return {**base, "status": status, "detail": results,
-            "note": "Beoordeel zelf: is er genoeg historie voor trends (datumbereik), zijn salarissen echt of "
-                    "voorspeld, en is de beschrijving lang genoeg voor skills?"}
+            "note": "Judge for yourself: is there enough history for trends (date range), are salaries real or "
+                    "predicted, and is the description long enough for skills?"}
 
 
 def check_tenderned(live: bool, url: str | None) -> dict:
-    base = {"source": "TenderNed (publieke aanbestedingen)",
-            "terms": "NIET GEVERIFIEERD — toegang, API-voorwaarden en CPV-filter zelf controleren"}
+    base = {"source": "TenderNed (public procurement)",
+            "terms": "NOT VERIFIED — check access, API terms and the CPV filter yourself"}
     url = url or os.getenv("TENDERNED_API_URL")
     if not url:
-        return {**base, "status": "NIET GETEST",
-                "detail": "Geen TENDERNED_API_URL. Zoek de officiële open-data/API-documentatie van TenderNed op, "
-                          "controleer de voorwaarden en vul de URL in .env in. Tot die tijd: mock-inhuuropdrachten."}
+        return {**base, "status": "NOT TESTED",
+                "detail": "No TENDERNED_API_URL. Find the official TenderNed open-data/API documentation, "
+                          "check the terms and put the URL in .env. Until then: mock tenders."}
     if not live:
-        return {**base, "status": "KLAAR VOOR TEST", "detail": f"URL ingesteld ({url}); draai met --live."}
+        return {**base, "status": "READY TO TEST", "detail": f"URL set ({url}); run with --live."}
     import requests
 
     try:
         resp = requests.get(url, timeout=15, headers={"Accept": "application/json"})
-        return {**base, "status": "BEREIKBAAR" if resp.ok else "MISLUKT",
+        return {**base, "status": "REACHABLE" if resp.ok else "FAILED",
                 "detail": {"http_status": resp.status_code, "content_type": resp.headers.get("content-type"),
                            "bytes": len(resp.content)},
-                "note": "Alleen bereikbaarheid getest; de koppeling naar records (velden, CPV 72*) moet nog gebouwd "
-                        "worden in tools._search_live."}
+                "note": "Only reachability tested; the mapping to records (fields, CPV 72*) still has to be built "
+                        "in providers._search_live."}
     except Exception as exc:
-        return {**base, "status": "MISLUKT", "detail": f"{type(exc).__name__}: {exc}"}
+        return {**base, "status": "FAILED", "detail": f"{type(exc).__name__}: {exc}"}
 
 
 def main():
@@ -99,13 +99,13 @@ def main():
     args = parser.parse_args()
 
     checks = [check_mock(), check_adzuna(args.live), check_tenderned(args.live, args.tenderned_url),
-              {"source": "CBS / UWV", "status": "BUITEN MVP",
-               "detail": "Alleen macro-context (krapte-indicatoren), geen kerninput. Niet geïmplementeerd."},
-              {"source": "Openbare inhuurplatforms", "status": "BUITEN MVP",
-               "detail": "Alleen met toegestane API of open dataset; geen scraping. Niet geïmplementeerd."},
-              {"source": "Interne Qualogy-data", "status": "NIET GEBRUIKT",
-               "detail": "Niet aangenomen; aannames in data/assumptions.json zijn gelabelde placeholders."}]
-    print(f"=== Q-Radar bronnencheck ({'LIVE' if args.live else 'droog, geen netwerk'}) ===")
+              {"source": "CBS / UWV", "status": "OUT OF MVP SCOPE",
+               "detail": "Macro context only (shortage indicators), not a core input. Not implemented."},
+              {"source": "Public contract-staffing platforms", "status": "OUT OF MVP SCOPE",
+               "detail": "Only with a permitted API or open dataset; no scraping. Not implemented."},
+              {"source": "Internal Qualogy data", "status": "NOT USED",
+               "detail": "Not assumed; the assumptions in data/assumptions.json are labelled placeholders."}]
+    print(f"=== Q-Radar source check ({'LIVE' if args.live else 'dry run, no network'}) ===")
     for c in checks:
         print(f"\n[{c['status']}] {c['source']}")
         detail = c["detail"] if isinstance(c["detail"], str) else json.dumps(c["detail"], ensure_ascii=False, indent=2)
@@ -117,9 +117,9 @@ def main():
     with open(out, "w", encoding="utf-8") as f:
         json.dump({"checked_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "live": args.live,
                    "checks": checks}, f, ensure_ascii=False, indent=1)
-    print(f"\nResultaat opgeslagen in {out}")
+    print(f"\nResult saved to {out}")
     if not args.live:
-        print("Let op: dit was een droge run. Pas met --live wordt een externe API aangeroepen.")
+        print("Note: this was a dry run. An external API is only called with --live.")
     sys.exit(0)
 
 

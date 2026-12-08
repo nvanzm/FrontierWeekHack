@@ -13,22 +13,23 @@ import qradar_core as T
 # --- ungrounded_numbers ------------------------------------------------------------------------------
 
 @pytest.mark.parametrize("text", [
-    "Neem 1.950 consultants aan.",            # Dutch thousands that look like a year
-    "Budget van 2000 uur.",                   # integer in the old 1900-2100 'year' range, outside 2015-2035
-    "Groei van EUR-2000000.",                 # number hidden behind an ID-like token
-    "Plan voor FTE-500.",
-    "Ruim ca500 mensen.",                     # number glued to letters
-    "Zie 2500-10-10 voor details.",           # digits that are not a real date
+    "Hire 1,950 consultants.",                # thousands that look like a year
+    "Hire 1.950 consultants.",                # Dutch thousands separator (still read as an amount, fallback)
+    "Budget of 2000 hours.",                   # integer in the old 1900-2100 'year' range, outside 2015-2035
+    "Growth of EUR-2000000.",                 # number hidden behind an ID-like token
+    "Plan for FTE-500.",
+    "Over ca500 people.",                     # number glued to letters
+    "See 2500-10-10 for details.",           # digits that are not a real date
 ])
 def test_numbers_that_used_to_slip_through_are_flagged(text):
     assert T.ungrounded_numbers(text, []) != []
 
 
 @pytest.mark.parametrize("text", [
-    "In 2026 steeg het aandeel.",             # a real year
-    "Periode 2026-06-01 tot 2026-11-30.",     # real dates
-    "Zie C-VAC-ai_engineer-growth en V-0019.",  # real IDs
-    "Bron S-VAC-role.ai_engineer, A-global.overhead_pct en TC-0012.",
+    "In 2026 the share rose.",             # a real year
+    "Period 2026-06-01 to 2026-11-30.",     # real dates
+    "See C-VAC-ai_engineer-growth and V-0019.",  # real IDs
+    "Source S-VAC-role.ai_engineer, A-global.overhead_pct and TC-0012.",
 ])
 def test_years_dates_and_real_ids_are_not_flagged(text):
     assert T.ungrounded_numbers(text, []) == []
@@ -36,9 +37,9 @@ def test_years_dates_and_real_ids_are_not_flagged(text):
 
 def test_config_numbers_are_only_accepted_in_their_natural_phrasing():
     contextual = [95.0, 30.0, 15.0]
-    assert T.ungrounded_numbers("(95%-BI -3 tot 150)", [-3.0, 150.0], contextual=contextual) == []
-    assert T.ungrounded_numbers("alleen bij n ≥ 30", [], contextual=contextual) == []
-    assert T.ungrounded_numbers("Werf 95 extra AI Engineers en 30 Data Engineers.", [], contextual=contextual) \
+    assert T.ungrounded_numbers("(95%-CI -3 to 150)", [-3.0, 150.0], contextual=contextual) == []
+    assert T.ungrounded_numbers("only at n ≥ 30", [], contextual=contextual) == []
+    assert T.ungrounded_numbers("Hire 95 extra AI Engineers and 30 Data Engineers.", [], contextual=contextual) \
         == ["95", "30"]
 
 
@@ -67,8 +68,8 @@ def _claim(claims, claim_id):
 
 def _hire(claims, **override):
     g = _claim(claims, "C-VAC-ai_engineer-growth")
-    rec = {"id": "R1", "action": "werf", "role_id": "ai_engineer", "to_role_id": None,
-           "text": f"Werf AI Engineers: aandeel steeg {T.fmt_nl(g['value'])}%.",
+    rec = {"id": "R1", "action": "hire", "role_id": "ai_engineer", "to_role_id": None,
+           "text": f"Hire AI Engineers: share rose {T.fmt_num(g['value'])}%.",
            "claim_refs": [g["claim_id"]], "source_ids": list(g["source_ids"])}
     rec.update(override)
     return rec
@@ -87,17 +88,17 @@ def test_baseline_hire_is_valid(full_ctx, claims):
 
 
 @pytest.mark.parametrize("override, code", [
-    ({"text": "Werf 1.950 AI Engineers."}, "ungrounded_number"),
-    ({"text": "Werf AI Engineers (budget EUR-2000000)."}, "ungrounded_number"),
-    ({"text": "Werf 95 extra AI Engineers."}, "ungrounded_number"),
-    ({"text": "Werf AI Engineers, zie [meer](http://evil.example)."}, "unsafe_markup"),
-    ({"text": "Werf AI Engineers ![x](http://t.example/p.png)"}, "unsafe_markup"),
-    ({"text": "Werf AI Engineers <b>nu</b>."}, "unsafe_markup"),
+    ({"text": "Hire 1,950 AI Engineers."}, "ungrounded_number"),
+    ({"text": "Hire AI Engineers (budget EUR-2000000)."}, "ungrounded_number"),
+    ({"text": "Hire 95 extra AI Engineers."}, "ungrounded_number"),
+    ({"text": "Hire AI Engineers, see [more](http://evil.example)."}, "unsafe_markup"),
+    ({"text": "Hire AI Engineers ![x](http://t.example/p.png)"}, "unsafe_markup"),
+    ({"text": "Hire AI Engineers <b>now</b>."}, "unsafe_markup"),
     ({"role_id": "quantum_engineer"}, "unknown_role"),
-    ({"to_role_id": "data_scientist"}, "unknown_role"),             # to_role_id only for 'schoon_bij'
+    ({"to_role_id": "data_scientist"}, "unknown_role"),             # to_role_id only for 'upskill'
     ({"role_id": {"x": 1}}, "unknown_role"),                          # unhashable
     ({"source_ids": ["V-0001"]}, "source_not_from_claims"),          # a real record that no cited claim uses
-    ({"text": "Het aandeel daalde 55,5%."}, "direction_mismatch"),    # sign words must match the claim
+    ({"text": "The share fell 55.5%."}, "direction_mismatch"),    # sign words must match the claim
     ({"text": "x" * 601}, "advice_too_long"),
 ])
 def test_bypass_attempts_are_rejected(full_ctx, claims, override, code):
@@ -108,7 +109,7 @@ def test_bypass_attempts_are_rejected(full_ctx, claims, override, code):
 def test_monitor_text_may_not_tell_the_reader_to_hire(full_ctx, claims):
     count = _claim(claims, "C-VAC-dotnet_developer-count")
     rec = {"id": "R1", "action": "monitor", "role_id": "dotnet_developer", "to_role_id": None,
-           "text": "Werf direct extra .NET Developers.", "claim_refs": [count["claim_id"]],
+           "text": "Hire extra .NET Developers immediately.", "claim_refs": [count["claim_id"]],
            "source_ids": list(count["source_ids"])}
     assert "action_text_mismatch" in _codes(_check(full_ctx, claims, rec))
 
@@ -120,10 +121,10 @@ def test_role_must_come_from_the_cited_claims(full_ctx, claims):
     assert "role_not_in_claims" in _codes(_check(full_ctx, claims, rec))
 
 
-def test_geen_advies_without_claims_may_not_carry_sources_or_a_role(full_ctx, claims):
-    bad = {"id": "R1", "action": "geen_advies", "role_id": "ai_engineer", "source_ids": ["V-0001"],
-           "text": "Geen advies.", "claim_refs": []}
-    ok = {"id": "R2", "action": "geen_advies", "role_id": None, "source_ids": [], "text": "Geen advies.",
+def test_no_advice_without_claims_may_not_carry_sources_or_a_role(full_ctx, claims):
+    bad = {"id": "R1", "action": "no_advice", "role_id": "ai_engineer", "source_ids": ["V-0001"],
+           "text": "No advice.", "claim_refs": []}
+    ok = {"id": "R2", "action": "no_advice", "role_id": None, "source_ids": [], "text": "No advice.",
           "claim_refs": []}
     result = _check(full_ctx, claims, bad, ok)
     assert result["valid_ids"] == ["R2"] and "advice_invalid" in _codes(result)
@@ -143,20 +144,20 @@ def test_duplicate_recommendations_and_the_cap_of_ten(full_ctx, claims):
 
 
 def test_an_invalid_twin_does_not_block_a_valid_recommendation(full_ctx, claims):
-    broken = _hire(claims, id="R1", text="Werf 1.950 AI Engineers.")
+    broken = _hire(claims, id="R1", text="Hire 1,950 AI Engineers.")
     fine = _hire(claims, id="R2")
     assert _check(full_ctx, claims, broken, fine)["valid_ids"] == ["R2"]
 
 
 def test_rationale_with_a_link_is_flagged(full_ctx, claims):
-    result = _check(full_ctx, claims, _hire(claims), rationale="Meer op https://evil.example")
+    result = _check(full_ctx, claims, _hire(claims), rationale="More at https://evil.example")
     assert any(i["code"] == "unsafe_markup" and i["recommendation"] == "rationale" for i in result["issues"])
 
 
 # --- layer 1 statements and tool arguments ---------------------------------------------------------------
 
 def test_statements_with_links_are_flagged(full_ctx, claims):
-    statement = {"text": "Zie [hier](http://evil.example).", "claim_refs": ["C-VAC-ai_engineer-growth"]}
+    statement = {"text": "See [here](http://evil.example).", "claim_refs": ["C-VAC-ai_engineer-growth"]}
     issues = T.validate_layer1(full_ctx, claims, [statement])["issues"]
     assert any(i["code"] == "unsafe_markup" for i in issues)
 
@@ -164,7 +165,7 @@ def test_statements_with_links_are_flagged(full_ctx, claims):
 @pytest.mark.parametrize("args", [0, False, "", [], "null"])
 def test_falsy_non_object_tool_arguments_get_an_error_not_defaults(args):
     ctx = T.RunContext(data_mode="mock")
-    assert "verwacht een JSON-object" in ctx.call_tool("dedupe", args)["error"]
+    assert "expected a JSON object" in ctx.call_tool("dedupe", args)["error"]
     assert ctx.tool_calls == []
 
 
@@ -172,4 +173,4 @@ def test_falsy_non_object_tool_arguments_get_an_error_not_defaults(args):
 def test_search_with_an_empty_or_non_text_query_is_refused(query):
     ctx = T.RunContext(data_mode="mock")
     res = ctx.call_tool("search_vacancies", {"query": query})
-    assert "query moet" in res["error"] and not ctx.store["vacancies"]
+    assert "query must" in res["error"] and not ctx.store["vacancies"]

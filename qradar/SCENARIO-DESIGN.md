@@ -55,9 +55,9 @@ One **orchestrator** and five **specialist agents**. Each has one job and sees o
 | Agent | Responsibility | Output (JSON) |
 |---|---|---|
 | **Orchestrator** | Runs the flow (fixed Python code, so runs are repeatable). The only LLM decision: after a failed validation, is more research needed and on what? | `{next_steps[], extra_research[]}` |
-| **Market Research Agent** | Collects vacancies and inhuuropdrachten, removes duplicates, strips personal data and neutralises prompt-injection text | `{queries_used[], sources[], coverage_notes}` |
+| **Market Research Agent** | Collects vacancies and contract-staff tenders, removes duplicates, strips personal data and neutralises prompt-injection text | `{queries_used[], sources[], coverage_notes}` |
 | **Trend Analysis Agent** | Classifies postings into a fixed taxonomy (only for what the rules cannot classify) and has demand and growth computed per role and skill | `{interpretation[{text, claim_refs}], …}` plus claims from the tool |
-| **Financial Agent** | Builds indicative margin scenarios (low/base/high) from transparent assumptions | scenarios labelled *indicatief/aanname* |
+| **Financial Agent** | Builds indicative margin scenarios (low/base/high) from transparent assumptions | scenarios labelled *indicative/assumption* |
 | **Validation Agent** | Layer 1 (code): sources exist, every number is recomputed, minimum sample, duplicates. Layer 2 (LLM): is the evidence strong enough for advice? | `{pass, issues[], needs_more_research[]}` |
 | **Strategy Agent** | Turns *validated* claims into hire / upskill / monitor advice with claim and source references; a deterministic post-check verifies every number and source afterwards | `{recommendations[], rationale, sources[], confidence}` |
 

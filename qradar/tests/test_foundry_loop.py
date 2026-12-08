@@ -75,17 +75,17 @@ def test_disallowed_tool_and_bad_arguments_return_errors_to_the_model():
     ctx = T.RunContext(data_mode="mock")
     runner.run(A.AGENTS["research"], {"queries": []}, ctx)
     outputs = [json.loads(o["output"]) for o in runner._openai.responses.calls[1]["input"]]
-    assert "niet toegestaan" in outputs[0]["error"]
-    assert "geen geldige JSON" in outputs[1]["error"]
+    assert "not allowed" in outputs[0]["error"]
+    assert "not valid JSON" in outputs[1]["error"]
     assert ctx.tool_calls == []   # neither call reached a tool
 
 
 def test_invalid_json_gets_one_repair_attempt():
-    runner = make_runner([reply(text="Hier is mijn analyse (geen JSON)"),
-                          reply(text='{"notes": ["ok"], "label": "indicatief"}')])
+    runner = make_runner([reply(text="Here is my analysis (not JSON)"),
+                          reply(text='{"notes": ["ok"], "label": "indicative"}')])
     ctx = T.RunContext(data_mode="mock")
     res = runner.run(A.AGENTS["financial"], {"role_ids": []}, ctx)
-    assert res.data == {"notes": ["ok"], "label": "indicatief"} and not res.fallback_used
+    assert res.data == {"notes": ["ok"], "label": "indicative"} and not res.fallback_used
 
 
 def test_persistently_invalid_output_falls_back_to_deterministic_agent():

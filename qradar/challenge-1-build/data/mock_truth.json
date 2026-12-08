@@ -7,7 +7,7 @@
    "2026-06-01",
    "2026-11-30"
   ],
-  "warning": "SYNTHETISCHE DATA - fictieve bedrijven en personen; geen marktinzicht."
+  "warning": "SYNTHETIC DATA - fictional companies and persons; no market insight."
  },
  "vacancies": {
   "V-0001": {
@@ -19,7 +19,7 @@
   },
   "V-0002": {
    "role": "oracle_apex_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -78,12 +78,12 @@
    "dup_of": null,
    "dup_type": null,
    "notes": [
-    "skill-opsomming"
+    "skill listing"
    ]
   },
   "V-0010": {
    "role": "cloud_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": [
@@ -96,12 +96,12 @@
    "dup_of": "V-0639",
    "dup_type": "repost",
    "notes": [
-    "duplicaat"
+    "duplicate"
    ]
   },
   "V-0012": {
    "role": "solution_architect",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -151,19 +151,19 @@
    "dup_of": "V-0001",
    "dup_type": "repost",
    "notes": [
-    "duplicaat"
+    "duplicate"
    ]
   },
   "V-0019": {
    "role": "ai_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
   },
   "V-0020": {
    "role": "frontend_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -177,7 +177,7 @@
   },
   "V-0022": {
    "role": "data_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -200,7 +200,7 @@
   },
   "V-0025": {
    "role": "devops_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -235,7 +235,7 @@
   },
   "V-0030": {
    "role": "dotnet_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -249,23 +249,23 @@
   },
   "V-0032": {
    "role": "data_scientist",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": "V-0558",
    "dup_type": "repost",
    "notes": [
-    "duplicaat"
+    "duplicate"
    ]
   },
   "V-0033": {
    "role": "devops_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
   },
   "V-0034": {
    "role": "data_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -276,12 +276,12 @@
    "dup_of": "V-0023",
    "dup_type": "repost",
    "notes": [
-    "duplicaat"
+    "duplicate"
    ]
   },
   "V-0036": {
    "role": "integration_specialist",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -313,12 +313,12 @@
    "dup_of": "V-0234",
    "dup_type": "repost",
    "notes": [
-    "duplicaat"
+    "duplicate"
    ]
   },
   "V-0041": {
    "role": "frontend_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -332,17 +332,17 @@
   },
   "V-0043": {
    "role": "java_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": "V-0266",
    "dup_type": "repost",
    "notes": [
     "pii",
-    "duplicaat"
+    "duplicate"
    ]
   },
   "V-0044": {
    "role": "ai_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -372,7 +372,7 @@
   },
   "V-0048": {
    "role": "java_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -413,7 +413,7 @@
    "dup_of": "V-0263",
    "dup_type": "repost",
    "notes": [
-    "duplicaat"
+    "duplicate"
    ]
   },
   "V-0054": {
@@ -425,16 +425,16 @@
   },
   "V-0055": {
    "role": null,
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": [
-    "creatieve titel + vage tekst"
+    "creative title + vague text"
    ]
   },
   "V-0056": {
    "role": "integration_specialist",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -462,7 +462,7 @@
   },
   "V-0060": {
    "role": "java_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -476,7 +476,7 @@
   },
   "V-0062": {
    "role": "data_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -494,7 +494,7 @@
    "dup_of": null,
    "dup_type": null,
    "notes": [
-    "onrealistisch salarisveld"
+    "unrealistic salary field"
    ]
   },
   "V-0065": {
@@ -531,21 +531,21 @@
   },
   "V-0069": {
    "role": "data_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
   },
   "V-0070": {
    "role": "ai_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
   },
   "V-0071": {
    "role": "frontend_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -556,16 +556,16 @@
    "dup_of": "V-0005",
    "dup_type": "repost",
    "notes": [
-    "duplicaat"
+    "duplicate"
    ]
   },
   "V-0073": {
    "role": "ai_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": [
-    "creatieve titel"
+    "creative title"
    ]
   },
   "V-0074": {
@@ -575,8 +575,8 @@
    "dup_type": "repost",
    "notes": [
     "pii",
-    "duplicaat",
-    "tegenstrijdig salaris"
+    "duplicate",
+    "conflicting salary"
    ]
   },
   "V-0075": {
@@ -590,7 +590,7 @@
   },
   "V-0076": {
    "role": "integration_specialist",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -639,11 +639,11 @@
   },
   "V-0083": {
    "role": null,
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": [
-    "creatieve titel + vage tekst"
+    "creative title + vague text"
    ]
   },
   "V-0084": {
@@ -664,7 +664,7 @@
   },
   "V-0086": {
    "role": "frontend_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -676,7 +676,7 @@
    "dup_type": "repost",
    "notes": [
     "pii",
-    "duplicaat"
+    "duplicate"
    ]
   },
   "V-0088": {
@@ -713,7 +713,7 @@
    "dup_of": null,
    "dup_type": null,
    "notes": [
-    "skill-opsomming"
+    "skill listing"
    ]
   },
   "V-0093": {
@@ -737,7 +737,7 @@
    "dup_type": "repost",
    "notes": [
     "pii",
-    "duplicaat"
+    "duplicate"
    ]
   },
   "V-0096": {
@@ -753,7 +753,7 @@
    "dup_of": "V-0452",
    "dup_type": "repost",
    "notes": [
-    "duplicaat"
+    "duplicate"
    ]
   },
   "V-0098": {
@@ -765,7 +765,7 @@
   },
   "V-0099": {
    "role": "data_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -779,7 +779,7 @@
   },
   "V-0101": {
    "role": "dotnet_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -828,7 +828,7 @@
   },
   "V-0108": {
    "role": "salesforce_consultant",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -862,7 +862,7 @@
    "dup_of": "V-0520",
    "dup_type": "repost",
    "notes": [
-    "duplicaat"
+    "duplicate"
    ]
   },
   "V-0113": {
@@ -874,7 +874,7 @@
   },
   "V-0114": {
    "role": "test_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": [
@@ -909,17 +909,17 @@
    "dup_of": "V-0445",
    "dup_type": "recruiter_repost",
    "notes": [
-    "recruiter-herplaatsing"
+    "recruiter repost"
    ]
   },
   "V-0119": {
    "role": "python_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": "V-0604",
    "dup_type": "repost",
    "notes": [
     "pii",
-    "duplicaat"
+    "duplicate"
    ]
   },
   "V-0120": {
@@ -938,16 +938,16 @@
   },
   "V-0122": {
    "role": "ai_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": [
-    "prompt-injectie"
+    "prompt-injection"
    ]
   },
   "V-0123": {
    "role": "data_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -968,14 +968,14 @@
   },
   "V-0126": {
    "role": "oracle_apex_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
   },
   "V-0127": {
    "role": "ai_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -1021,12 +1021,12 @@
    "dup_of": "V-0047",
    "dup_type": "repost",
    "notes": [
-    "duplicaat"
+    "duplicate"
    ]
   },
   "V-0134": {
    "role": "business_analyst",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": [
@@ -1035,7 +1035,7 @@
   },
   "V-0135": {
    "role": "java_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": [
@@ -1088,7 +1088,7 @@
   },
   "V-0142": {
    "role": "data_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -1099,8 +1099,8 @@
    "dup_of": "V-0159",
    "dup_type": "repost",
    "notes": [
-    "duplicaat",
-    "tegenstrijdig salaris"
+    "duplicate",
+    "conflicting salary"
    ]
   },
   "V-0144": {
@@ -1121,7 +1121,7 @@
   },
   "V-0146": {
    "role": "java_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -1174,7 +1174,7 @@
   },
   "V-0153": {
    "role": "business_analyst",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": [
@@ -1183,7 +1183,7 @@
   },
   "V-0154": {
    "role": "cloud_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -1197,21 +1197,21 @@
   },
   "V-0156": {
    "role": "data_scientist",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
   },
   "V-0157": {
    "role": "data_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
   },
   "V-0158": {
    "role": "solution_architect",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -1239,16 +1239,16 @@
   },
   "V-0162": {
    "role": "cloud_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": [
-    "creatieve titel"
+    "creative title"
    ]
   },
   "V-0163": {
    "role": "salesforce_consultant",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": [
@@ -1257,7 +1257,7 @@
   },
   "V-0164": {
    "role": "data_scientist",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -1302,7 +1302,7 @@
    "dup_of": "V-0283",
    "dup_type": "recruiter_repost",
    "notes": [
-    "recruiter-herplaatsing"
+    "recruiter repost"
    ]
   },
   "V-0170": {
@@ -1318,7 +1318,7 @@
    "dup_of": "V-0301",
    "dup_type": "repost",
    "notes": [
-    "duplicaat"
+    "duplicate"
    ]
   },
   "V-0172": {
@@ -1367,7 +1367,7 @@
   },
   "V-0178": {
    "role": "python_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -1379,7 +1379,7 @@
    "dup_type": "repost",
    "notes": [
     "pii",
-    "duplicaat"
+    "duplicate"
    ]
   },
   "V-0180": {
@@ -1421,7 +1421,7 @@
   },
   "V-0185": {
    "role": "cloud_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -1453,7 +1453,7 @@
    "dup_of": "V-0224",
    "dup_type": "repost",
    "notes": [
-    "duplicaat"
+    "duplicate"
    ]
   },
   "V-0190": {
@@ -1462,7 +1462,7 @@
    "dup_of": "V-0590",
    "dup_type": "repost",
    "notes": [
-    "duplicaat"
+    "duplicate"
    ]
   },
   "V-0191": {
@@ -1569,7 +1569,7 @@
   },
   "V-0205": {
    "role": "oracle_apex_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": [
@@ -1578,11 +1578,11 @@
   },
   "V-0206": {
    "role": "dotnet_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": "V-0251",
    "dup_type": "repost",
    "notes": [
-    "duplicaat"
+    "duplicate"
    ]
   },
   "V-0207": {
@@ -1594,7 +1594,7 @@
   },
   "V-0208": {
    "role": "cloud_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -1608,14 +1608,14 @@
   },
   "V-0210": {
    "role": "cloud_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
   },
   "V-0211": {
    "role": "ai_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": [
@@ -1631,7 +1631,7 @@
   },
   "V-0213": {
    "role": "solution_architect",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -1665,31 +1665,31 @@
    "dup_of": null,
    "dup_type": null,
    "notes": [
-    "skill-opsomming"
+    "skill listing"
    ]
   },
   "V-0218": {
    "role": "frontend_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": "V-0582",
    "dup_type": "repost",
    "notes": [
-    "duplicaat"
+    "duplicate"
    ]
   },
   "V-0219": {
    "role": "test_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": [
-    "creatieve titel",
+    "creative title",
     "pii"
    ]
   },
   "V-0220": {
    "role": "ai_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -1703,18 +1703,18 @@
   },
   "V-0222": {
    "role": "frontend_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
   },
   "V-0223": {
    "role": null,
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": [
-    "creatieve titel + vage tekst"
+    "creative title + vague text"
    ]
   },
   "V-0224": {
@@ -1740,7 +1740,7 @@
   },
   "V-0227": {
    "role": "data_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -1786,7 +1786,7 @@
   },
   "V-0233": {
    "role": "data_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -1800,14 +1800,14 @@
   },
   "V-0235": {
    "role": "business_analyst",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
   },
   "V-0236": {
    "role": "integration_specialist",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -1823,7 +1823,7 @@
   },
   "V-0238": {
    "role": "security_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -1851,7 +1851,7 @@
   },
   "V-0242": {
    "role": "data_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": [
@@ -1888,7 +1888,7 @@
   },
   "V-0247": {
    "role": "business_analyst",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -1918,7 +1918,7 @@
   },
   "V-0251": {
    "role": "dotnet_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -1966,12 +1966,12 @@
    "dup_of": null,
    "dup_type": null,
    "notes": [
-    "skill-opsomming"
+    "skill listing"
    ]
   },
   "V-0258": {
    "role": "test_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -1987,11 +1987,11 @@
   },
   "V-0260": {
    "role": "cloud_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": "V-0325",
    "dup_type": "repost",
    "notes": [
-    "duplicaat"
+    "duplicate"
    ]
   },
   "V-0261": {
@@ -2003,7 +2003,7 @@
   },
   "V-0262": {
    "role": "dotnet_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -2017,7 +2017,7 @@
   },
   "V-0264": {
    "role": "java_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -2031,7 +2031,7 @@
   },
   "V-0266": {
    "role": "java_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": [
@@ -2068,7 +2068,7 @@
    "dup_of": "V-0057",
    "dup_type": "repost",
    "notes": [
-    "duplicaat"
+    "duplicate"
    ]
   },
   "V-0271": {
@@ -2108,14 +2108,14 @@
   },
   "V-0276": {
    "role": "cloud_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
   },
   "V-0277": {
    "role": "cloud_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -2156,7 +2156,7 @@
   },
   "V-0282": {
    "role": "java_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -2188,7 +2188,7 @@
    "dup_of": "V-0666",
    "dup_type": "recruiter_repost",
    "notes": [
-    "recruiter-herplaatsing"
+    "recruiter repost"
    ]
   },
   "V-0287": {
@@ -2211,7 +2211,7 @@
    "dup_of": "V-0439",
    "dup_type": "recruiter_repost",
    "notes": [
-    "recruiter-herplaatsing"
+    "recruiter repost"
    ]
   },
   "V-0290": {
@@ -2220,12 +2220,12 @@
    "dup_of": "V-0554",
    "dup_type": "repost",
    "notes": [
-    "duplicaat"
+    "duplicate"
    ]
   },
   "V-0291": {
    "role": "devops_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -2248,7 +2248,7 @@
   },
   "V-0294": {
    "role": "frontend_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": [
@@ -2257,7 +2257,7 @@
   },
   "V-0295": {
    "role": "java_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -2278,7 +2278,7 @@
   },
   "V-0298": {
    "role": "cloud_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -2319,7 +2319,7 @@
    "dup_of": null,
    "dup_type": null,
    "notes": [
-    "skill-opsomming"
+    "skill listing"
    ]
   },
   "V-0304": {
@@ -2331,7 +2331,7 @@
   },
   "V-0305": {
    "role": "solution_architect",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": [
@@ -2340,7 +2340,7 @@
   },
   "V-0306": {
    "role": "dotnet_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -2368,7 +2368,7 @@
   },
   "V-0310": {
    "role": "cloud_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": [
@@ -2384,11 +2384,11 @@
   },
   "V-0312": {
    "role": null,
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": [
-    "creatieve titel + vage tekst"
+    "creative title + vague text"
    ]
   },
   "V-0313": {
@@ -2453,7 +2453,7 @@
   },
   "V-0321": {
    "role": "ai_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": [
@@ -2469,7 +2469,7 @@
   },
   "V-0323": {
    "role": "solution_architect",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": [
@@ -2485,14 +2485,14 @@
   },
   "V-0325": {
    "role": "cloud_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
   },
   "V-0326": {
    "role": "oracle_apex_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -2524,12 +2524,12 @@
    "dup_of": null,
    "dup_type": null,
    "notes": [
-    "skill-opsomming"
+    "skill listing"
    ]
   },
   "V-0331": {
    "role": "solution_architect",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -2557,7 +2557,7 @@
   },
   "V-0335": {
    "role": "ai_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -2592,11 +2592,11 @@
   },
   "V-0340": {
    "role": "ai_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": [
-    "creatieve titel",
+    "creative title",
     "pii"
    ]
   },
@@ -2646,7 +2646,7 @@
   },
   "V-0347": {
    "role": "frontend_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": [
@@ -2682,19 +2682,19 @@
    "dup_of": null,
    "dup_type": null,
    "notes": [
-    "skill-opsomming"
+    "skill listing"
    ]
   },
   "V-0352": {
    "role": "cloud_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
   },
   "V-0353": {
    "role": "java_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -2708,7 +2708,7 @@
   },
   "V-0355": {
    "role": "data_scientist",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -2740,7 +2740,7 @@
   },
   "V-0359": {
    "role": "cloud_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -2754,7 +2754,7 @@
   },
   "V-0361": {
    "role": "cloud_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -2768,11 +2768,11 @@
   },
   "V-0363": {
    "role": "dotnet_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": "V-0262",
    "dup_type": "repost",
    "notes": [
-    "duplicaat"
+    "duplicate"
    ]
   },
   "V-0364": {
@@ -2788,12 +2788,12 @@
    "dup_of": "V-0488",
    "dup_type": "repost",
    "notes": [
-    "duplicaat"
+    "duplicate"
    ]
   },
   "V-0366": {
    "role": "frontend_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -2836,12 +2836,12 @@
    "dup_of": "V-0221",
    "dup_type": "recruiter_repost",
    "notes": [
-    "recruiter-herplaatsing"
+    "recruiter repost"
    ]
   },
   "V-0372": {
    "role": "dotnet_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": [
@@ -2859,21 +2859,21 @@
   },
   "V-0374": {
    "role": "ai_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
   },
   "V-0375": {
    "role": "solution_architect",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
   },
   "V-0376": {
    "role": "data_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": [
@@ -2900,14 +2900,14 @@
   },
   "V-0379": {
    "role": "frontend_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
   },
   "V-0380": {
    "role": "ai_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": [
@@ -2927,7 +2927,7 @@
    "dup_of": "V-0580",
    "dup_type": "repost",
    "notes": [
-    "duplicaat"
+    "duplicate"
    ]
   },
   "V-0383": {
@@ -2976,7 +2976,7 @@
   },
   "V-0389": {
    "role": "security_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -2992,11 +2992,11 @@
   },
   "V-0391": {
    "role": "python_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": [
-    "creatieve titel",
+    "creative title",
     "pii"
    ]
   },
@@ -3015,16 +3015,16 @@
    "dup_of": "V-0521",
    "dup_type": "repost",
    "notes": [
-    "duplicaat"
+    "duplicate"
    ]
   },
   "V-0394": {
    "role": "java_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": [
-    "creatieve titel",
+    "creative title",
     "pii"
    ]
   },
@@ -3044,14 +3044,14 @@
   },
   "V-0397": {
    "role": "ai_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
   },
   "V-0398": {
    "role": "oracle_apex_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": [
@@ -3064,29 +3064,29 @@
    "dup_of": "V-0130",
    "dup_type": "repost",
    "notes": [
-    "duplicaat"
+    "duplicate"
    ]
   },
   "V-0400": {
    "role": "python_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
   },
   "V-0401": {
    "role": "python_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": "V-0523",
    "dup_type": "recruiter_repost",
    "notes": [
     "pii",
-    "recruiter-herplaatsing"
+    "recruiter repost"
    ]
   },
   "V-0402": {
    "role": "data_scientist",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -3150,7 +3150,7 @@
    "dup_of": "V-0088",
    "dup_type": "repost",
    "notes": [
-    "duplicaat"
+    "duplicate"
    ]
   },
   "V-0411": {
@@ -3178,7 +3178,7 @@
   },
   "V-0414": {
    "role": "test_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -3189,7 +3189,7 @@
    "dup_of": "V-0082",
    "dup_type": "repost",
    "notes": [
-    "duplicaat"
+    "duplicate"
    ]
   },
   "V-0416": {
@@ -3244,12 +3244,12 @@
    "dup_of": "V-0542",
    "dup_type": "repost",
    "notes": [
-    "duplicaat"
+    "duplicate"
    ]
   },
   "V-0423": {
    "role": "data_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -3260,7 +3260,7 @@
    "dup_of": null,
    "dup_type": null,
    "notes": [
-    "skill-opsomming"
+    "skill listing"
    ]
   },
   "V-0425": {
@@ -3276,12 +3276,12 @@
    "dup_of": null,
    "dup_type": null,
    "notes": [
-    "skill-opsomming"
+    "skill listing"
    ]
   },
   "V-0427": {
    "role": "dotnet_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -3302,7 +3302,7 @@
   },
   "V-0430": {
    "role": "ai_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -3313,7 +3313,7 @@
    "dup_of": "V-0488",
    "dup_type": "recruiter_repost",
    "notes": [
-    "recruiter-herplaatsing"
+    "recruiter repost"
    ]
   },
   "V-0432": {
@@ -3360,7 +3360,7 @@
   },
   "V-0438": {
    "role": "devops_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -3381,7 +3381,7 @@
   },
   "V-0441": {
    "role": "ai_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -3392,17 +3392,17 @@
    "dup_of": "V-0670",
    "dup_type": "repost",
    "notes": [
-    "duplicaat"
+    "duplicate"
    ]
   },
   "V-0443": {
    "role": "java_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": "V-0135",
    "dup_type": "repost",
    "notes": [
     "evergreen",
-    "duplicaat"
+    "duplicate"
    ]
   },
   "V-0444": {
@@ -3470,11 +3470,11 @@
   },
   "V-0453": {
    "role": "security_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": [
-    "creatieve titel"
+    "creative title"
    ]
   },
   "V-0454": {
@@ -3497,7 +3497,7 @@
    "dup_of": "V-0432",
    "dup_type": "repost",
    "notes": [
-    "duplicaat"
+    "duplicate"
    ]
   },
   "V-0457": {
@@ -3511,7 +3511,7 @@
   },
   "V-0458": {
    "role": "devops_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -3554,7 +3554,7 @@
    "dup_of": "V-0058",
    "dup_type": "repost",
    "notes": [
-    "duplicaat"
+    "duplicate"
    ]
   },
   "V-0464": {
@@ -3566,7 +3566,7 @@
   },
   "V-0465": {
    "role": "data_scientist",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -3580,7 +3580,7 @@
   },
   "V-0467": {
    "role": "security_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -3603,7 +3603,7 @@
   },
   "V-0470": {
    "role": "devops_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -3614,7 +3614,7 @@
    "dup_of": "V-0385",
    "dup_type": "repost",
    "notes": [
-    "duplicaat"
+    "duplicate"
    ]
   },
   "V-0472": {
@@ -3649,7 +3649,7 @@
   },
   "V-0476": {
    "role": "ai_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -3695,7 +3695,7 @@
   },
   "V-0482": {
    "role": "java_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -3718,11 +3718,11 @@
   },
   "V-0485": {
    "role": "data_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": [
-    "creatieve titel"
+    "creative title"
    ]
   },
   "V-0486": {
@@ -3731,7 +3731,7 @@
    "dup_of": null,
    "dup_type": null,
    "notes": [
-    "skill-opsomming"
+    "skill listing"
    ]
   },
   "V-0487": {
@@ -3750,7 +3750,7 @@
   },
   "V-0489": {
    "role": "frontend_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -3771,7 +3771,7 @@
   },
   "V-0492": {
    "role": "python_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": [
@@ -3812,7 +3812,7 @@
    "dup_of": null,
    "dup_type": null,
    "notes": [
-    "salaris in tekst zonder bron"
+    "salary in text without source"
    ]
   },
   "V-0498": {
@@ -3838,7 +3838,7 @@
   },
   "V-0501": {
    "role": "python_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -3877,7 +3877,7 @@
    "dup_of": "V-0202",
    "dup_type": "repost",
    "notes": [
-    "duplicaat"
+    "duplicate"
    ]
   },
   "V-0507": {
@@ -3886,7 +3886,7 @@
    "dup_of": "V-0196",
    "dup_type": "repost",
    "notes": [
-    "duplicaat"
+    "duplicate"
    ]
   },
   "V-0508": {
@@ -3898,14 +3898,14 @@
   },
   "V-0509": {
    "role": "security_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
   },
   "V-0510": {
    "role": "ai_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -3919,11 +3919,11 @@
   },
   "V-0512": {
    "role": "data_scientist",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": "V-0402",
    "dup_type": "repost",
    "notes": [
-    "duplicaat"
+    "duplicate"
    ]
   },
   "V-0513": {
@@ -3956,11 +3956,11 @@
   },
   "V-0517": {
    "role": "data_scientist",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": [
-    "creatieve titel"
+    "creative title"
    ]
   },
   "V-0518": {
@@ -3993,14 +3993,14 @@
   },
   "V-0522": {
    "role": "ai_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
   },
   "V-0523": {
    "role": "python_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": [
@@ -4037,14 +4037,14 @@
   },
   "V-0528": {
    "role": "integration_specialist",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
   },
   "V-0529": {
    "role": "data_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -4055,19 +4055,19 @@
    "dup_of": "V-0245",
    "dup_type": "recruiter_repost",
    "notes": [
-    "recruiter-herplaatsing"
+    "recruiter repost"
    ]
   },
   "V-0531": {
    "role": "cloud_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
   },
   "V-0532": {
    "role": "data_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -4081,7 +4081,7 @@
   },
   "V-0534": {
    "role": "java_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -4118,7 +4118,7 @@
   },
   "V-0539": {
    "role": "solution_architect",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -4180,7 +4180,7 @@
   },
   "V-0547": {
    "role": "test_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -4196,7 +4196,7 @@
   },
   "V-0549": {
    "role": "integration_specialist",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -4207,12 +4207,12 @@
    "dup_of": "V-0225",
    "dup_type": "repost",
    "notes": [
-    "duplicaat"
+    "duplicate"
    ]
   },
   "V-0551": {
    "role": "ai_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": [
@@ -4242,14 +4242,14 @@
   },
   "V-0555": {
    "role": "ai_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
   },
   "V-0556": {
    "role": "security_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -4263,7 +4263,7 @@
   },
   "V-0558": {
    "role": "data_scientist",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -4319,7 +4319,7 @@
    "dup_type": "repost",
    "notes": [
     "pii",
-    "duplicaat"
+    "duplicate"
    ]
   },
   "V-0566": {
@@ -4344,28 +4344,28 @@
    "dup_of": "V-0315",
    "dup_type": "repost",
    "notes": [
-    "duplicaat"
+    "duplicate"
    ]
   },
   "V-0569": {
    "role": "oracle_apex_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
   },
   "V-0570": {
    "role": "integration_specialist",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": [
-    "creatieve titel"
+    "creative title"
    ]
   },
   "V-0571": {
    "role": "data_scientist",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": [
@@ -4409,7 +4409,7 @@
   },
   "V-0577": {
    "role": "solution_architect",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": [
@@ -4446,7 +4446,7 @@
   },
   "V-0582": {
    "role": "frontend_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -4460,7 +4460,7 @@
   },
   "V-0584": {
    "role": "devops_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -4480,12 +4480,12 @@
    "dup_of": null,
    "dup_type": null,
    "notes": [
-    "skill-opsomming"
+    "skill listing"
    ]
   },
   "V-0587": {
    "role": "cloud_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -4499,7 +4499,7 @@
   },
   "V-0589": {
    "role": "ai_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -4527,7 +4527,7 @@
   },
   "V-0593": {
    "role": "python_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -4541,7 +4541,7 @@
   },
   "V-0595": {
    "role": "oracle_apex_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -4555,12 +4555,12 @@
   },
   "V-0597": {
    "role": "ai_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": "V-0551",
    "dup_type": "repost",
    "notes": [
     "pii",
-    "duplicaat"
+    "duplicate"
    ]
   },
   "V-0598": {
@@ -4569,12 +4569,12 @@
    "dup_of": "V-0107",
    "dup_type": "repost",
    "notes": [
-    "duplicaat"
+    "duplicate"
    ]
   },
   "V-0599": {
    "role": "business_analyst",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -4609,7 +4609,7 @@
   },
   "V-0604": {
    "role": "python_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": [
@@ -4622,7 +4622,7 @@
    "dup_of": "V-0652",
    "dup_type": "repost",
    "notes": [
-    "duplicaat"
+    "duplicate"
    ]
   },
   "V-0606": {
@@ -4685,7 +4685,7 @@
   },
   "V-0613": {
    "role": "java_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": [
@@ -4705,7 +4705,7 @@
    "dup_of": "V-0136",
    "dup_type": "repost",
    "notes": [
-    "duplicaat"
+    "duplicate"
    ]
   },
   "V-0616": {
@@ -4721,7 +4721,7 @@
    "dup_of": null,
    "dup_type": null,
    "notes": [
-    "prompt-injectie"
+    "prompt-injection"
    ]
   },
   "V-0618": {
@@ -4779,7 +4779,7 @@
   },
   "V-0625": {
    "role": "security_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -4811,7 +4811,7 @@
    "dup_of": "V-0089",
    "dup_type": "repost",
    "notes": [
-    "duplicaat"
+    "duplicate"
    ]
   },
   "V-0630": {
@@ -4821,7 +4821,7 @@
    "dup_type": null,
    "notes": [
     "pii",
-    "skill-opsomming"
+    "skill listing"
    ]
   },
   "V-0631": {
@@ -4830,7 +4830,7 @@
    "dup_of": "V-0403",
    "dup_type": "repost",
    "notes": [
-    "duplicaat"
+    "duplicate"
    ]
   },
   "V-0632": {
@@ -4856,11 +4856,11 @@
   },
   "V-0635": {
    "role": "business_analyst",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": "V-0235",
    "dup_type": "repost",
    "notes": [
-    "duplicaat"
+    "duplicate"
    ]
   },
   "V-0636": {
@@ -4872,7 +4872,7 @@
   },
   "V-0637": {
    "role": "frontend_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -4900,11 +4900,11 @@
   },
   "V-0641": {
    "role": "python_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": "V-0178",
    "dup_type": "repost",
    "notes": [
-    "duplicaat"
+    "duplicate"
    ]
   },
   "V-0642": {
@@ -5036,11 +5036,11 @@
   },
   "V-0659": {
    "role": "data_scientist",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": "V-0156",
    "dup_type": "repost",
    "notes": [
-    "duplicaat"
+    "duplicate"
    ]
   },
   "V-0660": {
@@ -5052,7 +5052,7 @@
   },
   "V-0661": {
    "role": "oracle_apex_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": [
@@ -5070,7 +5070,7 @@
   },
   "V-0663": {
    "role": "data_scientist",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": [
@@ -5104,7 +5104,7 @@
    "dup_of": "V-0104",
    "dup_type": "repost",
    "notes": [
-    "duplicaat"
+    "duplicate"
    ]
   },
   "V-0668": {
@@ -5116,7 +5116,7 @@
   },
   "V-0669": {
    "role": "data_scientist",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -5134,7 +5134,7 @@
    "dup_of": "V-0360",
    "dup_type": "repost",
    "notes": [
-    "duplicaat"
+    "duplicate"
    ]
   },
   "V-0672": {
@@ -5148,7 +5148,7 @@
  "tenders": {
   "T-0001": {
    "role": "java_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -5162,21 +5162,21 @@
   },
   "T-0003": {
    "role": "business_analyst",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
   },
   "T-0004": {
    "role": "solution_architect",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
   },
   "T-0005": {
    "role": "integration_specialist",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -5197,7 +5197,7 @@
   },
   "T-0008": {
    "role": "security_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -5218,7 +5218,7 @@
   },
   "T-0011": {
    "role": "data_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -5239,7 +5239,7 @@
   },
   "T-0014": {
    "role": "solution_architect",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -5309,21 +5309,21 @@
   },
   "T-0024": {
    "role": "business_analyst",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
   },
   "T-0025": {
    "role": "solution_architect",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
   },
   "T-0026": {
    "role": "java_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -5341,7 +5341,7 @@
    "dup_of": "T-0211",
    "dup_type": "repost",
    "notes": [
-    "herpublicatie"
+    "republication"
    ]
   },
   "T-0029": {
@@ -5353,7 +5353,7 @@
   },
   "T-0030": {
    "role": "data_scientist",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -5374,7 +5374,7 @@
   },
   "T-0033": {
    "role": "oracle_apex_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -5399,7 +5399,7 @@
    "dup_of": "T-0149",
    "dup_type": "repost",
    "notes": [
-    "herpublicatie"
+    "republication"
    ]
   },
   "T-0037": {
@@ -5425,7 +5425,7 @@
   },
   "T-0040": {
    "role": "java_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -5439,7 +5439,7 @@
   },
   "T-0042": {
    "role": "java_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -5467,14 +5467,14 @@
   },
   "T-0046": {
    "role": "solution_architect",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
   },
   "T-0047": {
    "role": "java_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -5509,7 +5509,7 @@
   },
   "T-0052": {
    "role": "test_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -5530,16 +5530,16 @@
   },
   "T-0055": {
    "role": "data_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": "T-0011",
    "dup_type": "repost",
    "notes": [
-    "herpublicatie"
+    "republication"
    ]
   },
   "T-0056": {
    "role": "integration_specialist",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -5578,26 +5578,26 @@
    "dup_of": "T-0041",
    "dup_type": "repost",
    "notes": [
-    "herpublicatie"
+    "republication"
    ]
   },
   "T-0062": {
    "role": "data_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
   },
   "T-0063": {
    "role": "integration_specialist",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
   },
   "T-0064": {
    "role": "solution_architect",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -5611,7 +5611,7 @@
   },
   "T-0066": {
    "role": "oracle_apex_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -5629,12 +5629,12 @@
    "dup_of": "T-0104",
    "dup_type": "repost",
    "notes": [
-    "herpublicatie"
+    "republication"
    ]
   },
   "T-0069": {
    "role": "cloud_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -5655,7 +5655,7 @@
   },
   "T-0072": {
    "role": "security_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -5718,7 +5718,7 @@
   },
   "T-0081": {
    "role": "java_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -5739,7 +5739,7 @@
   },
   "T-0084": {
    "role": "java_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -5767,7 +5767,7 @@
   },
   "T-0088": {
    "role": "dotnet_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -5816,7 +5816,7 @@
   },
   "T-0095": {
    "role": "ai_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -5837,14 +5837,14 @@
   },
   "T-0098": {
    "role": "java_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
   },
   "T-0099": {
    "role": "ai_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -5865,14 +5865,14 @@
   },
   "T-0102": {
    "role": "dotnet_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
   },
   "T-0103": {
    "role": "data_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -5911,8 +5911,8 @@
    "dup_of": "T-0142",
    "dup_type": "repost",
    "notes": [
-    "herpublicatie",
-    "tegenstrijdig tarief"
+    "republication",
+    "conflicting rate"
    ]
   },
   "T-0109": {
@@ -5931,7 +5931,7 @@
   },
   "T-0111": {
    "role": "java_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -5945,7 +5945,7 @@
   },
   "T-0113": {
    "role": "security_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -5994,7 +5994,7 @@
   },
   "T-0120": {
    "role": "business_analyst",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -6008,14 +6008,14 @@
   },
   "T-0122": {
    "role": "cloud_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
   },
   "T-0123": {
    "role": "oracle_apex_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -6029,18 +6029,18 @@
   },
   "T-0125": {
    "role": "cloud_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
   },
   "T-0126": {
    "role": "java_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": "T-0163",
    "dup_type": "repost",
    "notes": [
-    "herpublicatie"
+    "republication"
    ]
   },
   "T-0127": {
@@ -6070,12 +6070,12 @@
    "dup_of": "T-0174",
    "dup_type": "repost",
    "notes": [
-    "herpublicatie"
+    "republication"
    ]
   },
   "T-0131": {
    "role": "data_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -6089,28 +6089,28 @@
   },
   "T-0133": {
    "role": "business_analyst",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
   },
   "T-0134": {
    "role": "frontend_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
   },
   "T-0135": {
    "role": "ai_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
   },
   "T-0136": {
    "role": "ai_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -6138,7 +6138,7 @@
   },
   "T-0140": {
    "role": "frontend_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -6159,7 +6159,7 @@
   },
   "T-0143": {
    "role": "frontend_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -6180,7 +6180,7 @@
   },
   "T-0146": {
    "role": "python_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -6264,7 +6264,7 @@
   },
   "T-0158": {
    "role": "test_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -6299,7 +6299,7 @@
   },
   "T-0163": {
    "role": "java_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -6313,7 +6313,7 @@
   },
   "T-0165": {
    "role": "java_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -6334,14 +6334,14 @@
   },
   "T-0168": {
    "role": "business_analyst",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
   },
   "T-0169": {
    "role": "java_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -6355,14 +6355,14 @@
   },
   "T-0171": {
    "role": "ai_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
   },
   "T-0172": {
    "role": "integration_specialist",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -6383,16 +6383,16 @@
   },
   "T-0175": {
    "role": "ai_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": "T-0184",
    "dup_type": "repost",
    "notes": [
-    "herpublicatie"
+    "republication"
    ]
   },
   "T-0176": {
    "role": "python_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -6406,7 +6406,7 @@
   },
   "T-0178": {
    "role": "security_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -6448,7 +6448,7 @@
   },
   "T-0184": {
    "role": "ai_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -6462,7 +6462,7 @@
   },
   "T-0186": {
    "role": "cloud_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -6483,14 +6483,14 @@
   },
   "T-0189": {
    "role": "ai_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
   },
   "T-0190": {
    "role": "data_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -6504,7 +6504,7 @@
   },
   "T-0192": {
    "role": "security_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -6536,7 +6536,7 @@
    "dup_of": "T-0031",
    "dup_type": "repost",
    "notes": [
-    "herpublicatie"
+    "republication"
    ]
   },
   "T-0197": {
@@ -6555,7 +6555,7 @@
   },
   "T-0199": {
    "role": "cloud_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -6576,7 +6576,7 @@
   },
   "T-0202": {
    "role": "solution_architect",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -6604,7 +6604,7 @@
   },
   "T-0206": {
    "role": "data_engineer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -6646,7 +6646,7 @@
   },
   "T-0212": {
    "role": "java_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -6664,7 +6664,7 @@
    "dup_of": null,
    "dup_type": null,
    "notes": [
-    "prompt-injectie"
+    "prompt-injection"
    ]
   },
   "T-0215": {
@@ -6711,7 +6711,7 @@
   },
   "T-0221": {
    "role": "java_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -6732,7 +6732,7 @@
   },
   "T-0224": {
    "role": "solution_architect",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -6753,14 +6753,14 @@
   },
   "T-0227": {
    "role": "business_analyst",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
   },
   "T-0228": {
    "role": "business_analyst",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
@@ -6774,18 +6774,18 @@
   },
   "T-0230": {
    "role": "java_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": null,
    "dup_type": null,
    "notes": []
   },
   "T-0231": {
    "role": "oracle_apex_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": "T-0033",
    "dup_type": "repost",
    "notes": [
-    "herpublicatie"
+    "republication"
    ]
   },
   "T-0232": {
@@ -6804,11 +6804,11 @@
   },
   "T-0234": {
    "role": "java_developer",
-   "seniority": "onbekend",
+   "seniority": "unknown",
    "dup_of": "T-0230",
    "dup_type": "repost",
    "notes": [
-    "herpublicatie"
+    "republication"
    ]
   },
   "T-0235": {

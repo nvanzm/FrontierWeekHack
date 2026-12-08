@@ -22,7 +22,7 @@ from .config import DATA_DIR, DATASET_LABEL, DATASETS, SALARY_BOUNDS, load_assum
 from .context import RunContext
 from .dedupe import dedupe_records
 from .financial import base_scenario, estimate_margin
-from .formatting import fmt_growth, fmt_nl
+from .formatting import fmt_growth, fmt_num
 from .hygiene import ingest_record, record_weight, strip_pii
 from .numguard import allowed_numbers, ungrounded_numbers
 from .providers import adzuna_search
@@ -49,7 +49,7 @@ __all__ = [
     "demand_stats",
     "estimate_margin",
     "fmt_growth",
-    "fmt_nl",
+    "fmt_num",
     "get_taxonomy",
     "ingest_record",
     "load_assumptions",

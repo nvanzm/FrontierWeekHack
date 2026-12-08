@@ -9,7 +9,7 @@ from .config import ALLOWED_ACTIONS, DATASET_LABEL, DATASETS, flatten_assumption
 from .context import RunContext
 from .dedupe import dedupe_records
 from .financial import financial_for_role
-from .formatting import fmt_nl
+from .formatting import fmt_num
 from .numguard import (
     allowed_numbers,
     global_allowed_numbers,
@@ -20,13 +20,26 @@ from .shapes import as_list, finite_number
 from .stats import build_claims, demand_stats
 from .telemetry import set_attrs, span
 
-_DIRECTIVE_RX = re.compile(r"\b(werf|werven|schoon\w*|bijscholen|aannemen|aan te nemen|neem\s+\w+\s+aan)\b", re.I)
+# Text that tells the reader to hire or upskill. The Dutch terms are kept on purpose (a model may still answer in
+# Dutch, and the check must not be bypassed that way); the English terms are the primary ones.
+_DIRECTIVE_RX = re.compile(
+    r"\b(hires?|hired|hiring|recruit\w*|upskill\w*|reskill\w*|retrain\w*"
+    r"|werf|werven|schoon\w*|bijscholen|aannemen|aan te nemen|neem\s+\w+\s+aan)\b",
+    re.I,
+)
 
 
-_DOWN_RX = re.compile(r"\b(daal\w*|daling|afname|afnemen|krimp\w*)\b", re.I)
+# Direction words (English first; the Dutch words are kept so a Dutch answer is still checked).
+_DOWN_RX = re.compile(
+    r"\b(fell|fall|falls|falling|fallen|declin\w*|decreas\w*|drop|drops|dropped|dropping|shrink\w*|shrunk"
+    r"|daal\w*|daling|afname|afnemen|krimp\w*)\b",
+    re.I,
+)
 
 
-_UP_RX = re.compile(r"\b(steeg|stegen|stijg\w*|stijging|toename|toegenomen)\b", re.I)
+_UP_RX = re.compile(
+    r"\b(rose|rise|rises|rising|risen|increas\w*|steeg|stegen|stijg\w*|stijging|toename|toegenomen)\b", re.I
+)
 
 
 class SourceRegistry:
@@ -102,43 +115,43 @@ def validate_layer1(ctx: RunContext, claims: list[dict], statements: list[dict] 
         for i, c in enumerate(claims):
             checks["claims_checked"] += 1
             if not isinstance(c, dict):
-                add("claim_invalid", "error", f"Claim #{i + 1} is geen claim-object.")
+                add("claim_invalid", "error", f"Claim #{i + 1} is not a claim object.")
                 continue
             cid = c.get("claim_id", "?")
             if not isinstance(cid, str):
-                add("claim_invalid", "error", f"Claim #{i + 1} heeft geen geldig claim-ID.")
+                add("claim_invalid", "error", f"Claim #{i + 1} has no valid claim ID.")
                 continue
             claim_index[cid] = c
             if c.get("dataset") not in ("vacancies", "tenders", "financial"):
                 add(
                     "mixed_datasets",
                     "error",
-                    f"Claim {cid} combineert of mist een dataset; vacatures en inhuuropdrachten moeten apart blijven.",
+                    f"Claim {cid} combines or lacks a dataset; vacancies and tenders must stay separate.",
                     claim_id=cid,
                 )
                 continue
             sources = as_list(c.get("source_ids"))
             if not sources:
-                add("claim_no_source", "error", f"Claim {cid} heeft geen bron-ID.", claim_id=cid)
+                add("claim_no_source", "error", f"Claim {cid} has no source ID.", claim_id=cid)
                 continue
             missing = [s for s in sources if not registry.exists(s)]
             if missing:
                 add(
                     "unknown_source",
                     "error",
-                    f"Claim {cid} verwijst naar onbekende bron(nen): {missing}.",
+                    f"Claim {cid} refers to unknown source(s): {missing}.",
                     claim_id=cid,
                 )
                 continue
             exp = expected.get(cid)
             if exp is None:
-                add("claim_unknown", "error", f"Claim {cid} is niet reproduceerbaar met de tools.", claim_id=cid)
+                add("claim_unknown", "error", f"Claim {cid} cannot be reproduced with the tools.", claim_id=cid)
                 continue
             if not same_value(c.get("value"), exp.get("value")):
                 add(
                     "claim_value_mismatch",
                     "error",
-                    f"Claim {cid}: waarde {c.get('value')} wijkt af van herberekening {exp.get('value')} "
+                    f"Claim {cid}: value {c.get('value')} differs from the re-computation {exp.get('value')} "
                     f"({exp['derived_by']['tool']}).",
                     claim_id=cid,
                     expected=exp.get("value"),
@@ -146,11 +159,11 @@ def validate_layer1(ctx: RunContext, claims: list[dict], statements: list[dict] 
                 )
                 continue
             fin_label = c.get("label")
-            if c["dataset"] == "financial" and not (isinstance(fin_label, str) and "indicatief" in fin_label):
+            if c["dataset"] == "financial" and not (isinstance(fin_label, str) and "indicative" in fin_label):
                 add(
                     "financial_label_missing",
                     "error",
-                    f"Financiële claim {cid} mist het label 'indicatief'.",
+                    f"Financial claim {cid} lacks the label 'indicative'.",
                     claim_id=cid,
                 )
                 continue
@@ -162,7 +175,7 @@ def validate_layer1(ctx: RunContext, claims: list[dict], statements: list[dict] 
                     add(
                         "sample_too_small",
                         "error",
-                        f"Claim {cid} toont een trend onder de minimale steekproef ({n_min}).",
+                        f"Claim {cid} shows a trend below the minimum sample ({n_min}).",
                         claim_id=cid,
                     )
                     continue
@@ -170,36 +183,36 @@ def validate_layer1(ctx: RunContext, claims: list[dict], statements: list[dict] 
 
         allowed_global = global_allowed_numbers(ctx)
         for i, st in enumerate(statements):
-            label = f"Interpretatie {i + 1}"
+            label = f"Interpretation {i + 1}"
             if not isinstance(st, dict):
                 add(
                     "statement_invalid",
                     "error",
-                    f"{label} is geen object met tekst en claim-verwijzingen.",
+                    f"{label} is not an object with text and claim references.",
                     statement=i,
                 )
                 continue
             refs = as_list(st.get("claim_refs"))
             if not refs:
-                add("statement_no_source", "error", f"{label} verwijst naar geen enkele claim.", statement=i)
+                add("statement_no_source", "error", f"{label} refers to no claim at all.", statement=i)
                 continue
             unknown = [r for r in refs if not isinstance(r, str) or r not in claim_index]
             if unknown:
                 add(
                     "statement_unknown_claim",
                     "error",
-                    f"{label} verwijst naar onbekende claim(s) {unknown}.",
+                    f"{label} refers to unknown claim(s) {unknown}.",
                     statement=i,
                 )
                 continue
             if has_unsafe_markup(st.get("text", "")):
-                add("unsafe_markup", "error", f"{label} bevat een link, afbeelding of HTML.", statement=i)
+                add("unsafe_markup", "error", f"{label} contains a link, image or HTML.", statement=i)
                 continue
             bad = ungrounded_numbers(
                 st.get("text", ""), allowed_numbers([claim_index[r] for r in refs]), contextual=allowed_global
             )
             if bad:
-                add("ungrounded_number", "error", f"{label} bevat getallen zonder bron: {bad}.", statement=i)
+                add("ungrounded_number", "error", f"{label} contains numbers without a source: {bad}.", statement=i)
                 continue
             checks["statements_valid"] += 1
 
@@ -208,29 +221,29 @@ def validate_layer1(ctx: RunContext, claims: list[dict], statements: list[dict] 
             unique, _, conflicts = ctx.unique(kind)
             residual = dedupe_records(unique, float(an["dedupe_title_similarity"]), int(an["dedupe_max_days"]))[1]
             if residual:
-                add("residual_duplicates", "error", f"{len(residual)} duplicaten over na ontdubbeling ({dl}).")
+                add("residual_duplicates", "error", f"{len(residual)} duplicates left after de-duplication ({dl}).")
             if conflicts:
                 add(
                     "data_conflict",
                     "warning",
-                    f"{len(conflicts)} tegenstrijdige duplicaten in {dl} ({', '.join(c['field'] for c in conflicts)}); "
-                    "het oudste record is aangehouden.",
+                    f"{len(conflicts)} conflicting duplicates in {dl} ({', '.join(c['field'] for c in conflicts)}); "
+                    "the oldest record was kept.",
                     ids=[c["id"] for c in conflicts],
                 )
             if st["n_included"] and st["n_unclassified"] / st["n_included"] > 0.05:
                 add(
                     "low_classification_coverage",
                     "warning",
-                    f"{st['n_unclassified']} van {st['n_included']} {dl} niet geclassificeerd.",
+                    f"{st['n_unclassified']} of {st['n_included']} {dl} not classified.",
                 )
             if st["n_included"] == 0 and ctx.store[kind]:
-                add("no_usable_data", "warning", f"Geen bruikbare {dl} na filtering.")
+                add("no_usable_data", "warning", f"No usable {dl} after filtering.")
             insufficient = []
             for r in st["roles"]:
                 depth = research_depth(ctx, kind, r["role_id"])
                 more_available = not depth["exhausted"] and depth["pages"] < int(an["max_pages"])
                 if more_available:
-                    # Too small a sample, or incomplete coverage: the vraag-index compares roles and is only
+                    # Too small a sample, or incomplete coverage: the demand index compares roles and is only
                     # fair when every role is fully retrieved (or retrieved up to the page limit).
                     small = r["n_eff"] < n_min
                     needs.append(
@@ -242,19 +255,19 @@ def validate_layer1(ctx: RunContext, claims: list[dict], statements: list[dict] 
                             "n_eff": r["n_eff"],
                             "priority": 1 if small else 2,
                             "reason": (
-                                f"steekproef te klein (gewogen n={fmt_nl(r['n_eff'])} < {n_min})"
+                                f"sample too small (weighted n={fmt_num(r['n_eff'])} < {n_min})"
                                 if small
-                                else "dekking onvolledig: bron niet uitgeput, vraag-index anders onderschat"
+                                else "coverage incomplete: source not exhausted, demand index would otherwise be underestimated"
                             ),
                         }
                     )
                 elif r["n_eff"] < n_min and r["n"] > 0:
-                    insufficient.append(f"{r['label']} (n={fmt_nl(r['n_eff'])})")
+                    insufficient.append(f"{r['label']} (n={fmt_num(r['n_eff'])})")
             if insufficient:
                 add(
                     "insufficient_data",
                     "info",
-                    f"Onvoldoende data in {dl} (bron uitgeput of max. pagina's): " + ", ".join(insufficient) + ".",
+                    f"Insufficient data in {dl} (source exhausted or max. pages): " + ", ".join(insufficient) + ".",
                 )
             truncated = [
                 r["label"]
@@ -267,8 +280,8 @@ def validate_layer1(ctx: RunContext, claims: list[dict], statements: list[dict] 
                 add(
                     "truncated_retrieval",
                     "warning",
-                    f"Ophalen afgekapt na {an['max_pages']} pagina's voor "
-                    f"{', '.join(truncated)} ({dl}): vraag-index mogelijk onderschat.",
+                    f"Retrieval truncated after {an['max_pages']} pages for "
+                    f"{', '.join(truncated)} ({dl}): demand index possibly underestimated.",
                 )
 
         errors = [i for i in issues if i["severity"] == "error"]
@@ -317,7 +330,7 @@ def validate_advice(ctx: RunContext, advice: dict, claims: list[dict]) -> dict:
                 {
                     "code": "no_recommendations",
                     "severity": "error",
-                    "message": "Het antwoord bevat geen enkel advies.",
+                    "message": "The answer contains no recommendation at all.",
                     "recommendation": "-",
                 }
             )
@@ -327,7 +340,7 @@ def validate_advice(ctx: RunContext, advice: dict, claims: list[dict]) -> dict:
                     {
                         "code": "advice_invalid",
                         "severity": "error",
-                        "message": f"Advies #{n}: geen object met actie, tekst en claim-verwijzingen.",
+                        "message": f"Recommendation #{n}: not an object with action, text and claim references.",
                         "recommendation": f"#{n}",
                     }
                 )
@@ -339,46 +352,46 @@ def validate_advice(ctx: RunContext, advice: dict, claims: list[dict]) -> dict:
             sources = as_list(rec.get("source_ids"))
             text = rec.get("text")
             if action not in ALLOWED_ACTIONS:
-                problems.append(("invalid_action", f"actie '{action}' is niet toegestaan"))
+                problems.append(("invalid_action", f"action '{action}' is not allowed"))
             raw_text = text
             if not isinstance(text, str):
                 text = ""
-            if not text.strip() and action != "geen_advies":  # 'geen_advies' gets a default text in the report
-                problems.append(("advice_no_text", "geen tekst"))
+            if not text.strip() and action != "no_advice":  # 'no_advice' gets a default text in the report
+                problems.append(("advice_no_text", "no text"))
             elif len(text) > 600:
-                problems.append(("advice_too_long", "tekst is langer dan 600 tekens"))
+                problems.append(("advice_too_long", "text is longer than 600 characters"))
             if n > 10:
-                problems.append(("too_many_recommendations", "meer dan 10 adviezen; alleen de eerste 10 tellen"))
+                problems.append(("too_many_recommendations", "more than 10 recommendations; only the first 10 count"))
             if has_unsafe_markup(text):
-                problems.append(("unsafe_markup", "de tekst bevat een link, afbeelding of HTML"))
+                problems.append(("unsafe_markup", "the text contains a link, image or HTML"))
             if role is not None and not (isinstance(role, str) and role in ctx.taxonomy.roles):
-                problems.append(("unknown_role", f"role_id {role!r} staat niet in de taxonomie"))
+                problems.append(("unknown_role", f"role_id {role!r} is not in the taxonomy"))
             if to_role is not None and (
-                action != "schoon_bij" or not isinstance(to_role, str) or to_role not in ctx.taxonomy.roles
+                action != "upskill" or not isinstance(to_role, str) or to_role not in ctx.taxonomy.roles
             ):
                 problems.append(
                     (
                         "unknown_role",
-                        f"to_role_id {to_role!r} is alleen toegestaan bij 'schoon_bij' en moet in de taxonomie staan",
+                        f"to_role_id {to_role!r} is only allowed with 'upskill' and must be in the taxonomy",
                     )
                 )
             key = (action, role if isinstance(role, str) else None, to_role if isinstance(to_role, str) else None)
-            if action != "geen_advies" and key in seen_keys:  # only VALID ones register a key
-                problems.append(("duplicate_recommendation", "dubbel advies voor dezelfde actie en rol"))
-            if action in ("monitor", "geen_advies") and _DIRECTIVE_RX.search(text):
+            if action != "no_advice" and key in seen_keys:  # only VALID ones register a key
+                problems.append(("duplicate_recommendation", "duplicate recommendation for the same action and role"))
+            if action in ("monitor", "no_advice") and _DIRECTIVE_RX.search(text):
                 problems.append(
-                    ("action_text_mismatch", f"de tekst adviseert werven of bijscholen, maar de actie is '{action}'")
+                    ("action_text_mismatch", f"the text advises hiring or upskilling, but the action is '{action}'")
                 )
-            if action == "geen_advies" and not refs:
+            if action == "no_advice" and not refs:
                 # 'no advice' needs no source and no role, and may not contain any number either
                 if sources or role is not None:
-                    problems.append(("advice_invalid", "'geen_advies' zonder claims mag geen bronnen of rol hebben"))
+                    problems.append(("advice_invalid", "'no_advice' without claims may not have sources or a role"))
                 bad = ungrounded_numbers(raw_text, [], contextual=[])
                 if bad:
-                    problems.append(("ungrounded_number", f"getallen zonder bron: {bad}"))
+                    problems.append(("ungrounded_number", f"numbers without a source: {bad}"))
                 if problems:
                     issues.extend(
-                        {"code": code, "severity": "error", "message": f"Advies {rid}: {msg}.", "recommendation": rid}
+                        {"code": code, "severity": "error", "message": f"Recommendation {rid}: {msg}.", "recommendation": rid}
                         for code, msg in problems
                     )
                 else:
@@ -386,47 +399,47 @@ def validate_advice(ctx: RunContext, advice: dict, claims: list[dict]) -> dict:
                     seen_keys.add(key)
                 continue
             if not refs:
-                problems.append(("advice_no_claim", "geen claim-verwijzing"))
+                problems.append(("advice_no_claim", "no claim reference"))
             unknown = [r for r in refs if not isinstance(r, str) or r not in claim_index]
             if unknown:
-                problems.append(("advice_unknown_claim", f"onbekende of niet-gevalideerde claims {unknown}"))
+                problems.append(("advice_unknown_claim", f"unknown or unvalidated claims {unknown}"))
             if not sources:
-                problems.append(("advice_no_source", "geen bron-ID"))
+                problems.append(("advice_no_source", "no source ID"))
             bad_src = [s for s in sources if not registry.exists(s)]
             if bad_src:
-                problems.append(("unknown_source", f"onbekende bronnen {bad_src}"))
+                problems.append(("unknown_source", f"unknown sources {bad_src}"))
             ref_claims = [claim_index[r] for r in refs if isinstance(r, str) and r in claim_index]
             claim_sources = {s for c in ref_claims for s in as_list(c.get("source_ids")) if isinstance(s, str)}
             foreign = [s for s in sources if isinstance(s, str) and registry.exists(s) and s not in claim_sources]
             if foreign:
                 problems.append(
-                    ("source_not_from_claims", f"bronnen die niet bij de aangehaalde claims horen: {foreign[:3]}")
+                    ("source_not_from_claims", f"sources that do not belong to the cited claims: {foreign[:3]}")
                 )
             if isinstance(role, str) and ref_claims and role not in {c.get("subject") for c in ref_claims}:
-                problems.append(("role_not_in_claims", f"de aangehaalde claims gaan niet over {role}"))
+                problems.append(("role_not_in_claims", f"the cited claims are not about {role}"))
             bad_numbers = ungrounded_numbers(raw_text, allowed_numbers(ref_claims), contextual=allowed_global)
             if bad_numbers:
-                problems.append(("ungrounded_number", f"getallen zonder bron: {bad_numbers}"))
+                problems.append(("ungrounded_number", f"numbers without a source: {bad_numbers}"))
             growth_values = [
                 v
                 for c in ref_claims
                 if c.get("metric") == "growth_pct" and (v := finite_number(c.get("value"))) is not None
             ]
             if _DOWN_RX.search(text) and not any(v < 0 for v in growth_values):
-                problems.append(("direction_mismatch", "de tekst meldt een daling zonder dalende groeiclaim"))
+                problems.append(("direction_mismatch", "the text reports a decline without a declining growth claim"))
             if _UP_RX.search(text) and not any(v > 0 for v in growth_values):
-                problems.append(("direction_mismatch", "de tekst meldt een stijging zonder stijgende groeiclaim"))
+                problems.append(("direction_mismatch", "the text reports a rise without a rising growth claim"))
 
-            if action == "werf":
+            if action == "hire":
                 g = _growth_of(ref_claims, role)
                 if g is None or g < rules["growth_hire_pct"]:
                     problems.append(
                         (
                             "advice_not_supported",
-                            f"'werf' vereist een gevalideerde groeiclaim ≥ {rules['growth_hire_pct']}% voor {role}",
+                            f"'hire' requires a validated growth claim ≥ {rules['growth_hire_pct']}% for {role}",
                         )
                     )
-            if action == "schoon_bij":
+            if action == "upskill":
                 g_from, g_to = _growth_of(ref_claims, role), _growth_of(ref_claims, rec.get("to_role_id"))
                 if (
                     g_from is None
@@ -437,14 +450,14 @@ def validate_advice(ctx: RunContext, advice: dict, claims: list[dict]) -> dict:
                     problems.append(
                         (
                             "advice_not_supported",
-                            "'schoon_bij' vereist een dalende bronrol en een "
-                            "groeiende doelrol, beide met gevalideerde groeiclaims",
+                            "'upskill' requires a declining source role and a "
+                            "growing target role, both with validated growth claims",
                         )
                     )
             if problems:
                 for code, msg in problems:
                     issues.append(
-                        {"code": code, "severity": "error", "message": f"Advies {rid}: {msg}.", "recommendation": rid}
+                        {"code": code, "severity": "error", "message": f"Recommendation {rid}: {msg}.", "recommendation": rid}
                     )
             else:
                 valid.append(rec)
@@ -463,7 +476,7 @@ def validate_advice(ctx: RunContext, advice: dict, claims: list[dict]) -> dict:
                 {
                     "code": "unsafe_markup",
                     "severity": "error",
-                    "message": "Onderbouwing bevat een link, afbeelding of HTML.",
+                    "message": "The rationale contains a link, image or HTML.",
                     "recommendation": "rationale",
                 }
             )
@@ -472,7 +485,7 @@ def validate_advice(ctx: RunContext, advice: dict, claims: list[dict]) -> dict:
                 {
                     "code": "ungrounded_number",
                     "severity": "error",
-                    "message": f"Onderbouwing bevat getallen zonder bron: {bad_rationale}.",
+                    "message": f"The rationale contains numbers without a source: {bad_rationale}.",
                     "recommendation": "rationale",
                 }
             )

@@ -24,7 +24,7 @@ def as_bool(value) -> bool:
     """LLMs sometimes return "false" as a string, and bool("false") is True."""
     if isinstance(value, bool):
         return value
-    return str(value).strip().lower() in ("true", "1", "yes", "ja")
+    return str(value).strip().lower() in ("true", "1", "yes", "ja")  # "ja" (Dutch yes) kept as a harmless alias
 
 
 def as_text(value) -> str:

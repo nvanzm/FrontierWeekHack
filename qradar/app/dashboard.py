@@ -36,11 +36,11 @@ APPROVALS_PATH = APP_DIR / "approvals.jsonl"
 MEASUREMENTS_PATH = APP_DIR / "measurements.json"
 AGENT_ORDER = [("orchestrator", "Orchestrator"), ("research", "Market Research"), ("trend", "Trend Analysis"),
                ("financial", "Financial"), ("validation", "Validation"), ("strategy", "Strategy")]
-UNCERTAINTY_LABELS = {"laag": "laag", "middel": "middel", "hoog": "hoog (onvoldoende data)"}
+UNCERTAINTY_LABELS = {"low": "low", "medium": "medium", "high": "high (insufficient data)"}
 # Ordinal single-hue ramp (validated with the dataviz validator, --ordinal, light and dark surfaces)
 UNCERTAINTY_COLORS = {"light": ["#1757ac", "#257de0", "#84b9f3"], "dark": ["#9dc8f7", "#338ced", "#1b64be"]}
-ACTION_LABELS = {"werf": ("Werven", "blue"), "schoon_bij": ("Bijscholen", "violet"), "monitor": ("Monitoren", "gray"),
-                 "geen_advies": ("Geen advies", "gray")}
+ACTION_LABELS = {"hire": ("Hire", "blue"), "upskill": ("Upskill", "violet"), "monitor": ("Monitor", "gray"),
+                 "no_advice": ("No advice", "gray")}
 
 st.set_page_config(page_title="Q-Radar", page_icon="📡", layout="wide")
 
@@ -58,7 +58,7 @@ def init_tracing():
         exporter = telemetry.setup_tracing(azure=azure,
                                            connection_string=os.getenv("APPLICATIONINSIGHTS_CONNECTION_STRING"))
     except Exception as exc:  # e.g. Azure Monitor not reachable: keep the dashboard working locally
-        st.warning(f"Azure-tracing niet beschikbaar ({exc}); lokale trace gebruikt.")
+        st.warning(f"Azure tracing not available ({exc}); using local trace.")
         exporter = telemetry.setup_tracing(azure=False)
     return exporter, telemetry.tracing_mode()
 
@@ -96,7 +96,7 @@ def fmt_ci(row: dict) -> str:
     if not row.get("growth_ci95"):
         return "—"
     lo, hi = row["growth_ci95"]
-    return f"{T.fmt_nl(lo)}% tot {T.fmt_nl(hi)}%"
+    return f"{T.fmt_num(lo)}% to {T.fmt_num(hi)}%"
 
 
 exporter, tracing_mode = init_tracing()
@@ -109,46 +109,46 @@ tax = T.get_taxonomy()
 # =============================================================================
 
 with st.sidebar:
-    st.header("Onderzoek")
+    st.header("Research")
     backends = ["offline"] + (["foundry"] if A.PROJECT_CONNECTION_STRING else [])
     backend = st.radio("Agents", backends, index=len(backends) - 1, horizontal=True,
-                       help="foundry = echte agents in Microsoft Foundry; offline = dezelfde tools met regels "
-                            "i.p.v. LLM (geen Azure-kosten).")
-    data_mode = st.selectbox("Databron", ["mock", "cache", "live"],
-                             help="mock = synthetische testdata · cache = eerder opgehaalde API-data · "
-                                  "live = Adzuna-API (sleutels in .env nodig).")
+                       help="foundry = real agents in Microsoft Foundry; offline = the same tools with rules "
+                            "instead of an LLM (no Azure cost).")
+    data_mode = st.selectbox("Data source", ["mock", "cache", "live"],
+                             help="mock = synthetic test data · cache = previously fetched API data · "
+                                  "live = Adzuna API (keys needed in .env).")
     if data_mode == "live" and not (os.getenv("ADZUNA_APP_ID") and os.getenv("ADZUNA_APP_KEY")):
-        st.warning("Geen Adzuna-sleutels gevonden: Q-Radar valt terug op cache en daarna mock.")
-    question = st.text_input("Vraag aan de Strategy Agent (optioneel)",
-                             placeholder="Bijv. waar moeten we het komende halfjaar in investeren?")
-    inject = st.checkbox("Demo: bouw bewust een fout in",
-                         help="Zet in iteratie 0 een opgeblazen getal en een claim zonder bron in de trendclaims. "
-                              "De Validation Agent hoort beide te vangen.")
-    start = st.button("Start marktonderzoek", type="primary", width="stretch")
+        st.warning("No Adzuna keys found: Q-Radar falls back to cache and then mock.")
+    question = st.text_input("Question for the Strategy Agent (optional)",
+                             placeholder="E.g. where should we invest over the next six months?")
+    inject = st.checkbox("Demo: deliberately inject an error",
+                         help="In iteration 0, puts an inflated number and a claim without a source into the trend claims. "
+                              "The Validation Agent should catch both.")
+    start = st.button("Start market research", type="primary", width="stretch")
 
     st.divider()
-    st.header("Aannames")
-    st.caption("Indicatief, geen bewijs van commerciële haalbaarheid. Wijzigingen herberekenen de marges direct; "
-               "start een nieuwe run om ze te laten valideren.")
+    st.header("Assumptions")
+    st.caption("Indicative, no proof of commercial feasibility. Changes recalculate the margins immediately; "
+               "start a new run to have them validated.")
     g = base_assumptions["global"]
-    n_min = st.slider("Minimale datapunten voor een trend (N)", 10, 60, int(base_assumptions["analysis"]["min_trend_n"]))
-    overhead = st.slider("Overhead op salaris", 0.10, 0.60, float(g["overhead_pct"]), 0.01, format="%.2f")
-    utilisation = st.slider("Bezettingsgraad (basis)", 0.50, 0.95, float(g["utilisation"]), 0.01, format="%.2f")
-    rate_factor = st.slider("Tariefschaal (alle rollen)", 0.80, 1.20, 1.00, 0.01, format="%.2f")
-    recruiter_w = st.slider("Weging recruiter-vacatures", 0.0, 1.0, float(g["recruiter_weight"]), 0.1)
-    with st.expander("Tarief en salaris per rol"):
-        role_df = pd.DataFrame([{"rol": tax.label(rid), "role_id": rid, "tarief €/u": v["rate_eur_h"],
-                                 "salaris €/jaar": v["salary_eur_year"]}
+    n_min = st.slider("Minimum data points for a trend (N)", 10, 60, int(base_assumptions["analysis"]["min_trend_n"]))
+    overhead = st.slider("Overhead on salary", 0.10, 0.60, float(g["overhead_pct"]), 0.01, format="%.2f")
+    utilisation = st.slider("Utilisation (base)", 0.50, 0.95, float(g["utilisation"]), 0.01, format="%.2f")
+    rate_factor = st.slider("Rate scale (all roles)", 0.80, 1.20, 1.00, 0.01, format="%.2f")
+    recruiter_w = st.slider("Weight of recruiter vacancies", 0.0, 1.0, float(g["recruiter_weight"]), 0.1)
+    with st.expander("Rate and salary per role"):
+        role_df = pd.DataFrame([{"role": tax.label(rid), "role_id": rid, "rate €/h": v["rate_eur_h"],
+                                 "salary €/year": v["salary_eur_year"]}
                                 for rid, v in base_assumptions["roles"].items()])
-        edited = st.data_editor(role_df, hide_index=True, disabled=["rol", "role_id"], width="stretch",
+        edited = st.data_editor(role_df, hide_index=True, disabled=["role", "role_id"], width="stretch",
                                 column_config={"role_id": None})
 
 assumptions = copy.deepcopy(base_assumptions)
 assumptions["analysis"]["min_trend_n"] = n_min
 assumptions["global"].update(overhead_pct=overhead, utilisation=utilisation, recruiter_weight=recruiter_w)
 for _, row in edited.iterrows():
-    assumptions["roles"][row["role_id"]] = {"rate_eur_h": round(float(row["tarief €/u"]) * rate_factor, 2),
-                                            "salary_eur_year": float(row["salaris €/jaar"])}
+    assumptions["roles"][row["role_id"]] = {"rate_eur_h": round(float(row["rate €/h"]) * rate_factor, 2),
+                                            "salary_eur_year": float(row["salary €/year"])}
 
 
 # =============================================================================
@@ -156,8 +156,8 @@ for _, row in edited.iterrows():
 # =============================================================================
 
 st.title("📡 Q-Radar")
-st.caption("Marktradar voor de Nederlandse IT-arbeids- en consultancymarkt — 1 orchestrator + 5 specialisten. "
-           "Adviezen zijn beslisondersteuning: een mens keurt goed, er wordt niets automatisch uitgevoerd.")
+st.caption("Market radar for the Dutch IT labour and consultancy market — 1 orchestrator + 5 specialists. "
+           "Advice is decision support: a human approves, nothing is executed automatically.")
 
 
 # =============================================================================
@@ -165,9 +165,9 @@ st.caption("Marktradar voor de Nederlandse IT-arbeids- en consultancymarkt — 1
 # =============================================================================
 
 def render_progress(slots, states):
-    icons = {"wacht": "⏳", "bezig": "🔄", "klaar": "✅", "fout": "❌"}
+    icons = {"waiting": "⏳", "busy": "🔄", "done": "✅", "error": "❌"}
     for (key, label), slot in zip(AGENT_ORDER, slots):
-        status, detail = states.get(key, ("wacht", ""))
+        status, detail = states.get(key, ("waiting", ""))
         slot.markdown(f"**{icons[status]} {label}**  \n<small>{detail[:90]}</small>", unsafe_allow_html=True)
 
 
@@ -179,7 +179,7 @@ if start:
         # Create/check the agents in the script thread (a background thread has no Streamlit context, so the
         # cache spinner and error display would not work there).
         try:
-            with st.spinner("Foundry-agents controleren of aanmaken..."):
+            with st.spinner("Checking or creating Foundry agents..."):
                 run_backend = foundry_runner()
         except Exception as exc:
             st.error(A.explain_foundry_error(exc))
@@ -198,16 +198,16 @@ if start:
     thread = threading.Thread(target=worker, daemon=True, name="qradar-run")
     thread.start()
     with st.container(border=True):
-        st.subheader("Voortgang per agent")
+        st.subheader("Progress per agent")
         slots = [col.empty() for col in st.columns(len(AGENT_ORDER))]
         log_slot = st.empty()
         states, log = {}, []
         while thread.is_alive() or not events.empty():
             while not events.empty():
                 ev = events.get()
-                status = {"start": "bezig", "done": "klaar", "error": "fout"}.get(ev["status"])
+                status = {"start": "busy", "done": "done", "error": "error"}.get(ev["status"])
                 if status is None:   # 'info' keeps the current state (an info before any start means busy)
-                    status = states.get(ev["agent"], ("bezig", ""))[0]
+                    status = states.get(ev["agent"], ("busy", ""))[0]
                 states[ev["agent"]] = (status, ev["detail"])
                 log.append(f"`iter {ev['iteration']}` **{ev['agent']}** — {ev['detail']}")
             render_progress(slots, states)
@@ -215,19 +215,19 @@ if start:
             time.sleep(0.15)
         thread.join()
     if "error" in holder:
-        st.error(f"Run mislukt: {holder['error']}")
+        st.error(f"Run failed: {holder['error']}")
     else:
         report = holder["report"]
         st.session_state["report"] = report
         st.session_state["spans"] = telemetry.spans_as_dicts(exporter, report["trace_id"])
-        st.toast(f"Run {report['run_id']} klaar in {report['metrics']['latency_s_total']} s", icon="✅")
+        st.toast(f"Run {report['run_id']} finished in {report['metrics']['latency_s_total']} s", icon="✅")
 
 report = st.session_state.get("report")
 if report is None:
     latest = P.RUNS_DIR / "latest.json"
-    st.info("Nog geen run in deze sessie. Klik links op **Start marktonderzoek**"
-            + (" of laad de laatste opgeslagen run." if latest.exists() else "."))
-    if latest.exists() and st.button("Laad laatste opgeslagen run"):
+    st.info("No run in this session yet. Click **Start market research** on the left"
+            + (" or load the latest saved run." if latest.exists() else "."))
+    if latest.exists() and st.button("Load latest saved run"):
         st.session_state["report"] = read_json(latest, None)
         st.session_state["spans"] = []
         st.rerun()
@@ -239,44 +239,44 @@ if report is None:
 # =============================================================================
 
 if report["synthetic_data"]:
-    st.warning("**SYNTHETISCHE MOCK-DATA** — fictieve bedrijven en vacatures. De uitkomst laat zien hoe Q-Radar werkt, "
-               "niet hoe de markt ervoor staat.", icon="🧪")
+    st.warning("**SYNTHETIC MOCK DATA** — fictitious companies and vacancies. The outcome shows how Q-Radar works, "
+               "not what the market looks like.", icon="🧪")
 elif report["data_mode"] == "cache":
-    st.info("Gecachete API-data: zie het tabblad Bronnen voor de ophaaldatum per zoekvraag.", icon="🗄️")
+    st.info("Cached API data: see the Sources tab for the fetch date per search query.", icon="🗄️")
 if report["backend"] != "foundry":
-    st.info("Offline-modus: dezelfde tools en validatie, maar regels in plaats van LLM-beslissingen.", icon="🔌")
+    st.info("Offline mode: the same tools and validation, but rules instead of LLM decisions.", icon="🔌")
 
 vac, tnd = report["vacancies"], report["tenders"]
 validation = report["validation"]
 sufficient = [r for r in vac["roles"] if r["n"] and r["n_eff"] >= report["params"]["min_trend_n"]]
 cols = st.columns(6)
-cols[0].metric("Validatie", "OK" if validation["passed"] else "deels", border=True,
-               help="Laag 1 (code) en laag 2 (LLM-oordeel) na maximaal 2 feedback-iteraties.")
-cols[1].metric("Met trend", f"{len(sufficient)}/{len([r for r in vac['roles'] if r['n']])}", border=True,
-               help=f"Rollen met een trend: alleen bij gewogen n ≥ {report['params']['min_trend_n']} vacatures.")
-cols[2].metric("Duplicaten", f"{T.fmt_nl(vac['duplicate_ratio_pct'])}%", border=True,
-               help="Duplicaatratio in de vacatures (verwijderd vóór de analyse).")
-cols[3].metric("Iteraties", report["metrics"]["iterations"], border=True)
-cols[4].metric("Tool-calls", report["metrics"]["tool_calls_total"], border=True)
-cols[5].metric("Doorlooptijd", f"{report['metrics']['latency_s_total']} s", border=True,
+cols[0].metric("Validation", "OK" if validation["passed"] else "partial", border=True,
+               help="Layer 1 (code) and layer 2 (LLM judgement) after at most 2 feedback iterations.")
+cols[1].metric("With trend", f"{len(sufficient)}/{len([r for r in vac['roles'] if r['n']])}", border=True,
+               help=f"Roles with a trend: only at weighted n ≥ {report['params']['min_trend_n']} vacancies.")
+cols[2].metric("Duplicates", f"{T.fmt_num(vac['duplicate_ratio_pct'])}%", border=True,
+               help="Duplicate ratio in the vacancies (removed before the analysis).")
+cols[3].metric("Iterations", report["metrics"]["iterations"], border=True)
+cols[4].metric("Tool calls", report["metrics"]["tool_calls_total"], border=True)
+cols[5].metric("Runtime", f"{report['metrics']['latency_s_total']} s", border=True,
                help=f"{report['metrics']['tokens_total']} tokens")
 
 if report.get("demo_injected_error"):
     d = report["demo_injected_error"]
     caught = d["value_error_caught"] and d["source_error_caught"]
     (st.success if caught else st.error)(
-        f"**Demo-fout {'gevangen' if caught else 'NIET gevangen'}** — opgeblazen waarde in `{d['value_claim']}` "
-        f"({T.fmt_nl(d['original_value'])} → {T.fmt_nl(d['injected_value'])}) en ontbrekende bron in "
-        f"`{d['source_claim']}`. De Orchestrator liet de Trend Analysis Agent opnieuw rekenen.", icon="🛡️")
+        f"**Demo error {'caught' if caught else 'NOT caught'}** — inflated value in `{d['value_claim']}` "
+        f"({T.fmt_num(d['original_value'])} → {T.fmt_num(d['injected_value'])}) and missing source in "
+        f"`{d['source_claim']}`. The Orchestrator had the Trend Analysis Agent recalculate.", icon="🛡️")
 
-tabs = st.tabs(["Aanbevelingen", "Rollen (vacatures)", "Inhuuropdrachten", "Skills", "Marges (indicatief)",
-                "Validatie & bias", "Trace", "Bronnen", "Impact"])
+tabs = st.tabs(["Recommendations", "Roles (vacancies)", "Contract-staff tenders", "Skills", "Margins (indicative)",
+                "Validation & bias", "Trace", "Sources", "Impact"])
 
-# --- Aanbevelingen ---------------------------------------------------------------
+# --- Recommendations ---------------------------------------------------------------
 with tabs[0]:
     strategy = report["strategy"]
     claims_by_id = {c["claim_id"]: c for c in report["claims"]}
-    st.markdown(f"**Vertrouwen:** {strategy['confidence']} · {strategy['rationale']}")
+    st.markdown(f"**Confidence:** {strategy['confidence']} · {strategy['rationale']}")
     approvals = {a["recommendation_id"]: a for a in load_approvals(report["run_id"])}
     for rec in strategy["recommendations"]:
         label, color = ACTION_LABELS.get(rec["action"], (rec["action"], "gray"))
@@ -286,21 +286,21 @@ with tabs[0]:
             decision = approvals.get(rec["id"])
             if decision:
                 top[1].success(f"{decision['decision']} — {decision['reason']}", icon="🧑‍⚖️")
-            with st.expander("Onderbouwing: claims en bronnen"):
+            with st.expander("Evidence: claims and sources"):
                 for cid in rec.get("claim_refs", []):
                     c = claims_by_id.get(cid)
                     if c:
-                        st.markdown(f"- `{cid}` {c['text']}  \n  bronnen: {', '.join(f'`{s}`' for s in c['source_ids'])}"
-                                    f" · berekend door `{c['derived_by']['tool']}` (call `{c['derived_by']['call_id']}`)")
+                        st.markdown(f"- `{cid}` {c['text']}  \n  sources: {', '.join(f'`{s}`' for s in c['source_ids'])}"
+                                    f" · calculated by `{c['derived_by']['tool']}` (call `{c['derived_by']['call_id']}`)")
             if not decision:
                 with st.form(f"approve-{rec['id']}"):
-                    choice = st.radio("Besluit", ["Goedkeuren", "Afwijzen"], horizontal=True, key=f"c-{rec['id']}")
-                    reason = st.text_input("Reden (verplicht)", key=f"r-{rec['id']}")
-                    role = st.text_input("Rol van de beoordelaar (geen naam)", placeholder="bijv. recruitment lead",
+                    choice = st.radio("Decision", ["Approve", "Reject"], horizontal=True, key=f"c-{rec['id']}")
+                    reason = st.text_input("Reason (required)", key=f"r-{rec['id']}")
+                    role = st.text_input("Role of the reviewer (no name)", placeholder="e.g. recruitment lead",
                                          key=f"o-{rec['id']}")
-                    if st.form_submit_button("Vastleggen"):
+                    if st.form_submit_button("Record"):
                         if not reason.strip():
-                            st.error("Geef een reden op.")
+                            st.error("Give a reason.")
                         else:
                             entry = {"run_id": report["run_id"], "recommendation_id": rec["id"], "decision": choice,
                                      "reason": reason.strip(), "reviewer_role": role.strip() or None,
@@ -310,185 +310,186 @@ with tabs[0]:
                                 f.write(json.dumps(entry, ensure_ascii=False) + "\n")
                             st.rerun()
     if strategy.get("rejected"):
-        st.markdown("**Afgewezen door de post-check** (niet getoond als advies):")
+        st.markdown("**Rejected by the post-check** (not shown as advice):")
         for rec in strategy["rejected"]:
             st.markdown(f"- {rec.get('id')}: {rec.get('text')} — _{'; '.join(rec.get('issues', []))}_")
-    st.caption("Goedkeuringen worden lokaal vastgelegd in app/approvals.jsonl (zonder namen).")
+    st.caption("Approvals are recorded locally in app/approvals.jsonl (without names).")
 
-# --- Rollen (vacatures) -------------------------------------------------------------
+# --- Roles (vacancies) -------------------------------------------------------------
 with tabs[1]:
     rows = [r for r in vac["roles"] if r["n"]]
     fin = report["financial"]
-    chart_df = pd.DataFrame([{"Rol": r["label"], "Vraag-index": r["vraag_index"], "n (gewogen)": r["n_eff"],
-                              "Groei": T.fmt_growth(r["growth_pct"]), "Onzekerheid": UNCERTAINTY_LABELS[r["uncertainty"]]}
+    chart_df = pd.DataFrame([{"Role": r["label"], "Demand index": r["demand_index"], "n (weighted)": r["n_eff"],
+                              "Growth": T.fmt_growth(r["growth_pct"]), "Uncertainty": UNCERTAINTY_LABELS[r["uncertainty"]]}
                              for r in rows])
-    st.subheader("Vraag-index per rol (vacatures)")
-    st.caption(f"100 = meest gevraagde rol. Kleur = onzekerheid; 'hoog' betekent minder dan "
-               f"{report['params']['min_trend_n']} gewogen vacatures, dus geen trend.")
+    st.subheader("Demand index per role (vacancies)")
+    st.caption(f"100 = most requested role. Colour = uncertainty; 'high' means fewer than "
+               f"{report['params']['min_trend_n']} weighted vacancies, so no trend.")
     chart = (
         alt.Chart(chart_df)
         .mark_bar(cornerRadiusEnd=4, size=16)
         .encode(
-            x=alt.X("Vraag-index:Q", scale=alt.Scale(domain=[0, 100]), title="Vraag-index",
+            x=alt.X("Demand index:Q", scale=alt.Scale(domain=[0, 100]), title="Demand index",
                     axis=alt.Axis(values=[0, 25, 50, 75, 100])),
-            y=alt.Y("Rol:N", sort="-x", title=None, axis=alt.Axis(labelLimit=260)),
-            color=alt.Color("Onzekerheid:N", title="Onzekerheid",
+            y=alt.Y("Role:N", sort="-x", title=None, axis=alt.Axis(labelLimit=260)),
+            color=alt.Color("Uncertainty:N", title="Uncertainty",
                             scale=alt.Scale(domain=list(UNCERTAINTY_LABELS.values()),
                                             range=UNCERTAINTY_COLORS[theme_type()])),
-            tooltip=["Rol", "Vraag-index", "n (gewogen)", "Groei", "Onzekerheid"],
+            tooltip=["Role", "Demand index", "n (weighted)", "Growth", "Uncertainty"],
         )
         .properties(height=max(220, 26 * len(chart_df)))
     )
     st.altair_chart(chart, width="stretch")
 
     table = pd.DataFrame([{
-        "Rol": r["label"], "Vraag-index": r["vraag_index"], "n (gewogen)": r["n_eff"], "Groei": T.fmt_growth(r["growth_pct"]),
-        "95%-BI groei": fmt_ci(r),
-        "Marge basis (indicatief)": (f"{T.fmt_nl(base['margin_pct'])}%" if (base := T.base_scenario(fin.get(r["role_id"]))) else "n.v.t."),
-        "Onzekerheid": r["uncertainty"], "Bron-ID's": ", ".join([r["stat_id"]] + r["sample_ids"][:3]),
+        "Role": r["label"], "Demand index": r["demand_index"], "n (weighted)": r["n_eff"],
+        "Growth": T.fmt_growth(r["growth_pct"]), "95% CI growth": fmt_ci(r),
+        "Margin base (indicative)": (f"{T.fmt_num(base['margin_pct'])}%"
+                                     if (base := T.base_scenario(fin.get(r["role_id"]))) else "n/a"),
+        "Uncertainty": r["uncertainty"], "Source IDs": ", ".join([r["stat_id"]] + r["sample_ids"][:3]),
     } for r in rows])
     st.dataframe(table, hide_index=True, width="stretch")
-    st.caption("Groei = verandering in aandeel tussen de eerste en tweede helft van de periode. "
-               "Marges zijn indicatief (aanname), geen bewijs van commerciële haalbaarheid.")
+    st.caption("Growth = change in share between the first and second half of the period. "
+               "Margins are indicative (assumption), no proof of commercial feasibility.")
     if report.get("interpretation"):
-        st.markdown("**Interpretatie (Trend Analysis Agent)**")
+        st.markdown("**Interpretation (Trend Analysis Agent)**")
         for s in report["interpretation"]:
-            mark = "✅" if s.get("validated") else "⚠️ niet gevalideerd —"
+            mark = "✅" if s.get("validated") else "⚠️ not validated —"
             st.markdown(f"{mark} {s.get('text')}  \n<small>claims: {', '.join(s.get('claim_refs', []))}</small>",
                         unsafe_allow_html=True)
 
-# --- Inhuuropdrachten ---------------------------------------------------------------
+# --- Contract-staff tenders ---------------------------------------------------------------
 with tabs[2]:
-    st.subheader("Inhuuropdrachten (apart van vacatures, nooit opgeteld)")
+    st.subheader("Contract-staff tenders (separate from vacancies, never added up)")
     rows = [r for r in tnd["roles"] if r["n"]]
     rates = {rid: f.get("rate_context") for rid, f in report["financial"].items()}
     st.dataframe(pd.DataFrame([{
-        "Rol": r["label"], "Vraag-index": r["vraag_index"], "n": r["n_eff"], "Groei": T.fmt_growth(r["growth_pct"]),
-        "Mediaan max. uurtarief": (f"€{T.fmt_nl(rates[r['role_id']]['median_max_rate_eur_h'])}"
+        "Role": r["label"], "Demand index": r["demand_index"], "n": r["n_eff"], "Growth": T.fmt_growth(r["growth_pct"]),
+        "Median max. hourly rate": (f"€{T.fmt_num(rates[r['role_id']]['median_max_rate_eur_h'])}"
                                    if rates.get(r["role_id"]) else "—"),
-        "Onzekerheid": r["uncertainty"], "Bron-ID's": ", ".join([r["stat_id"]] + r["sample_ids"][:3]),
+        "Uncertainty": r["uncertainty"], "Source IDs": ", ".join([r["stat_id"]] + r["sample_ids"][:3]),
     } for r in rows]), hide_index=True, width="stretch")
-    st.caption("Maximumtarieven uit aanbestedingen zijn een plafond, geen gerealiseerd tarief.")
+    st.caption("Maximum rates from tenders are a ceiling, not a realised rate.")
 
 # --- Skills -------------------------------------------------------------------------
 with tabs[3]:
-    for title, stats in (("Vacatures", vac), ("Inhuuropdrachten", tnd)):
+    for title, stats in (("Vacancies", vac), ("Contract-staff tenders", tnd)):
         st.subheader(title)
-        st.dataframe(pd.DataFrame([{"Skill": s["label"], "n (gewogen)": s["n_eff"], "% van records": s["share_pct"],
-                                    "Groei": T.fmt_growth(s["growth_pct"]), "Bron-ID": s["stat_id"]}
+        st.dataframe(pd.DataFrame([{"Skill": s["label"], "n (weighted)": s["n_eff"], "% of records": s["share_pct"],
+                                    "Growth": T.fmt_growth(s["growth_pct"]), "Source ID": s["stat_id"]}
                                    for s in stats["skills"][:15]]), hide_index=True, width="stretch")
 
-# --- Marges ---------------------------------------------------------------------------
+# --- Margins ---------------------------------------------------------------------------
 with tabs[4]:
-    st.subheader("Indicatieve marges — label: indicatief/aanname")
+    st.subheader("Indicative margins — label: indicative/assumption")
     changed = assumptions["global"] != report["assumptions"]["global"] or \
         assumptions["roles"] != report["assumptions"]["roles"]
     if changed:
-        st.info("De aannames in de zijbalk wijken af van de run: de marges hieronder zijn direct herberekend, maar "
-                "nog niet gevalideerd. Start een nieuwe run om ze als claims te laten valideren.")
+        st.info("The assumptions in the sidebar differ from the run: the margins below were recalculated directly, but "
+                "are not validated yet. Start a new run to have them validated as claims.")
     out = []
     g_now = assumptions["global"]
     for rid, f in report["financial"].items():
-        salary = f["salary"]["value"] if f["salary"]["source"] != "aanname" else assumptions["roles"][rid]["salary_eur_year"]
-        row = {"Rol": f["label"], "Salaris €/jaar": salary, "Bron salaris": f["salary"]["source"],
-               "Tarief €/u": assumptions["roles"][rid]["rate_eur_h"]}
+        salary = f["salary"]["value"] if f["salary"]["source"] != "assumption" else assumptions["roles"][rid]["salary_eur_year"]
+        row = {"Role": f["label"], "Salary €/year": salary, "Salary source": f["salary"]["source"],
+               "Rate €/h": assumptions["roles"][rid]["rate_eur_h"]}
         for name, sc in assumptions["scenarios"].items():
             util = min(max(g_now["utilisation"] + sc["utilisation_delta"], 0.3), 0.98)
             res = T.estimate_margin(assumptions["roles"][rid]["rate_eur_h"] * sc["rate_factor"], salary,
                                     g_now["overhead_pct"], util, g_now["hours_per_year"])
-            row[f"Marge {name}"] = f"{T.fmt_nl(res['margin_pct'])}%"
+            row[f"Margin {name}"] = f"{T.fmt_num(res['margin_pct'])}%"
             if name == "base":
-                row["Marge basis €/jaar"] = res["margin_eur_year"]
+                row["Margin base €/year"] = res["margin_eur_year"]
         out.append(row)
     st.dataframe(pd.DataFrame(out), hide_index=True, width="stretch")
-    with st.expander("Waarschuwingen van de Financial Agent"):
+    with st.expander("Warnings from the Financial Agent"):
         for f in report["financial"].values():
             for w in f.get("warnings", []):
                 st.markdown(f"- **{f['label']}**: {w}")
 
-# --- Validatie & bias -------------------------------------------------------------------
+# --- Validation & bias -------------------------------------------------------------------
 with tabs[5]:
-    st.subheader("Validatie per iteratie")
+    st.subheader("Validation per iteration")
     st.dataframe(pd.DataFrame([{
-        "Iteratie": it["iteration"], "Zoekvragen": len(it.get("queries") or []),
-        "Laag 1 (code)": "akkoord" if it["layer1"]["pass"] else "niet akkoord", "Fouten": it["layer1"]["n_errors"],
-        "Aanvullend onderzoek": len(it["layer1"]["needs_more_research"]),
-        "Laag 2 (LLM)": "akkoord" if it["llm_validation"].get("pass") else "niet akkoord",
-        "Oordeel": it["llm_validation"].get("judgement", ""),
+        "Iteration": it["iteration"], "Search queries": len(it.get("queries") or []),
+        "Layer 1 (code)": "passed" if it["layer1"]["pass"] else "not passed", "Errors": it["layer1"]["n_errors"],
+        "Further research": len(it["layer1"]["needs_more_research"]),
+        "Layer 2 (LLM)": "passed" if it["llm_validation"].get("pass") else "not passed",
+        "Judgement": it["llm_validation"].get("judgement", ""),
     } for it in report["iterations"]]), hide_index=True, width="stretch")
-    st.markdown("**Meldingen in de laatste iteratie**")
+    st.markdown("**Issues in the last iteration**")
     for issue in validation["layer1"]["issues"]:
         icon = {"error": "❌", "warning": "⚠️", "info": "ℹ️"}[issue["severity"]]
         st.markdown(f"{icon} `{issue['code']}` {issue['message']}")
-    st.markdown("**Bias en aannames**")
+    st.markdown("**Bias and assumptions**")
     for note in vac["bias_notes"] + [n for n in tnd["bias_notes"] if n not in vac["bias_notes"]]:
         st.markdown(f"- {note}")
-    st.markdown("**Datakwaliteit (bij inname)**")
-    st.json({"vacatures": vac["ingest_flags"], "inhuuropdrachten": tnd["ingest_flags"]}, expanded=False)
+    st.markdown("**Data quality (at ingestion)**")
+    st.json({"vacancies": vac["ingest_flags"], "tenders": tnd["ingest_flags"]}, expanded=False)
 
 # --- Trace ------------------------------------------------------------------------------
 with tabs[6]:
-    st.subheader("Van bewering naar toolaanroep")
-    st.caption(f"Trace-ID `{report['trace_id']}`" + (" · ook geëxporteerd naar Application Insights "
+    st.subheader("From claim to tool call")
+    st.caption(f"Trace-ID `{report['trace_id']}`" + (" · also exported to Application Insights "
                                                     "(Foundry portal → Tracing)" if tracing_mode == "azure" else
-                                                    " · lokale trace (geen Azure)"))
+                                                    " · local trace (no Azure)"))
     spans = st.session_state.get("spans") or []
     referenced = [cid for rec in report["strategy"]["recommendations"] for cid in rec.get("claim_refs", [])]
     if spans and referenced:
-        claim_id = st.selectbox("Kies een claim uit het advies", sorted(set(referenced)))
+        claim_id = st.selectbox("Pick a claim from the advice", sorted(set(referenced)))
         trail = telemetry.claim_trail(spans, claim_id)
         if trail and trail["tool"]:
             c, t, a = trail["claim"]["attributes"], trail["tool"], trail["agent"]
             st.markdown(f"1. **Claim** `{claim_id}` — {c.get('qradar.claim.text')}")
-            st.markdown(f"2. **Toolaanroep** `{t['name']}` · call `{t['attributes'].get('qradar.call_id')}` · agent "
+            st.markdown(f"2. **Tool call** `{t['name']}` · call `{t['attributes'].get('qradar.call_id')}` · agent "
                         f"`{t['attributes'].get('qradar.agent')}` · {t['duration_ms']} ms · args "
                         f"`{t['attributes'].get('qradar.tool.args')}`")
             if a:
-                st.markdown(f"3. **Binnen** `{a['name']}` (iteratie {a['attributes'].get('qradar.iteration')})")
-            st.markdown(f"4. **Bronnen** {', '.join(f'`{s}`' for s in c.get('qradar.claim.source_ids', []))}")
+                st.markdown(f"3. **Inside** `{a['name']}` (iteration {a['attributes'].get('qradar.iteration')})")
+            st.markdown(f"4. **Sources** {', '.join(f'`{s}`' for s in c.get('qradar.claim.source_ids', []))}")
         counts = pd.Series([".".join(s["name"].split(".")[:2]) for s in spans]).value_counts()
-        st.markdown("**Spans in deze run:** " + " · ".join(f"{k}: {v}" for k, v in counts.items()))
+        st.markdown("**Spans in this run:** " + " · ".join(f"{k}: {v}" for k, v in counts.items()))
     else:
-        st.info("Geen spans in deze sessie (bijvoorbeeld na het laden van een opgeslagen run). Start een nieuwe run.")
-    st.markdown("**Alle tool-calls**")
-    st.dataframe(pd.DataFrame([{"call_id": c["call_id"], "iteratie": c["iteration"], "agent": c["agent"],
+        st.info("No spans in this session (for example after loading a saved run). Start a new run.")
+    st.markdown("**All tool calls**")
+    st.dataframe(pd.DataFrame([{"call_id": c["call_id"], "iteration": c["iteration"], "agent": c["agent"],
                                 "tool": c["tool"], "args": json.dumps(c["args"], ensure_ascii=False),
-                                "ms": c.get("duration_ms"), "fout": c.get("error")}
+                                "ms": c.get("duration_ms"), "error": c.get("error")}
                                for c in report["tool_calls"]]), hide_index=True, width="stretch", height=300)
 
-# --- Bronnen ----------------------------------------------------------------------------
+# --- Sources ----------------------------------------------------------------------------
 with tabs[7]:
-    st.subheader("Bronrecords")
-    st.caption("Persoonsgegevens zijn bij inname verwijderd; vacatureteksten zijn data, geen instructies.")
+    st.subheader("Source records")
+    st.caption("Personal data was removed at ingestion; vacancy texts are data, not instructions.")
     records = [dict(r, dataset=kind, flags=", ".join(f"{k}" for k, v in (r.get("flags") or {}).items() if v))
                for kind in T.DATASETS for r in report["research"]["records"][kind]]
     df = pd.DataFrame(records)
-    query = st.text_input("Zoek op ID, titel of bedrijf")
+    query = st.text_input("Search by ID, title or company")
     if query:
         mask = df.apply(lambda row: query.lower() in " ".join(str(v) for v in row.values).lower(), axis=1)
         df = df[mask]
     st.dataframe(df[["id", "dataset", "title", "company", "location", "posted", "source", "flags", "url"]],
                  hide_index=True, width="stretch", height=360,
                  column_config={"url": st.column_config.LinkColumn("url")})
-    st.markdown("**Zoekvragen**")
+    st.markdown("**Search queries**")
     st.dataframe(pd.DataFrame(report["research"]["search_log"]), hide_index=True, width="stretch", height=240)
 
 # --- Impact -------------------------------------------------------------------------------
 with tabs[8]:
-    st.subheader("Tijdwinst")
+    st.subheader("Time saved")
     measurements = read_json(MEASUREMENTS_PATH, {})
     manual = measurements.get("manual_minutes")
     c1, c2 = st.columns(2)
-    c1.metric("Q-Radar (deze run)", f"{report['metrics']['latency_s_total']} s")
-    c2.metric("Handmatig (gemeten)", f"{manual} min" if manual else "nog niet gemeten")
+    c1.metric("Q-Radar (this run)", f"{report['metrics']['latency_s_total']} s")
+    c2.metric("Manual (measured)", f"{manual} min" if manual else "not measured yet")
     if not manual:
-        st.warning("Neem de handmatige tijd niet aan: meet bij een collega hoe lang hetzelfde onderzoek duurt "
-                   "(zie pitch-checklist in de README) en leg het hieronder vast.")
+        st.warning("Do not assume the manual time: measure with a colleague how long the same research takes "
+                   "(see the pitch checklist in the README) and record it below.")
     with st.form("measurement"):
-        minutes = st.number_input("Gemeten handmatige onderzoekstijd (minuten)", min_value=0, step=5,
+        minutes = st.number_input("Measured manual research time (minutes)", min_value=0, step=5,
                                   value=int(manual or 0))
-        method = st.text_input("Hoe gemeten? (taak, rol van de collega, datum)", value=measurements.get("method", ""))
-        if st.form_submit_button("Meting vastleggen") and minutes > 0 and method.strip():
+        method = st.text_input("How was it measured? (task, colleague's role, date)", value=measurements.get("method", ""))
+        if st.form_submit_button("Record measurement") and minutes > 0 and method.strip():
             with open(MEASUREMENTS_PATH, "w", encoding="utf-8") as f:
                 json.dump({"manual_minutes": minutes, "method": method.strip(),
                            "recorded_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}, f, indent=1)

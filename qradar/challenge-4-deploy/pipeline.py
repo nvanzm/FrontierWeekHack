@@ -108,11 +108,11 @@ def inject_demo_error(claims: list[dict]) -> dict:
     target = max(counts, key=lambda c: c["value"])
     original = target["value"]
     target["value"] = round(original * 1.5, 1)
-    target["text"] = target["text"].replace(T.fmt_nl(original), T.fmt_nl(target["value"]), 1)
-    second = next(c for c in claims if c["dataset"] == "vacancies" and c["metric"] == "vraag_index"
+    target["text"] = target["text"].replace(T.fmt_num(original), T.fmt_num(target["value"]), 1)
+    second = next(c for c in claims if c["dataset"] == "vacancies" and c["metric"] == "demand_index"
                   and c["subject"] != target["subject"])
     second["source_ids"] = []
-    return {"description": "Bewust ingebouwde fout: één opgeblazen getal en één claim zonder bron-ID.",
+    return {"description": "Deliberately injected error: one inflated number and one claim without a source ID.",
             "value_claim": target["claim_id"], "original_value": original, "injected_value": target["value"],
             "source_claim": second["claim_id"]}
 
@@ -135,7 +135,7 @@ def is_strategy_claim(c: dict) -> bool:
     if "-skill." in claim_id:
         return False
     if dataset == "vacancies":
-        return metric in ("n_eff", "vraag_index", "growth_pct")
+        return metric in ("n_eff", "demand_index", "growth_pct")
     if dataset == "tenders":
         return metric == "growth_pct"
     return dataset == "financial" and metric == "margin_pct" and claim_id.endswith("-base")
@@ -222,7 +222,7 @@ class QRadarRun:
 
     # --- loop control -----------------------------------------------------------------------------
     def begin(self):
-        self.ctx.emit("orchestrator", "start", "Marktonderzoek gestart: alle rollen, pagina 1 per bron.")
+        self.ctx.emit("orchestrator", "start", "Market research started: all roles, page 1 per source.")
         self.queries = A.default_queries(self.ctx, page=1)
         self.rerun = {"trend", "financial"}
 
@@ -239,7 +239,7 @@ class QRadarRun:
         ctx = self.ctx
         if self.queries:
             res = self.runner.run(A.AGENTS["research"], {"queries": self.queries}, ctx,
-                                  intro="Verzamel vacatures en inhuuropdrachten voor de zoekvragen in de payload.")
+                                  intro="Collect vacancies and contract-staff tenders for the search queries in the payload.")
             self.results["research"].append(res)
             self.record["guard_executed"] = A.run_research_guard(ctx, self.queries)
             research_data = normalize_output("research", _as_object(res.data))
@@ -253,7 +253,7 @@ class QRadarRun:
         if "trend" not in self.rerun:
             return None
         res = self.runner.run(A.AGENTS["trend"], {"datasets": list(T.DATASETS)}, self.ctx,
-                              "Voer de trendanalyse uit (MODE A).")
+                              "Run the trend analysis (MODE A).")
         self.results["trend"].append(res)
         self.trend_data = normalize_output("trend", _as_object(res.data))
         return res
@@ -262,7 +262,7 @@ class QRadarRun:
         if "financial" not in self.rerun or not self.roles:
             return None
         res = self.runner.run(A.AGENTS["financial"], {"role_ids": self.roles}, self.ctx,
-                              "Bereken indicatieve marges voor alle rollen in de payload.")
+                              "Calculate indicative margins for all roles in the payload.")
         self.results["financial"].append(res)
         return res
 
@@ -283,19 +283,19 @@ class QRadarRun:
         self.statements = normalize_statements(copy.deepcopy(self.trend_data.get("interpretation")))
         if self.inject_error and ctx.iteration == 0:
             self.injected = inject_demo_error(self.claims)
-            ctx.emit("orchestrator", "info", "Demo: bewust een fout in de trendclaims gezet.")
+            ctx.emit("orchestrator", "info", "Demo: deliberately injected an error into the trend claims.")
         return {"claims": len(self.claims), "statements": len(self.statements), "roles": list(self.roles),
                 "injected_error": self.injected}
 
     # --- Validation: layer 1 (code) + layer 2 (LLM) ---------------------------------------------------
     def validate(self) -> dict:
         ctx = self.ctx
-        ctx.emit("validation", "start", "Laag 1: deterministische controles")
+        ctx.emit("validation", "start", "Layer 1: deterministic checks")
         layer1 = T.validate_layer1(ctx, self.claims, self.statements)
         self.errors = [i for i in layer1["issues"] if i["severity"] == "error"]
-        ctx.emit("validation", "info", f"Laag 1: {'akkoord' if layer1['pass'] else 'NIET akkoord'} — "
-                                       f"{len(self.errors)} fouten, {len(layer1['needs_more_research'])} "
-                                       "rollen kunnen aanvullend onderzocht worden.")
+        ctx.emit("validation", "info", f"Layer 1: {'passed' if layer1['pass'] else 'NOT passed'} — "
+                                       f"{len(self.errors)} errors, {len(layer1['needs_more_research'])} "
+                                       "roles can be researched further.")
         vac = ctx.latest_stats["vacancies"]
         payload = {
             "layer1": {"pass": layer1["pass"], "issues": layer1["issues"][:25], "checks": layer1["checks"]},
@@ -307,7 +307,7 @@ class QRadarRun:
             "bias_notes": vac["bias_notes"], "data_mode": ctx.data_mode,
         }
         val_res = self.runner.run(A.AGENTS["validation"], payload, ctx,
-                                  intro="Beoordeel of de bevindingen voldoende onderbouwd zijn (laag 2).")
+                                  intro="Assess whether the findings are sufficiently substantiated (layer 2).")
         self.results["validation"].append(val_res)
         llm_val = normalize_output("validation", _as_object(val_res.data))
         passed = bool(layer1["pass"] and llm_val["pass"])
@@ -318,8 +318,8 @@ class QRadarRun:
                       "llm_validation": llm_val, "passed": passed}
         stop = passed or not actionable
         if not stop and ctx.iteration == self.max_iterations:
-            ctx.emit("orchestrator", "info", f"Maximum van {self.max_iterations} feedback-iteraties bereikt; "
-                                             "door met gevalideerde claims.")
+            ctx.emit("orchestrator", "info", f"Maximum of {self.max_iterations} feedback iterations reached; "
+                                             "continuing with validated claims.")
             stop = True
         return {"passed": passed, "stop": stop, "layer1_pass": bool(layer1["pass"]), "llm_pass": llm_val["pass"],
                 "errors": len(self.errors), "needs_more_research": len(layer1["needs_more_research"]),
@@ -334,7 +334,7 @@ class QRadarRun:
                            "llm_needs_more_research": llm_val.get("needs_more_research", [])},
             "research_options": options, "iteration": ctx.iteration,
             "remaining_iterations": self.max_iterations - ctx.iteration, "budget": EXTRA_RESEARCH_BUDGET,
-        }, ctx, intro="Bepaal of aanvullend onderzoek nodig is, en waarover.")
+        }, ctx, intro="Decide whether additional research is needed, and on what.")
         self.results["orchestrator"].append(decision_res)
         decision = sanitize_decision(decision_res.data, options, EXTRA_RESEARCH_BUDGET)
         self.record["decision"] = decision
@@ -345,10 +345,10 @@ class QRadarRun:
             self.rerun |= {"trend", "financial"}
         # Without new data or a trend/financial rerun, another pass would re-validate identical input
         if not self.queries and not self.rerun & {"trend", "financial"}:
-            ctx.emit("orchestrator", "info", "Geen zinvol aanvullend onderzoek mogelijk; door naar Strategy.")
+            ctx.emit("orchestrator", "info", "No useful additional research possible; moving on to Strategy.")
             return {"continue": False, "queries": 0, "rerun": [], "decision": decision}
-        ctx.emit("orchestrator", "info", f"Iteratie {ctx.iteration + 1}: {len(self.queries)} extra zoekvragen, "
-                                         f"opnieuw: {', '.join(sorted(self.rerun)) or '-'}")
+        ctx.emit("orchestrator", "info", f"Iteration {ctx.iteration + 1}: {len(self.queries)} extra search queries, "
+                                         f"re-run: {', '.join(sorted(self.rerun)) or '-'}")
         return {"continue": True, "queries": len(self.queries), "rerun": sorted(self.rerun), "decision": decision}
 
     # --- Strategy (only validated claims) + deterministic post-check ----------------------------------
@@ -364,14 +364,14 @@ class QRadarRun:
         strategy_payload = {
             "claims": strategy_claims(self.valid_claims), "rules": ctx.assumptions["rules"],
             "question": self.question, "data_mode": ctx.data_mode,
-            "validation_status": "gevalideerd" if final["passed"] else "niet volledig gevalideerd",
+            "validation_status": "validated" if final["passed"] else "not fully validated",
             "llm_judgement": final["llm_validation"]["judgement"],
         }
         self.payload_chars = {"strategy": len(json.dumps(strategy_payload, ensure_ascii=False, default=str))}
         advice, advice_check, rejected = {}, {"pass": False, "issues": []}, []
         for attempt in range(2):
-            intro = "Stel het advies op." if attempt == 0 else \
-                "Je vorige advies faalde in de controle. Corrigeer het op basis van previous_issues."
+            intro = "Draft the advice." if attempt == 0 else \
+                "Your previous advice failed the check. Correct it based on previous_issues."
             res = self.runner.run(A.AGENTS["strategy"], strategy_payload, ctx, intro=intro)
             self.results["strategy"].append(res)
             advice = normalize_output("strategy", _as_object(res.data))
@@ -386,18 +386,18 @@ class QRadarRun:
                 rejected.append({**rec, "issues": [i["message"] for i in advice_check["issues"]
                                                    if i.get("recommendation") == rec.get("id")]})
         rationale_ok = not any(i.get("recommendation") == "rationale" for i in advice_check["issues"])
-        confidence = str(advice.get("confidence", "laag")).strip().lower()
-        if not final["passed"] and confidence == "hoog":
-            confidence = "middel"
+        confidence = str(advice.get("confidence", "low")).strip().lower()
+        if not final["passed"] and confidence == "high":
+            confidence = "medium"
         if not recommendations:
             # Nothing survived the post-check (or the model returned nothing): say so explicitly instead of
             # showing an empty advice next to a confident rationale.
-            recommendations = [{"id": "R1", "action": "geen_advies", "role_id": None, "to_role_id": None,
+            recommendations = [{"id": "R1", "action": "no_advice", "role_id": None, "to_role_id": None,
                                 "text": NO_ADVICE_TEXT, "claim_refs": [], "source_ids": []}]
-            confidence = "laag"
+            confidence = "low"
             rationale_ok = False
-            ctx.warnings.append("Geen enkel advies doorstond de post-check; standaard 'geen advies' getoond.")
-        ctx.emit("strategy", "info", f"Post-check advies: {len(recommendations)} geldig, {len(rejected)} afgewezen.")
+            ctx.warnings.append("No advice passed the post-check; showing the default 'no advice'.")
+        ctx.emit("strategy", "info", f"Post-check advice: {len(recommendations)} valid, {len(rejected)} rejected.")
         emit_claim_spans(self.valid_claims, self.valid_ids, recommendations)
         self.advice, self.advice_check, self.rejected = advice, advice_check, rejected
         self.recommendations, self.rationale_ok, self.confidence = recommendations, rationale_ok, confidence
@@ -408,7 +408,7 @@ class QRadarRun:
     # --- consolidated report ------------------------------------------------------------------------
     def report(self, trace_id: str | None = None, save: bool = True) -> dict:
         if not self.advised:
-            raise RuntimeError("advise() moet vóór report() draaien")
+            raise RuntimeError("advise() must run before report()")
         ctx, final, injected = self.ctx, self.final, self.injected
         caught = None
         if injected:
@@ -440,7 +440,7 @@ class QRadarRun:
             "validation": {"passed": final["passed"], "layer1": final["layer1"], "llm": final["llm_validation"]},
             "strategy": {"recommendations": self.recommendations, "rejected": self.rejected,
                          "rationale": self.advice.get("rationale", "") if self.rationale_ok else
-                         "(onderbouwing afgewezen door de post-check: bevatte getallen zonder bron)",
+                         "(rationale rejected by the post-check: contained numbers without a source)",
                          "sources": sorted({s for r in self.recommendations for s in r.get("source_ids", [])}),
                          "confidence": self.confidence, "check": self.advice_check},
             "demo_injected_error": dict(injected, **caught) if injected else None,
@@ -451,7 +451,7 @@ class QRadarRun:
                         "payload_chars": self.payload_chars},
             "tool_calls": ctx.tool_calls, "events": ctx.events, "warnings": ctx.warnings, "approval": None,
         }
-        ctx.emit("orchestrator", "done", f"Run {ctx.run_id} klaar in {elapsed}s")
+        ctx.emit("orchestrator", "done", f"Run {ctx.run_id} finished in {elapsed}s")
         if save:
             save_report(report)
         return report

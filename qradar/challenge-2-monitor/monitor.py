@@ -38,22 +38,22 @@ def setup_tracing(local: bool):
     print("=== Setting up tracing ===")
     if local:
         exporter = telemetry.setup_tracing(azure=False)
-        print("✅ Lokale TracerProvider (geen netwerk); spans worden naar traces/ geschreven")
+        print("✅ Local TracerProvider (no network); spans are written to traces/")
         return exporter
     if os.getenv("AZURE_EXPERIMENTAL_ENABLE_GENAI_TRACING") != "true":
         print("❌ AZURE_EXPERIMENTAL_ENABLE_GENAI_TRACING is not set to 'true' in .env")
         sys.exit(1)
     if not APPINSIGHTS_CONN_STRING:
-        print("❌ APPLICATIONINSIGHTS_CONNECTION_STRING ontbreekt in .env (of gebruik --local)")
+        print("❌ APPLICATIONINSIGHTS_CONNECTION_STRING is missing in .env (or use --local)")
         sys.exit(1)
     try:
         exporter = telemetry.setup_tracing(azure=True, connection_string=APPINSIGHTS_CONN_STRING)
     except Exception as exc:   # e.g. a malformed connection string
-        print(f"❌ Azure Monitor configureren mislukt ({type(exc).__name__}: {str(exc)[:200]}).")
-        print("   Controleer APPLICATIONINSIGHTS_CONNECTION_STRING in .env, of gebruik --local.")
+        print(f"❌ Failed to configure Azure Monitor ({type(exc).__name__}: {str(exc)[:200]}).")
+        print("   Check APPLICATIONINSIGHTS_CONNECTION_STRING in .env, or use --local.")
         sys.exit(1)
     print("✅ AIProjectInstrumentor configured")
-    print("✅ Azure Monitor exporter connected (+ lokale kopie van de spans)")
+    print("✅ Azure Monitor exporter connected (+ local copy of the spans)")
     return exporter
 
 
@@ -77,7 +77,7 @@ def run_traced_qradar(local: bool, inject_error: bool) -> dict:
                                                             f"{e['detail']}"))
     finally:
         runner.close()
-    print(f"✅ Run {report['run_id']} klaar — trace_id {report['trace_id']}")
+    print(f"✅ Run {report['run_id']} finished — trace_id {report['trace_id']}")
     return report
 
 
@@ -103,20 +103,20 @@ def show_claim_trail(exporter, report: dict):
     if not recs:
         return
     rec = recs[0]
-    print(f"\n=== Bewering → toolaanroep (aanbeveling {rec['id']}) ===")
-    print(f"  Advies: {rec['text']}")
+    print(f"\n=== Claim → tool call (recommendation {rec['id']}) ===")
+    print(f"  Advice: {rec['text']}")
     for claim_id in rec["claim_refs"]:
         trail = telemetry.claim_trail(spans, claim_id)
         if not trail or not trail["tool"]:
-            print(f"  - {claim_id}: geen span gevonden")
+            print(f"  - {claim_id}: no span found")
             continue
         c, t, a = trail["claim"]["attributes"], trail["tool"], trail["agent"]
         print(f"  - claim {claim_id}: {c.get('qradar.claim.text')}")
         print(f"      ← {t['name']} (call {t['attributes'].get('qradar.call_id')}, agent "
               f"{t['attributes'].get('qradar.agent')}, {t['duration_ms']} ms) args={t['attributes'].get('qradar.tool.args')}")
         if a:
-            print(f"      ← binnen span {a['name']} (iteratie {a['attributes'].get('qradar.iteration')})")
-        print(f"      bronnen: {c.get('qradar.claim.source_ids')}")
+            print(f"      ← inside span {a['name']} (iteration {a['attributes'].get('qradar.iteration')})")
+        print(f"      sources: {c.get('qradar.claim.source_ids')}")
 
 
 def verify_traces(local: bool, report: dict):
@@ -127,7 +127,7 @@ def verify_traces(local: bool, report: dict):
     print("⏳ Waiting for traces to propagate (30 seconds)...")
     time.sleep(30)
     print("✅ Traces should now be visible in Application Insights / Foundry portal → Tracing")
-    print("   KQL (Application Insights → Logs) — claims met hun toolaanroep in deze run:")
+    print("   KQL (Application Insights → Logs) — claims with their tool call in this run:")
     print(f"""
    dependencies
    | where timestamp > ago(1h) and name == "qradar.claim"
@@ -153,13 +153,13 @@ def main():
     args = parser.parse_args()
     local = args.local or not PROJECT_CONNECTION_STRING
     if local and not args.local:
-        print("ℹ️  PROJECT_CONNECTION_STRING ontbreekt → lokale modus (offline agents, lokale trace).")
+        print("ℹ️  PROJECT_CONNECTION_STRING is missing → local mode (offline agents, local trace).")
 
     exporter = setup_tracing(local)
     report = run_traced_qradar(local, args.inject_error)
     show_claim_trail(exporter, report)
     verify_traces(local, report)
-    print("\n🎉 Monitoring is active! Elke bewering in het advies is herleidbaar tot een toolaanroep.")
+    print("\n🎉 Monitoring is active! Every claim in the advice is traceable to a tool call.")
 
 
 if __name__ == "__main__":

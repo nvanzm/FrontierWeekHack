@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "_comment": "Vaste taxonomie voor Q-Radar. Het LLM kiest uitsluitend uit deze lijst; code valideert. 16 rollen, 44 skills.",
+  "_comment": "Fixed taxonomy for Q-Radar. The LLM may only choose from this list; code validates. 16 roles, 44 skills. Dutch title keywords/search terms/synonyms are kept on purpose (java ontwikkelaar, functioneel ontwerper, integratie specialist, testautomatiseerder, ...): they recognise real Dutch postings; the English equivalents sit next to them.",
   "roles": [
     {"id": "ai_engineer", "label": "AI Engineer",
      "title_keywords": ["ai engineer", "machine learning engineer", "ml engineer", "llm engineer", "genai engineer", "generative ai", "ai developer", "mlops engineer"],
@@ -59,7 +59,7 @@
      "adjacent_roles": ["cloud_engineer", "java_developer"]},
     {"id": "business_analyst", "label": "Business Analyst",
      "title_keywords": ["business analyst", "functioneel ontwerper", "functional analyst", "product owner", "requirements analyst"],
-     "search_terms": ["analyst", "functioneel", "product owner"],
+     "search_terms": ["analyst", "functional", "functioneel", "product owner"],
      "signature_skills": ["agile_scrum", "sql", "power_bi"],
      "adjacent_roles": ["data_scientist", "solution_architect"]},
     {"id": "oracle_apex_developer", "label": "Oracle APEX Developer",
@@ -73,7 +73,7 @@
      "signature_skills": ["mulesoft", "oracle_integration_cloud", "rest_api", "kafka", "microservices"],
      "adjacent_roles": ["java_developer", "cloud_engineer"]},
     {"id": "test_engineer", "label": "Test Engineer",
-     "title_keywords": ["test engineer", "test automation engineer", "qa engineer", "tester", "testautomatiseerder", "test analist", "sdet"],
+     "title_keywords": ["test engineer", "test automation engineer", "qa engineer", "tester", "testautomatiseerder", "test analist", "test analyst", "sdet"],
      "search_terms": ["test", "qa"],
      "signature_skills": ["test_automation", "selenium", "agile_scrum", "ci_cd"],
      "adjacent_roles": ["devops_engineer", "business_analyst"]},
@@ -122,11 +122,11 @@
     {"id": "devsecops", "label": "DevSecOps", "synonyms": ["devsecops"]},
     {"id": "iam", "label": "IAM", "synonyms": ["iam", "identity and access", "entra id"]},
     {"id": "cloud_security", "label": "Cloud Security", "synonyms": ["cloud security", "zero trust"]},
-    {"id": "test_automation", "label": "Testautomatisering", "synonyms": ["test automation", "testautomatisering", "testautomation"]},
+    {"id": "test_automation", "label": "Test automation", "synonyms": ["test automation", "testautomatisering", "testautomation"]},
     {"id": "selenium", "label": "Selenium", "synonyms": ["selenium", "playwright", "cypress"]},
     {"id": "agile_scrum", "label": "Agile / Scrum", "synonyms": ["scrum", "agile", "safe"]},
     {"id": "archimate", "label": "ArchiMate / TOGAF", "synonyms": ["archimate", "togaf"]},
     {"id": "salesforce", "label": "Salesforce", "synonyms": ["salesforce", "apex classes", "lightning"]},
-    {"id": "data_modeling", "label": "Datamodellering", "synonyms": ["data modeling", "datamodellering", "data vault", "dimensional modeling"]}
+    {"id": "data_modeling", "label": "Data modeling", "synonyms": ["data modeling", "datamodellering", "data vault", "dimensional modeling"]}
   ]
 }

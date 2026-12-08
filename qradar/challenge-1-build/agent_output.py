@@ -20,8 +20,8 @@ from qradar_core.shapes import (
     text_list,
 )
 
-NO_ADVICE_TEXT = "Geen advies: onvoldoende gevalideerde data."
-CONFIDENCE_LEVELS = ("laag", "middel", "hoog")
+NO_ADVICE_TEXT = "No advice: insufficient validated data."
+CONFIDENCE_LEVELS = ("low", "medium", "high")
 
 
 def normalize_statements(value) -> list[dict]:
@@ -59,7 +59,7 @@ def _trend(d: dict) -> dict:
 
 
 def _financial(d: dict) -> dict:
-    return {**d, "notes": text_list(d.get("notes")), "label": as_text(d.get("label")) or "indicatief"}
+    return {**d, "notes": text_list(d.get("notes")), "label": as_text(d.get("label")) or "indicative"}
 
 
 def _validation(d: dict) -> dict:
@@ -109,7 +109,7 @@ def _strategy(d: dict) -> dict:
         for key in ("role_id", "to_role_id"):
             rec[key] = None if raw.get(key) is None else as_text(raw[key])  # a wrong role stays visible
         rec["text"] = as_text(raw.get("text"))
-        if rec["action"] == "geen_advies" and not rec["text"].strip():
+        if rec["action"] == "no_advice" and not rec["text"].strip():
             rec["text"] = NO_ADVICE_TEXT
         rec["claim_refs"] = ref_list(raw.get("claim_refs"))
         rec["id"] = f"R{i}"  # unique ids, whatever the model returned
@@ -121,7 +121,7 @@ def _strategy(d: dict) -> dict:
         "recommendations": recs,
         "rationale": as_text(d.get("rationale")),
         "sources": id_list(d.get("sources")),
-        "confidence": confidence if confidence in CONFIDENCE_LEVELS else "laag",
+        "confidence": confidence if confidence in CONFIDENCE_LEVELS else "low",
     }
 
 
@@ -144,7 +144,7 @@ def normalize_output(key: str, data) -> dict:
     """
     if not isinstance(data, dict):
         raise ValueError(
-            "ongeldige JSON van het model" if data is None else f"JSON van het model is geen object maar {type(data).__name__}"
+            "invalid JSON from the model" if data is None else f"the model's JSON is not an object but {type(data).__name__}"
         )
     normalizer = _NORMALIZERS.get(key)
     return normalizer(data) if normalizer else data

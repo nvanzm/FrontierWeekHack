@@ -31,7 +31,7 @@ def _search_mock(ctx: RunContext, kind: str, query: str, region: str, n: int, pa
     if kind == "tenders" and re.fullmatch(r"\d{8}(-\d)?", q):  # CPV code (prefix match)
         prefix = q[:8].rstrip("0")
         hits = [(0, r["id"], r) for r in records if (r.get("cpv") or "").startswith(prefix)]
-    elif q in ("", "*", "alles"):
+    elif q in ("", "*", "alles", "all"):  # "alles" (Dutch) is kept as an alias
         hits = [(0, r["id"], r) for r in records]
     elif role:
         hits = [(-rank, r["id"], r) for r in records if (rank := tax.title_match_rank(r["title"], role))]
@@ -82,7 +82,7 @@ def adzuna_search(query: str, region: str, n: int, page: int) -> tuple[list[dict
     """Adzuna job search for NL. NOT VERIFIED against a live account: field names follow the public docs."""
     app_id, app_key = os.getenv("ADZUNA_APP_ID"), os.getenv("ADZUNA_APP_KEY")
     if not (app_id and app_key):
-        raise SourceUnavailable("geen ADZUNA_APP_ID/ADZUNA_APP_KEY in .env")
+        raise SourceUnavailable("no ADZUNA_APP_ID/ADZUNA_APP_KEY in .env")
     import requests
 
     params = {
@@ -124,21 +124,21 @@ def _search_live(kind: str, query: str, region: str, n: int, page: int):
         records, total = adzuna_search(query, region, n, page)
         return records, total, "adzuna"
     raise SourceUnavailable(
-        "TenderNed-koppeling niet geïmplementeerd (API-toegang en voorwaarden niet geverifieerd; zie check_sources.py)"
+        "TenderNed integration not implemented (API access and terms not verified; see check_sources.py)"
     )
 
 
 def fetch(ctx: RunContext, kind: str, query: str, region: str, n: int, page: int, source: str):
     """Fetch with fallback live -> cache -> mock. Returns (records, data_source, warnings, total_available)."""
     if ctx.faults.get("empty_api"):
-        return [], "fout-injectie", ["Lege API-respons (gesimuleerde fout)."], 0
+        return [], "fault-injection", ["Empty API response (simulated fault)."], 0
     chain = {"mock": ["mock"], "cache": ["cache", "mock"], "live": ["live", "cache", "mock"]}[ctx.data_mode]
     if source in ("adzuna", "tenderned"):
         chain = [s for s in chain if s == "live"]
     elif source in ("mock", "cache"):
         chain = [s for s in chain if s == source]
     if not chain:
-        return [], "geen", [f"Bron '{source}' is niet toegestaan in data-modus '{ctx.data_mode}'."], None
+        return [], "none", [f"Source '{source}' is not allowed in data mode '{ctx.data_mode}'."], None
     warnings = []
     cache_path = _cache_file(kind, query, region, n, page)
     for step in chain:
@@ -150,7 +150,7 @@ def fetch(ctx: RunContext, kind: str, query: str, region: str, n: int, page: int
                 cached = _read_cache(cache_path)
                 if cached is not None:
                     return cached[0], "cache", warnings, cached[1]
-                warnings.append("Geen cache voor deze zoekvraag.")
+                warnings.append("No cache for this search query.")
             if step == "live":
                 records, total, name = _search_live(kind, query, region, n, page)
                 _write_cache(
@@ -163,5 +163,5 @@ def fetch(ctx: RunContext, kind: str, query: str, region: str, n: int, page: int
         except SourceUnavailable as exc:
             warnings.append(f"{step}: {exc}")
         except Exception as exc:
-            warnings.append(f"{step} mislukt: {type(exc).__name__}: {exc}")
-    return [], "geen", warnings, None
+            warnings.append(f"{step} failed: {type(exc).__name__}: {exc}")
+    return [], "none", warnings, None

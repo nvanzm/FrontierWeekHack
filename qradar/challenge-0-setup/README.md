@@ -1,113 +1,113 @@
 # Challenge 0: Setup & Authentication
 
-Tijd: ~20 minuten
+Time: ~20 minutes
 
-## Doel
+## Goal
 
-Aan het eind van deze challenge heb je:
+By the end of this challenge you have:
 
-- ✅ Een Microsoft Foundry-project (`qradar-project`) met een uitgerold model (`gpt-5.4`)
-- ✅ Application Insights, gekoppeld aan Foundry (nodig voor challenge 2)
-- ✅ Een `.env` in `qradar/` met de verbindingsgegevens en de Q-Radar-instellingen
-- ✅ Geverifieerde authenticatie vanaf je eigen machine
+- ✅ A Microsoft Foundry project (`qradar-project`) with a deployed model (`gpt-5.4`)
+- ✅ Application Insights, linked to Foundry (needed for challenge 2)
+- ✅ A `.env` in `qradar/` with the connection details and the Q-Radar settings
+- ✅ Verified authentication from your own machine
 
 > [!IMPORTANT]
-> `deploy.sh` maakt **Azure-resources aan die geld kosten**. Ruim ze na de hackathon op met
-> `bash qradar/cleanup.sh` (zie [wrapup.md](../wrapup.md)).
+> `deploy.sh` creates **Azure resources that cost money**. Clean them up after the hackathon with
+> `bash qradar/cleanup.sh` (see [wrapup.md](../wrapup.md)).
 >
-> Wil je eerst zonder Azure werken? Sla deze challenge over: alle Q-Radar-scripts draaien met `--offline`
-> op mock-data.
+> Want to work without Azure first? Skip this challenge: all Q-Radar scripts run with `--offline`
+> on mock data.
 
 > [!NOTE]
-> Volgens de docstring van `WorkflowAgentDefinition` in `azure-ai-projects` 2.11.0 heeft Microsoft Foundry
-> workflows per **1 december 2026** uitgefaseerd. Part B van challenge 4 (de lineaire portal-workflow) kan
-> daardoor falen. Dit is niet in de portal geverifieerd. Part A is de echte Q-Radar en heeft hier geen last van.
+> According to the docstring of `WorkflowAgentDefinition` in `azure-ai-projects` 2.11.0, Microsoft Foundry
+> phased out workflows as of **1 December 2026**. Part B of challenge 4 (the linear portal workflow) may
+> therefore fail. This has not been verified in the portal. Part A is the real Q-Radar and is not affected.
 
-## Vereisten
+## Requirements
 
-- Een Azure-abonnement met de rollen **Contributor** (resources uitrollen) én **Foundry User**
-  (agents bouwen en draaien). Owner of Contributor alleen is niet genoeg, zie de toelichting in
+- An Azure subscription with the roles **Contributor** (deploy resources) and **Foundry User**
+  (build and run agents). Owner or Contributor alone is not enough, see the explanation in
   [factory/challenge-0-setup](../../factory/challenge-0-setup/README.md).
-- Python 3.10+, Azure CLI (`az`). Op Windows: draai `deploy.sh` in **Git Bash** of WSL.
+- Python 3.10+, Azure CLI (`az`). On Windows: run `deploy.sh` in **Git Bash** or WSL.
 
 ```bash
-# vanuit de repo-root
+# from the repo root
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r qradar/requirements.txt
 az login
 ```
 
-## Infrastructuur uitrollen
+## Deploy the infrastructure
 
-`deploy.sh` is een kopie van de factory-versie. Alleen `PROJECT_NAME` is aangepast (`qradar-project`).
+`deploy.sh` is a copy of the factory version. Only `PROJECT_NAME` was changed (`qradar-project`).
 
 ```bash
 cd qradar
 bash challenge-0-setup/deploy.sh
 ```
 
-Het script maakt de resource group, de Foundry-resource, het project, de modeldeployment, Log Analytics en
-App Insights aan. Daarna schrijft het **`qradar/.env`**. Alle Q-Radar-scripts vinden dat bestand automatisch
-(`env.find_repo_root()`: de dichtstbijzijnde map met een `.env`).
+The script creates the resource group, the Foundry resource, the project, the model deployment, Log Analytics and
+App Insights. Afterwards it writes **`qradar/.env`**. All Q-Radar scripts find that file automatically
+(`env.find_repo_root()`: the nearest folder with a `.env`).
 
-### Q-Radar-instellingen toevoegen
+### Add the Q-Radar settings
 
-`deploy.sh` **overschrijft** `.env` en kent de Q-Radar-variabelen niet. Kopieer daarom het blok
-*"Q-Radar — extra settings"* uit [.env.template](./.env.template) en plak het onderaan `qradar/.env`:
+`deploy.sh` **overwrites** `.env` and does not know the Q-Radar variables. So copy the block
+*"Q-Radar — extra settings"* from [.env.template](./.env.template) and paste it at the bottom of `qradar/.env`:
 
-| Variabele | Standaard | Betekenis |
+| Variable | Default | Meaning |
 |---|---|---|
-| `ADZUNA_APP_ID`, `ADZUNA_APP_KEY` | leeg | Adzuna-sleutels (optioneel). Leeg betekent mock- of cache-data. |
-| `TENDERNED_API_URL` | leeg | Pas invullen na controle van de officiële documentatie en voorwaarden |
-| `QRADAR_DATA_MODE` | `mock` | `mock` · `cache` · `live` (live roept API's aan met jouw sleutels) |
-| `QRADAR_BACKEND` | `auto` | `auto` (Foundry als er een connection string is) · `foundry` · `offline` |
-| `QRADAR_MAX_TOOL_CALLS` | `200` | Maximum aantal LLM-gestuurde tool-calls per run |
-| `QRADAR_EXTRA_RESEARCH_BUDGET` | `24` | Maximum aantal extra zoekvragen per feedback-iteratie |
-| `QRADAR_OFFLINE_FALLBACK` | `true` | Deterministische fallback per stap bij een Foundry-fout (komt als waarschuwing in het rapport) |
-| `QRADAR_JSON_MODE` | `true` | Vraagt Foundry om JSON-objecten; valt automatisch terug als het model dat niet ondersteunt |
-| `WORKFLOW_AGENT_NAME` | `qradar-linear-workflow` | Naam van de lineaire workflow die `deploy.py` (Part B) zelf aanmaakt |
-| `QRADAR_WORKFLOW_POLL_S` | `240` | Maximum aantal seconden dat `deploy.py` (Part B) de workflow-run pollt |
+| `ADZUNA_APP_ID`, `ADZUNA_APP_KEY` | empty | Adzuna keys (optional). Empty means mock or cache data. |
+| `TENDERNED_API_URL` | empty | Only fill in after checking the official documentation and terms |
+| `QRADAR_DATA_MODE` | `mock` | `mock` · `cache` · `live` (live calls APIs with your keys) |
+| `QRADAR_BACKEND` | `auto` | `auto` (Foundry if there is a connection string) · `foundry` · `offline` |
+| `QRADAR_MAX_TOOL_CALLS` | `200` | Maximum number of LLM-driven tool calls per run |
+| `QRADAR_EXTRA_RESEARCH_BUDGET` | `24` | Maximum number of extra search queries per feedback iteration |
+| `QRADAR_OFFLINE_FALLBACK` | `true` | Deterministic fallback per step on a Foundry error (appears as a warning in the report) |
+| `QRADAR_JSON_MODE` | `true` | Asks Foundry for JSON objects; falls back automatically if the model does not support it |
+| `WORKFLOW_AGENT_NAME` | `qradar-linear-workflow` | Name of the linear workflow that `deploy.py` (Part B) creates itself |
+| `QRADAR_WORKFLOW_POLL_S` | `240` | Maximum number of seconds that `deploy.py` (Part B) polls the workflow run |
 
 > [!CAUTION]
-> Zet nooit sleutels in code of in git. `.env` staat in `.gitignore` (in de repo-root én in `qradar/`).
+> Never put keys in code or in git. `.env` is in `.gitignore` (in the repo root and in `qradar/`).
 
-### Capaciteit (TPM) verhogen
+### Increase capacity (TPM)
 
-`deploy.sh` is op `PROJECT_NAME` na gelijk aan de template en rolt het model uit met `--sku-capacity 10`. Bij
-GlobalStandard is dat ongeveer **10K tokens per minuut**. Dat is genoeg voor de twee kleine factory-agents,
-maar niet voor Q-Radar: één run doet tientallen modelcalls (zes agents, tot drie iteraties) met payloads van
-duizenden tokens.
+Except for `PROJECT_NAME`, `deploy.sh` is identical to the template and deploys the model with `--sku-capacity 10`.
+For GlobalStandard that is roughly **10K tokens per minute**. That is enough for the two small factory agents,
+but not for Q-Radar: one run makes dozens of model calls (six agents, up to three iterations) with payloads of
+thousands of tokens.
 
-Verhoog daarom na het uitrollen de limiet:
+So raise the limit after deploying:
 
-1. [Foundry-portal](https://ai.azure.com/nextgen) → `qradar-project` → **Models** (of *Deployments*) → `gpt-5.4`
+1. [Foundry portal](https://ai.azure.com/nextgen) → `qradar-project` → **Models** (or *Deployments*) → `gpt-5.4`
    → **Edit**.
-2. Zet **Tokens per Minute Rate Limit** zo hoog als je quota toelaat (richtlijn: minimaal 100K).
-3. Is er geen ruimte, vraag dan quota aan via **Quota** in de portal.
+2. Set **Tokens per Minute Rate Limit** as high as your quota allows (guideline: at least 100K).
+3. If there is no room, request quota via **Quota** in the portal.
 
-Bij een deployment die per token wordt afgerekend is de TPM-limiet een plafond en geen vast bedrag. Controleer
-dit wel voor je eigen abonnement: dat is **niet geverifieerd**.
+For a deployment billed per token, the TPM limit is a ceiling and not a fixed amount. Do check
+this for your own subscription: that is **not verified**.
 
-Bij te weinig capaciteit krijg je 429-fouten. Q-Radar wacht en probeert opnieuw. Lukt het daarna nog niet, dan
-valt die ene stap terug op de deterministische variant en staat er een waarschuwing in het rapport.
+With too little capacity you get 429 errors. Q-Radar waits and retries. If that still fails, that one step
+falls back to the deterministic variant and a warning appears in the report.
 
-## Controleer de resources
+## Check the resources
 
-1. [Azure Portal](https://portal.azure.com/): de resource group bevat Foundry, Log Analytics en App Insights.
-2. [Foundry-portal](https://ai.azure.com/nextgen): open `qradar-project` → **Build** → **Models** (of
-   *Deployments*) en controleer dat `gpt-5.4` er staat.
-3. Test het model in de playground.
-4. Controleer dat Q-Radar je project ziet:
+1. [Azure Portal](https://portal.azure.com/): the resource group contains Foundry, Log Analytics and App Insights.
+2. [Foundry portal](https://ai.azure.com/nextgen): open `qradar-project` → **Build** → **Models** (or
+   *Deployments*) and check that `gpt-5.4` is there.
+3. Test the model in the playground.
+4. Check that Q-Radar sees your project:
 
 ```bash
-python qradar/challenge-1-build/agents.py      # backend: foundry als .env goed is
+python qradar/challenge-1-build/agents.py      # backend: foundry if .env is correct
 ```
 
-## Succescriteria
+## Success criteria
 
-- [ ] Het Foundry-project `qradar-project` is zichtbaar in de Azure Portal
-- [ ] De modeldeployment `gpt-5.4` heeft status "Succeeded"
-- [ ] Je krijgt een antwoord in de Model Playground
-- [ ] `qradar/.env` bevat zowel de Azure-waarden als het Q-Radar-blok
-- [ ] De TPM-limiet van `gpt-5.4` is verhoogd (richtlijn: minimaal 100K)
+- [ ] The Foundry project `qradar-project` is visible in the Azure Portal
+- [ ] The model deployment `gpt-5.4` has status "Succeeded"
+- [ ] You get an answer in the Model Playground
+- [ ] `qradar/.env` contains both the Azure values and the Q-Radar block
+- [ ] The TPM limit of `gpt-5.4` has been raised (guideline: at least 100K)

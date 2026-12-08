@@ -7,7 +7,7 @@ from collections import Counter
 
 from .config import DATASET_LABEL, DATASET_PREFIX
 from .context import RunContext
-from .formatting import fmt_nl
+from .formatting import fmt_num
 from .hygiene import record_weight
 
 
@@ -32,10 +32,10 @@ def demand_stats(ctx: RunContext, kind: str) -> dict:
     for rec in unique:
         flags = rec["flags"]
         if flags.get("injection_suspected"):
-            excluded["prompt-injectie"] += 1
+            excluded["prompt-injection"] += 1
             continue
         if flags.get("bad_date"):
-            excluded["geen datum"] += 1
+            excluded["no date"] += 1
             continue
         weight = record_weight(rec, a)
         if weight <= 0:
@@ -80,7 +80,7 @@ def demand_stats(ctx: RunContext, kind: str) -> dict:
             "roles": [],
             "skills": [],
             "growth": {"t_older": 0, "t_recent": 0},
-            "bias_notes": ["Geen bruikbare data: onvoldoende data."],
+            "bias_notes": ["No usable data: insufficient data."],
         }
 
     df["posted"] = pd.to_datetime(df["posted"])
@@ -102,13 +102,13 @@ def demand_stats(ctx: RunContext, kind: str) -> dict:
             "n_eff": n_eff,
             "share_pct": round(share * 100, 1),
             "ci95_pp": round(1.96 * math.sqrt(share * (1 - share) / t_all) * 100, 1) if t_all else None,
-            "vraag_index": round(n_eff / max_eff * 100, 1) if max_eff else 0.0,
+            "demand_index": round(n_eff / max_eff * 100, 1) if max_eff else 0.0,
             "n_older": round(older, 1),
             "n_recent": round(recent, 1),
             "growth_pct": None,
             "growth_ci95": None,
             "growth_significant": None,
-            "growth_status": "onvoldoende data",
+            "growth_status": "insufficient data",
             "sample_ids": sorted(group["id"].tolist())[:5],
         }
         if n_eff >= n_min and older >= min_half and recent >= min_half and t_old > 0 and t_rec > 0:
@@ -116,7 +116,7 @@ def demand_stats(ctx: RunContext, kind: str) -> dict:
             row.update(
                 growth_pct=g, growth_ci95=[lo, hi], growth_significant=bool(lo > 0 or hi < 0), growth_status="ok"
             )
-        row["uncertainty"] = "hoog" if n_eff < n_min else ("middel" if n_eff < 2 * n_min else "laag")
+        row["uncertainty"] = "high" if n_eff < n_min else ("medium" if n_eff < 2 * n_min else "low")
         return row
 
     max_role = float(df.groupby("role")["w"].sum().max())
@@ -143,27 +143,27 @@ def demand_stats(ctx: RunContext, kind: str) -> dict:
     ing = ctx.ingest_stats[kind]
     dl = DATASET_LABEL[kind]
     notes = [
-        f"{len(dups)} duplicaten verwijderd (duplicaatratio {fmt_nl(base['duplicate_ratio_pct'])}%); "
-        "herplaatsingen door recruiters onder een andere bedrijfsnaam worden niet altijd herkend.",
-        "Groei = verandering in aandeel tussen de eerste en tweede helft van de periode (geen absolute groei); "
-        f"alleen getoond bij gewogen n ≥ {n_min}.",
-        f"{len(unclassified)} {dl} konden niet worden geclassificeerd en tellen niet mee.",
+        f"{len(dups)} duplicates removed (duplicate ratio {fmt_num(base['duplicate_ratio_pct'])}%); "
+        "reposts by recruiters under a different company name are not always recognised.",
+        "Growth = change in share between the first and second half of the period (not absolute growth); "
+        f"only shown for weighted n ≥ {n_min}.",
+        f"{len(unclassified)} {dl} could not be classified and are not counted.",
     ]
     if kind == "vacancies":
         notes = [
-            "Vacatures ≠ marktvraag: één vacature kan meerdere plekken of juist geen echte vraag betekenen."
+            "Vacancies ≠ market demand: one vacancy can mean several positions or no real demand at all."
         ] + notes
         notes.append(
-            f"{excluded.get('evergreen', 0)} evergreen-vacatures uitgesloten; recruiter-vacatures tellen "
-            f"voor {fmt_nl(a['global']['recruiter_weight'])}; skill-opsommingen met meer dan "
-            f"{an['max_skills_per_record']} skills tellen niet mee voor skills."
+            f"{excluded.get('evergreen', 0)} evergreen vacancies excluded; recruiter vacancies count "
+            f"for {fmt_num(a['global']['recruiter_weight'])}; skill listings with more than "
+            f"{an['max_skills_per_record']} skills do not count towards skills."
         )
     else:
-        notes.append("Inhuuropdrachten in deze bron zijn alleen publieke aanbestedingen; private inhuur ontbreekt.")
+        notes.append("Contract-staff tenders in this source are public procurements only; private contract staffing is missing.")
     if ing.get("injection_suspected"):
-        notes.append(f"{ing['injection_suspected']} record(s) met verdachte instructies (prompt-injectie) uitgesloten.")
+        notes.append(f"{ing['injection_suspected']} record(s) with suspected instructions (prompt injection) excluded.")
     if ing.get("records_with_pii"):
-        notes.append(f"Persoonsgegevens verwijderd uit {ing['records_with_pii']} record(s) (AVG).")
+        notes.append(f"Personal data removed from {ing['records_with_pii']} record(s) (GDPR).")
 
     return {
         **base,
@@ -172,7 +172,7 @@ def demand_stats(ctx: RunContext, kind: str) -> dict:
         "roles": roles_out,
         "skills": skills_out,
         "growth": {
-            "method": "verandering in aandeel tussen periodehelften (log-ratio 95%-BI)",
+            "method": "change in share between period halves (log-ratio 95% CI)",
             "t_older": round(t_old, 1),
             "t_recent": round(t_rec, 1),
         },
@@ -213,7 +213,7 @@ def build_claims(stats: dict, call_id: str | None = None) -> list[dict]:
                 rid,
                 "n_eff",
                 r["n_eff"],
-                f"{lbl}: {fmt_nl(r['n_eff'])} {label_ds} (gewogen, na ontdubbeling; n={r['n']}).",
+                f"{lbl}: {fmt_num(r['n_eff'])} {label_ds} (weighted, after de-duplication; n={r['n']}).",
                 src,
                 derived,
                 n=r["n"],
@@ -225,9 +225,9 @@ def build_claims(stats: dict, call_id: str | None = None) -> list[dict]:
                 f"C-{prefix}-{rid}-index",
                 kind,
                 rid,
-                "vraag_index",
-                r["vraag_index"],
-                f"{lbl}: vraag-index {fmt_nl(r['vraag_index'])} (100 = meest gevraagde rol in {label_ds}).",
+                "demand_index",
+                r["demand_index"],
+                f"{lbl}: demand index {fmt_num(r['demand_index'])} (100 = most in-demand role in {label_ds}).",
                 src,
                 derived,
                 uncertainty=r["uncertainty"],
@@ -243,8 +243,8 @@ def build_claims(stats: dict, call_id: str | None = None) -> list[dict]:
                     rid,
                     "growth_pct",
                     r["growth_pct"],
-                    f"{lbl}: aandeel in {label_ds} veranderde {sign}{fmt_nl(r['growth_pct'])}% "
-                    f"(95%-BI {fmt_nl(lo)}% tot {fmt_nl(hi)}%) tussen de twee periodehelften.",
+                    f"{lbl}: share of {label_ds} changed {sign}{fmt_num(r['growth_pct'])}% "
+                    f"(95% CI {fmt_num(lo)}% to {fmt_num(hi)}%) between the two period halves.",
                     src,
                     derived,
                     ci95=[lo, hi],
@@ -260,10 +260,10 @@ def build_claims(stats: dict, call_id: str | None = None) -> list[dict]:
                     rid,
                     "growth_pct",
                     None,
-                    f"{lbl}: groei in {label_ds}: onvoldoende data (gewogen n={fmt_nl(r['n_eff'])}, minimum {n_min}).",
+                    f"{lbl}: growth in {label_ds}: insufficient data (weighted n={fmt_num(r['n_eff'])}, minimum {n_min}).",
                     src,
                     derived,
-                    status="onvoldoende data",
+                    status="insufficient data",
                     n=r["n"],
                 )
             )
@@ -275,7 +275,7 @@ def build_claims(stats: dict, call_id: str | None = None) -> list[dict]:
                 s["skill_id"],
                 "n_eff",
                 s["n_eff"],
-                f"Skill {s['label']}: genoemd in {fmt_nl(s['n_eff'])} {label_ds} (gewogen).",
+                f"Skill {s['label']}: mentioned in {fmt_num(s['n_eff'])} {label_ds} (weighted).",
                 [s["stat_id"]] + s["sample_ids"][:2],
                 derived,
                 n=s["n"],

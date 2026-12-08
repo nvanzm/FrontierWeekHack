@@ -87,9 +87,9 @@ def portal(monkeypatch):
 
 def test_portal_workflow_stops_on_incomplete_and_prints_the_reason(portal, offline_run, capsys):
     client = portal([_response("in_progress"),
-                     _response("incomplete", output_text="Deels advies",
+                     _response("incomplete", output_text="Partial advice",
                                incomplete_details=SimpleNamespace(reason="max_output_tokens"))])
-    assert PW.run_portal_workflow("qradar-linear-workflow", offline_run.report) == "Deels advies"
+    assert PW.run_portal_workflow("qradar-linear-workflow", offline_run.report) == "Partial advice"
     assert client.retrieved == 2   # terminal status: no waiting for the rest of the window
     assert "max_output_tokens" in capsys.readouterr().out
     assert client.deleted == ["conv-wf"] and client.closed
@@ -133,7 +133,7 @@ def test_workflow_poll_window_is_configurable(monkeypatch):
     assert PW.workflow_poll_window_s() == 240
     monkeypatch.setenv("QRADAR_WORKFLOW_POLL_S", "600")
     assert PW.workflow_poll_window_s() == 600
-    monkeypatch.setenv("QRADAR_WORKFLOW_POLL_S", "geen getal")
+    monkeypatch.setenv("QRADAR_WORKFLOW_POLL_S", "not a number")
     assert PW.workflow_poll_window_s() == 240
 
 

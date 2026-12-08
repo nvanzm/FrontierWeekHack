@@ -1,0 +1,8 @@
+# Q-Radar runtime artefacts (the repo-root .gitignore already ignores .env)
+.env
+runs/
+traces/
+results/latest.json
+data/cache/*.json
+data/source_check.json
+.pytest_cache/

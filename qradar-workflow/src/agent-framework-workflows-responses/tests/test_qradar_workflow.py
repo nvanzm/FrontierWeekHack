@@ -101,7 +101,7 @@ def test_question_to_invent_figures_is_refused(workflow):
 
 def test_runs_do_not_leak_state(workflow):
     run(workflow, "Start market research")
-    assert W.RUNS == {}
+    assert W.SESSION.runs == {}
 
 
 def test_two_runs_after_each_other_are_independent(workflow):
@@ -117,7 +117,7 @@ def test_dashboard_view_has_tokens_cost_and_guardrails(workflow):
     import qradar_workflow as W
 
     run(workflow, "Start market research")
-    view = D.build_view(W.LAST_REPORT)
+    view = D.build_view(W.SESSION.last_report)
     assert view["usage"]["cost_eur"] == 0 and view["usage"]["tokens_total"] == 0      # offline: no LLM calls
     assert len(view["usage"]["agents"]) == 6 and len(view["roles"]) == 16
     g = view["guardrails"]

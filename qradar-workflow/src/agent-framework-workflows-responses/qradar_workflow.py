@@ -1,6 +1,6 @@
 # Copyright (c) Microsoft. All rights reserved.
 """
-Q-Radar as a Microsoft Agent Framework workflow, for the DevUI graph view.
+Q-Radar as a Microsoft Agent Framework workflow, for the dashboard graph view.
 
 The graph (one node per Q-Radar step):
 
@@ -9,7 +9,7 @@ The graph (one node per Q-Radar step):
          validation --(reliable)------> strategy
          orchestrator_decide --(nothing more to do)--> strategy
 
-The nodes do NOT re-implement Q-Radar. They call the steps of `QRadarRun` (qradar/challenge-4-deploy/deploy.py),
+The nodes do NOT re-implement Q-Radar. They call the steps of `QRadarRun` (qradar/backend/qradar_core/pipeline.py),
 the same class that `run_qradar()` uses, so the logic, the validation and the unit tests are shared.
 
 Backend: offline by default (deterministic stand-ins for the LLM decisions, no Azure, no cost). Set
@@ -41,14 +41,13 @@ def _find_qradar_dir() -> Path:
     if override:
         return Path(override).resolve()
     for parent in HERE.parents:
-        if (parent / "qradar" / "challenge-1-build" / "qradar_core" / "__init__.py").exists():
+        if (parent / "qradar" / "backend" / "qradar_core" / "__init__.py").exists():
             return parent / "qradar"
     raise RuntimeError("Q-Radar not found: set QRADAR_DIR to the repo's 'qradar' folder.")
 
 
 QRADAR_DIR = _find_qradar_dir()
-for sub in ("challenge-1-build", "challenge-4-deploy"):
-    sys.path.insert(0, str(QRADAR_DIR / sub))
+sys.path.insert(0, str(QRADAR_DIR / "backend"))
 
 BACKEND = os.getenv("QRADAR_BACKEND", "offline").strip().lower()
 if BACKEND == "foundry":
@@ -57,30 +56,47 @@ if BACKEND == "foundry":
     os.environ.setdefault("PROJECT_CONNECTION_STRING", os.environ["FOUNDRY_PROJECT_ENDPOINT"])
     os.environ.setdefault("MODEL_DEPLOYMENT_NAME", os.environ["AZURE_AI_MODEL_DEPLOYMENT_NAME"])
 
-import agents as A  # noqa: E402  (Q-Radar core)
-import pipeline as P  # noqa: E402
-import qradar_core as T  # noqa: E402
-
-_runner: A.AgentRunner | None = None
-_agents_checked = False
-LAST_REPORT: dict | None = None   # the consolidated report of the latest finished run (read by the custom dashboard)
-RUNS: dict[str, P.QRadarRun] = {}   # run_id -> run; messages carry only the id, so they stay serialisable
+import qradar_core as T  # noqa: E402  (Q-Radar core)
+from qradar_core import agents as A  # noqa: E402
+from qradar_core import pipeline as P  # noqa: E402
 
 
-def get_runner() -> A.AgentRunner:
-    global _runner
-    if _runner is None:
-        _runner = A.AgentRunner(BACKEND)
-    return _runner
+class WorkflowSession:
+    """State shared by the nodes of one process: the agent runner, the runs in flight and the latest report.
+
+    The messages between nodes carry only a run id (they stay serialisable); the nodes look the run up here.
+    """
+
+    def __init__(self, backend: str = BACKEND):
+        self.backend = backend
+        self.runs: dict[str, P.QRadarRun] = {}
+        self.last_report: dict | None = None   # the report of the latest finished run (read by the dashboard)
+        self._runner: A.AgentRunner | None = None
+        self._agents_checked = False
+
+    @property
+    def runner(self) -> A.AgentRunner:
+        if self._runner is None:
+            self._runner = A.AgentRunner(self.backend)
+        return self._runner
+
+    def ensure_foundry_agents(self) -> None:
+        """Create/refresh the qradar-* agents once per process (Foundry backend only)."""
+        if self.runner.backend == "foundry" and not self._agents_checked:
+            self.runner.ensure_agents(list(A.AGENTS.values()))
+        self._agents_checked = True
+
+    def new_run(self, inject_error: bool, question: str) -> P.QRadarRun:
+        run = P.QRadarRun(runner=self.runner, inject_error=inject_error, question=question)
+        self.runs[run.ctx.run_id] = run
+        return run
+
+    def finish(self, run_id: str, report: dict) -> None:
+        self.runs.pop(run_id, None)
+        self.last_report = report
 
 
-def ensure_foundry_agents():
-    """Create/refresh the qradar-* agents once per process (Foundry backend only)."""
-    global _agents_checked
-    runner = get_runner()
-    if runner.backend == "foundry" and not _agents_checked:
-        runner.ensure_agents(list(A.AGENTS.values()))
-    _agents_checked = True
+SESSION = WorkflowSession()
 
 
 # =============================================================================
@@ -116,15 +132,15 @@ def _requested_options(text: str) -> dict[str, Any]:
 class OrchestratorStart(Executor):
     """Orchestrator (part 1): read the request, create the run and the first research queries."""
 
-    def __init__(self):
+    def __init__(self, session: WorkflowSession = SESSION):
         super().__init__(id="orchestrator_start")
+        self.session = session
 
     @handler
     async def start(self, message: str, ctx: WorkflowContext[Handoff]) -> None:
         options = _requested_options(message)
-        await asyncio.to_thread(ensure_foundry_agents)
-        run = P.QRadarRun(runner=get_runner(), inject_error=options["inject_error"], question=options["question"])
-        RUNS[run.ctx.run_id] = run
+        await asyncio.to_thread(self.session.ensure_foundry_agents)
+        run = self.session.new_run(options["inject_error"], options["question"])
         run.begin()
         await ctx.send_message(Handoff(run.ctx.run_id, self.id, {
             "backend": run.runner.backend, "data_mode": run.ctx.data_mode, "inject_error": options["inject_error"],
@@ -135,12 +151,13 @@ class OrchestratorStart(Executor):
 class MarketResearch(Executor):
     """Market Research Agent: collect, de-duplicate and sanitise vacancies and contract-staff tenders."""
 
-    def __init__(self):
+    def __init__(self, session: WorkflowSession = SESSION):
         super().__init__(id="market_research")
+        self.session = session
 
     @handler
     async def research(self, message: Handoff, ctx: WorkflowContext[Handoff]) -> None:
-        run = RUNS[message.run_id]
+        run = self.session.runs[message.run_id]
         iteration = run.start_iteration()
         summary = await asyncio.to_thread(run.research)
         await ctx.send_message(Handoff(message.run_id, self.id, {"iteration": iteration, **summary}))
@@ -149,15 +166,16 @@ class MarketResearch(Executor):
 class TrendAnalysis(Executor):
     """Trend Analysis Agent: classify and compute demand and growth (pandas) per role and skill."""
 
-    def __init__(self):
+    def __init__(self, session: WorkflowSession = SESSION):
         super().__init__(id="trend_analysis")
+        self.session = session
 
     @handler
     async def analyse(self, message: Handoff, ctx: WorkflowContext[Handoff]) -> None:
-        run = RUNS[message.run_id]
+        run = self.session.runs[message.run_id]
         result = await asyncio.to_thread(run.run_trend)
         await ctx.send_message(Handoff(message.run_id, self.id, {
-            "ran": result is not None, "backend": getattr(result, "backend", "overgeslagen"),
+            "ran": result is not None, "backend": getattr(result, "backend", "skipped"),
             "tool_calls": len(getattr(result, "tool_call_ids", []) or []),
             "statements": len((run.trend_data or {}).get("interpretation") or [])}))
 
@@ -165,27 +183,29 @@ class TrendAnalysis(Executor):
 class Financial(Executor):
     """Financial Agent: indicative margin scenarios from assumptions.json (label: indicative/assumption)."""
 
-    def __init__(self):
+    def __init__(self, session: WorkflowSession = SESSION):
         super().__init__(id="financial")
+        self.session = session
 
     @handler
     async def estimate(self, message: Handoff, ctx: WorkflowContext[Handoff]) -> None:
-        run = RUNS[message.run_id]
+        run = self.session.runs[message.run_id]
         result = await asyncio.to_thread(run.run_financial)
         await ctx.send_message(Handoff(message.run_id, self.id, {
-            "ran": result is not None, "backend": getattr(result, "backend", "overgeslagen"),
+            "ran": result is not None, "backend": getattr(result, "backend", "skipped"),
             "roles": list(run.roles), "tool_calls": len(getattr(result, "tool_call_ids", []) or [])}))
 
 
 class Validation(Executor):
     """Validation Agent: layer 1 (code recomputes every claim) + layer 2 (LLM judgement). Waits for both branches."""
 
-    def __init__(self):
+    def __init__(self, session: WorkflowSession = SESSION):
         super().__init__(id="validation")
+        self.session = session
 
     @handler
     async def validate(self, messages: list[Handoff], ctx: WorkflowContext[Handoff]) -> None:
-        run = RUNS[messages[0].run_id]
+        run = self.session.runs[messages[0].run_id]
         collected = await asyncio.to_thread(run.collect)
         verdict = await asyncio.to_thread(run.validate)
         summary = {**{k: v for k, v in collected.items() if k != "injected_error"},
@@ -197,12 +217,13 @@ class Validation(Executor):
 class OrchestratorDecide(Executor):
     """Orchestrator (part 2): the one LLM decision - is more research needed, and on what? Code enforces the limits."""
 
-    def __init__(self):
+    def __init__(self, session: WorkflowSession = SESSION):
         super().__init__(id="orchestrator_decide")
+        self.session = session
 
     @handler
     async def decide(self, message: Handoff, ctx: WorkflowContext[Handoff]) -> None:
-        run = RUNS[message.run_id]
+        run = self.session.runs[message.run_id]
         decision = await asyncio.to_thread(run.decide)
         await ctx.send_message(Handoff(
             message.run_id, self.id,
@@ -214,16 +235,16 @@ class OrchestratorDecide(Executor):
 class Strategy(Executor):
     """Strategy Agent + deterministic post-check; yields the final report as the workflow output."""
 
-    def __init__(self):
+    def __init__(self, session: WorkflowSession = SESSION):
         super().__init__(id="strategy")
+        self.session = session
 
     @handler
     async def advise(self, message: Handoff, ctx: WorkflowContext[Never, str]) -> None:
-        run = RUNS.pop(message.run_id)
+        run = self.session.runs[message.run_id]
         await asyncio.to_thread(run.advise)
         report = await asyncio.to_thread(run.report, None, True)
-        global LAST_REPORT
-        LAST_REPORT = report
+        self.session.finish(message.run_id, report)
         await ctx.yield_output(format_report(report))
 
 
@@ -247,8 +268,7 @@ def _wrap(text: str, indent: str, width: int = 78) -> list[str]:
 
 
 def format_report(report: dict) -> str:
-    """The final answer shown in DevUI. DevUI shows it as plain monospace text (no markdown), so this uses aligned
-    columns, rules and emoji instead of markdown. Full JSON: challenge-4-deploy/runs."""
+    """The final answer as plain monospace text (no markdown): aligned columns, rules and emoji instead of markdown. Full JSON: qradar/backend/runs."""
     m, strat = report["metrics"], report["strategy"]
     roles = [r for r in report["vacancies"]["roles"] if r["n"] > 0]
     labels = {r["role_id"]: r["label"] for r in roles}
@@ -317,14 +337,14 @@ def format_report(report: dict) -> str:
 # The workflow
 # =============================================================================
 
-def build_workflow():
-    start = OrchestratorStart()
-    research = MarketResearch()
-    trend = TrendAnalysis()
-    financial = Financial()
-    validation = Validation()
-    decide = OrchestratorDecide()
-    strategy = Strategy()
+def build_workflow(session: WorkflowSession = SESSION):
+    start = OrchestratorStart(session)
+    research = MarketResearch(session)
+    trend = TrendAnalysis(session)
+    financial = Financial(session)
+    validation = Validation(session)
+    decide = OrchestratorDecide(session)
+    strategy = Strategy(session)
 
     return (
         WorkflowBuilder(
@@ -333,7 +353,7 @@ def build_workflow():
                         "parallel branch, feedback loop (max. 2x) and post-check. Type: Start market research "
                         "(optional: --inject-error, or 'question: ...').",
             start_executor=start,
-            output_executors=[strategy],
+            output_from=[strategy],
         )
         .add_edge(start, research)
         .add_fan_out_edges(research, [trend, financial])

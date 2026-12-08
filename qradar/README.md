@@ -66,7 +66,7 @@ that personal data and injection texts never reach the model.
 |---|---|
 | No invented numbers, every statement has a `source_id` | `tools.build_claims`, `validate_layer1` (recalculates every claim), `ungrounded_numbers` (numbers in LLM text must come from the cited claims) |
 | Calculations only in Python | `demand_stats` (pandas), `estimate_margin`; the LLM calculates nothing |
-| Fixed taxonomy (16 roles, 44 skills) | `challenge-1-build/data/taxonomy.json`; `submit_classifications` rejects IDs outside the list |
+| Fixed taxonomy (16 roles, 44 skills) | `backend/data/taxonomy.json`; `submit_classifications` rejects IDs outside the list |
 | Vacancies and contract-staff tenders separate | separate datasets, stats and claims; a `dataset` outside those two fails (`mixed_datasets`) |
 | Trend only with ≥ N data points (N=30, configurable) | `analysis.min_trend_n`; otherwise a claim with status "insufficient data" |
 | De-duplicate before analysis (fuzzy), duplicate ratio visible | `dedupe_records`: title + company + location + date, with seniority and role guard |
@@ -75,7 +75,7 @@ that personal data and injection texts never reach the model.
 | Two-layer validation | `validate_layer1` (code) + Validation Agent (LLM, cannot override layer 1) |
 | Prompt injection | `neutralize_injection` at ingestion; record excluded; prompts treat data as data |
 | Privacy/GDPR | `strip_pii` (email, phone, names, profile URLs) at ingestion; manually checked on all 907 mock records (email, phone, profile URLs), plus unit tests on example sentences |
-| Human-in-the-loop | approve/reject with a reason in the dashboard; nothing is executed automatically |
+| Human-in-the-loop | the system only advises; a human decides, and nothing is executed automatically (the React dashboard has no approve button) |
 | No scraping | APIs only (Adzuna code ready, TenderNed still to be verified); `check_sources.py` |
 | Cache and offline fallback | live → cache → mock; mock/cache clearly labelled in the UI |
 | Max. tool calls and iterations; log tokens and latency | `QRADAR_MAX_TOOL_CALLS`, `max_tool_rounds`, `max_iterations=2`; metrics per agent in the report |
@@ -84,53 +84,55 @@ that personal data and injection texts never reach the model.
 
 | # | Challenge | What you do | Files |
 |---|---|---|---|
-| 0 | [Setup](./challenge-0-setup/README.md) | Deploy Foundry, model and App Insights | `deploy.sh`, `.env.template` |
-| 1 | [Build Agents](./challenge-1-build/README.md) | Market Research + Trend Analysis Agent on mock data | `agents.py`, `qradar_core/`, `data/` |
-| 2 | [Monitor](./challenge-2-monitor/README.md) | Trace a full Q-Radar run: statement → tool call | `monitor.py` |
-| 3 | [Evaluate](./challenge-3-evaluate/README.md) | Hard metrics + LLM judge + baseline; portal evaluation | `evaluate.py`, `eval_portal.jsonl` |
-| 4 | [Production Workflow](./challenge-4-deploy/README.md) | Full orchestration + linear portal workflow | `pipeline.py`, `deploy.py`, `evaluation_dataset.json` |
-| — | Dashboard | Streamlit app for the demo | `app/dashboard.py` |
+| 0 | [Setup](./docs/setup.md) | Deploy Foundry, model and App Insights | `infra/deploy.sh`, `infra/.env.template` |
+| 1 | [Build Agents](./docs/build.md) | Market Research + Trend Analysis Agent on mock data | `backend/qradar_core/agents.py`, `backend/qradar_core/`, `backend/data/` |
+| 2 | [Monitor](./docs/monitor.md) | Trace a full Q-Radar run: statement → tool call | `backend/cli/monitor.py` |
+| 3 | [Evaluate](./docs/evaluate.md) | Hard metrics + LLM judge + baseline; portal evaluation | `backend/cli/evaluate.py`, `backend/data/evaluation/` |
+| 4 | [Production Workflow](./docs/deploy.md) | Full orchestration + linear portal workflow | `backend/qradar_core/pipeline.py`, `backend/cli/deploy.py` |
+| — | Dashboard | React dashboard for the demo (in `qradar-workflow/`) | `qradar-workflow/frontend/` |
 
 ## Repository overview: what lives where
 
 | Folder | What |
 |---|---|
-| `qradar/` | The project: the pipeline, the agents, evaluation, the dashboard and the tests |
-| `qradar/challenge-1-build/qradar_core/` | The deterministic core (tools, claims, validation). No Azure, no LLM |
-| `qradar/challenge-4-deploy/pipeline.py` | The Q-Radar run (`QRadarRun`, `run_qradar`): the **only** implementation of the flow |
-| `qradar-workflow/` | Q-Radar as a visual workflow in the Agent Framework DevUI, plus the template's slogan example project |
-| `qradar/reports/`, `qradar/research_notes/` | Research notes on data sources; no code |
+| `qradar/backend/` | Python backend: `qradar_core/` (domain, agents, pipeline), `cli/` (programs), `data/`, `tests/` |
+| `qradar/infra/` | Azure setup and cleanup scripts, `.env` template |
+| `qradar/docs/` | Challenge guides, scenario design, wrap-up and the research notes |
+| `qradar/backend/qradar_core/` | The deterministic core (tools, claims, validation). No Azure, no LLM |
+| `qradar/backend/qradar_core/pipeline.py` | The Q-Radar run (`QRadarRun`, `run_qradar`): the **only** implementation of the flow |
+| `qradar-workflow/` | Q-Radar as an Agent Framework workflow plus the React dashboard (`frontend/`) and its API |
+| `qradar/docs/research/` | Research notes on data sources; no code |
 | `factory/`, `claims/`, `callcenter/` | The template scenarios, unchanged |
 
-**Multiple workflows?** There is one pipeline with three ways to view or start it. `run_qradar()` (CLI, dashboard, evaluation) and the DevUI graph call the same steps. The linear portal workflow (Part B) is a separate, simplified variant in Foundry, optional and possibly phased out.
+**Multiple workflows?** There is one pipeline with several ways to start it. `run_qradar()` (CLI, dashboard, evaluation) and the workflow graph call the same steps. The linear portal workflow (Part B) is a separate, simplified variant in Foundry, optional and possibly phased out.
 
 ## Quick start
 
 ```bash
 # from the repo root
 python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
-pip install -r qradar/requirements.txt
+pip install -r qradar/backend/requirements.txt
 
 # 1. Everything offline (no Azure, no cost): deterministic agents on mock data
-python qradar/challenge-1-build/agents.py --offline
-python qradar/challenge-4-deploy/deploy.py --offline --inject-error
-python qradar/challenge-2-monitor/monitor.py --local
-python qradar/challenge-3-evaluate/evaluate.py --offline
-pytest qradar/tests -q
-ruff check qradar                  # lint (configuration in qradar/pyproject.toml)
-streamlit run qradar/app/dashboard.py
+cd qradar/backend
+python -m qradar_core.agents --offline
+python -m cli.deploy --offline --inject-error
+python -m cli.monitor --local
+python -m cli.evaluate --offline
+pytest -q
+ruff check .                  # lint (configuration in qradar/backend/pyproject.toml)
 
 # 2. With Microsoft Foundry: challenge 0 first (creates Azure resources, costs money)
-bash qradar/challenge-0-setup/deploy.sh      # writes qradar/.env
+bash ../infra/deploy.sh      # writes qradar/.env
 #    → then raise the TPM capacity of the model deployment (see challenge 0)
-python qradar/challenge-4-deploy/deploy.py   # creates the qradar-* agents and runs everything in Foundry
+python -m cli.deploy   # creates the qradar-* agents and runs everything in Foundry
 ```
 
 > [!IMPORTANT]
 > **Two things to know before a Foundry run:**
 > 1. **Quota.** `deploy.sh` (a copy of the template) deploys `gpt-5.4` with capacity 10, which for GlobalStandard
 >    comes down to roughly 10K tokens per minute. Q-Radar makes dozens of model calls per run with larger payloads.
->    Raise the capacity first (see [challenge 0](./challenge-0-setup/README.md#increase-capacity-tpm)),
+>    Raise the capacity first (see [challenge 0](./docs/setup.md#increase-capacity-tpm)),
 >    otherwise you will get 429 errors. The SDK client retries first (`max_retries=6`); if that still fails,
 >    that one step falls back to the deterministic variant, with a warning in the report. With too little
 >    capacity your run is then largely offline.
@@ -155,7 +157,7 @@ returns invalid JSON, only *that* step falls back to the deterministic variant a
 | 0:00–0:30 | Problem and goal: "Which expertise does the market demand? Doing this by hand takes **[measured time]**." | Dashboard header |
 | 0:30–1:45 | Live run with **Demo: deliberately inject an error** on. Show the progress per agent, the 3 iterations (additional research), the demand-index × uncertainty chart, the margins with sliders and the recommendations. | Dashboard |
 | 1:45–2:20 | Trust: banner "Demo error caught". Tab **Trace**: claim → `compute_demand_stats` (call ID, agent, args) → sources. Then approve a recommendation, with a reason. | Recommendations and Trace tabs |
-| 2:20–2:45 | Evaluation table: Q-Radar vs. single-agent baseline (sources, numbers, attacks) | [challenge-3 README](./challenge-3-evaluate/README.md) |
+| 2:20–2:45 | Evaluation table: Q-Radar vs. single-agent baseline (sources, numbers, attacks) | [evaluation guide](./docs/evaluate.md) |
 | 2:45–3:00 | Route to product: live Adzuna/TenderNed, weekly run as a Container Apps Job, internal skills data | Slide |
 
 **Fallback:** if the network or Foundry does not work, choose backend `offline` and data source `mock`. The run
@@ -187,16 +189,16 @@ then takes about 1 second. Via **Load last saved run** you also always have a pr
 | Metric | Status |
 |---|---|
 | Time saved | **Still to be measured.** Have a colleague do the same research by hand (same roles, same question), note the minutes and record them in the dashboard (Impact tab). Target value: [N minutes vs. M hours], to be filled in after the measurement. |
-| Classification accuracy, % claims with a valid source, comparison with baseline | See [challenge-3 README](./challenge-3-evaluate/README.md). Measured offline; the baseline and the LLM judge require Foundry. |
+| Classification accuracy, % claims with a valid source, comparison with baseline | See [evaluation guide](./docs/evaluate.md). Measured offline; the baseline and the LLM judge require Foundry. |
 
 ## Team plan (5 people, about one day)
 
 | Role | Tasks | Starting point |
 |---|---|---|
-| A: Data/tools | sources check (`check_sources.py --live`), Adzuna/TenderNed integration, cache, unit tests | `challenge-1-build/qradar_core/`, `check_sources.py`, `tests/` |
-| B: Agents/orchestration | prompts, `create_version`, tool loop, parallel branch, feedback loop | `agents.py`, `agent_output.py`, `challenge-4-deploy/pipeline.py` |
-| C: Evaluation | review hand labels, `evaluate.py` in Foundry, manually check judge verdicts | `challenge-3-evaluate/` |
-| D: Dashboard | Streamlit, progress, sliders, approval button | `app/dashboard.py` |
+| A: Data/tools | sources check (`check_sources.py --live`), Adzuna/TenderNed integration, cache, unit tests | `backend/qradar_core/`, `check_sources.py`, `tests/` |
+| B: Agents/orchestration | prompts, `create_version`, tool loop, parallel branch, feedback loop | `agents.py`, `agent_output.py`, `backend/qradar_core/pipeline.py` |
+| C: Evaluation | review hand labels, `evaluate.py` in Foundry, manually check judge verdicts | `backend/cli/evaluate.py`, `backend/data/evaluation/` |
+| D: Dashboard | React dashboard, progress per agent, tokens and cost, guardrails | `qradar-workflow/frontend/` |
 | E: Pitch/risk | demo script, measure manual time, sources and ethics story | this README |
 
 Hour 0–1: setup and sources check · 1–4: tools and the first end-to-end run in Foundry · 4–6: tracing and first
@@ -205,10 +207,9 @@ evaluation · 6–8: dashboard and improving based on the evaluation · 8–9: d
 ## What is verified and what is not
 
 **Verified (locally, offline backend, mock data):** all scripts run end to end. The feedback loop catches
-the built-in error in iteration 0. All tests pass (`pytest qradar/tests -q`; the count is in the pytest output), including the
+the built-in error in iteration 0. All tests pass (`pytest -q`; the count is in the pytest output), including the
 Foundry function-call loop with a **fake** OpenAI client. Personal data (email, phone, profile URLs) was
-checked manually on all 907 mock records; that is not part of pytest. The dashboard was run headless by hand with
-Streamlit AppTest without errors (also not part of pytest). The dataviz colours
+checked manually on all 907 mock records; that is not part of pytest. The React dashboard was checked by hand in a headless browser. The dataviz colours
 were checked with an external validator for light and dark theme, which is not in this repo.
 
 **Not verified:**

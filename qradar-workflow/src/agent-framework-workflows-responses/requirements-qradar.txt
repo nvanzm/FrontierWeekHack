@@ -1,0 +1,15 @@
+# Extra packages for the Q-Radar workflow and dashboard, on top of `uv sync --frozen`
+# (pyproject.toml and uv.lock stay untouched).
+#
+#   uv sync --frozen
+#   uv pip install --python .venv/Scripts/python.exe --prerelease=allow -r requirements-qradar.txt
+#
+# macOS/Linux: --python .venv/bin/python
+# Note: the workflow code needs a newer agent-framework-core than the one in uv.lock; installing this file upgrades
+# core inside this .venv. The hosted-agent template was not re-tested against that version.
+agent-framework-core>=1.26
+fastapi
+uvicorn
+pandas
+requests
+pytest

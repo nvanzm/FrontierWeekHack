@@ -1,5 +1,5 @@
 """
-Q-Radar dashboard: a custom interface (ChatGPT look) for the same workflow as in the DevUI.
+Q-Radar dashboard: a custom interface (ChatGPT look) for the Q-Radar workflow.
 
     cd qradar-workflow/src/agent-framework-workflows-responses
     .venv/Scripts/python.exe qradar_dashboard.py          # opens http://127.0.0.1:8091
@@ -25,15 +25,14 @@ from collections.abc import AsyncIterator, Callable
 from dataclasses import dataclass
 from pathlib import Path
 
+import qradar_workflow as W
 import uvicorn
 from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
-
-import qradar_workflow as W
 from qradar_workflow import T  # qradar_core (formatting helpers)
 
-FRONTEND_DIR = Path(__file__).resolve().parent / "dashboard"
+FRONTEND_DIR = Path(__file__).resolve().parents[2] / "frontend"   # <qradar-workflow>/frontend
 
 
 # =============================================================================
@@ -221,7 +220,7 @@ class RunStreamer:
             return
         async with self._lock:
             counts: Counter = Counter()
-            W.LAST_REPORT = None
+            W.SESSION.last_report = None
             try:
                 yield self.sse({"type": "start", "message": message, "backend": W.BACKEND})
                 async for event in self._workflow_factory().run(message, stream=True):
@@ -233,11 +232,11 @@ class RunStreamer:
                         yield self.sse({"type": "node", "id": node, "state": "done", "runs": counts[node]})
                     elif event.type in ("failed", "error"):
                         raise RuntimeError(str(getattr(event, "data", event.type)))
-                if W.LAST_REPORT is None:
+                if W.SESSION.last_report is None:
                     raise RuntimeError("The workflow did not produce a report.")
-                yield self.sse({"type": "report", "view": self._views.build(W.LAST_REPORT),
-                                "text": W.format_report(W.LAST_REPORT)})
-            except Exception as exc:  # noqa: BLE001 - shown to the user in the page
+                yield self.sse({"type": "report", "view": self._views.build(W.SESSION.last_report),
+                                "text": W.format_report(W.SESSION.last_report)})
+            except Exception as exc:
                 yield self.sse({"type": "error", "message": ErrorTranslator.friendly(exc)})
 
 
@@ -246,7 +245,7 @@ class RunStreamer:
 # =============================================================================
 
 class FrontendAssets:
-    """The built React app (dashboard/dist). Build it once with `npm install && npm run build` in dashboard/."""
+    """The built React app (frontend/dist). Build it once with `npm install && npm run build` in qradar-workflow/frontend/."""
 
     MISSING_PAGE = (
         "<!DOCTYPE html><meta charset=utf-8><title>Q-Radar</title>"
@@ -296,7 +295,7 @@ class DashboardApp:
         return {"backend": W.BACKEND, "price_in": self.prices.input_per_m, "price_out": self.prices.output_per_m}
 
     async def saved(self, run: str = "latest"):
-        """View a finished run again (reads qradar/challenge-4-deploy/runs/<run>.json)."""
+        """View a finished run again (reads qradar/backend/runs/<run>.json)."""
         if not re.fullmatch(r"[A-Za-z0-9_-]+", run):
             return JSONResponse({"error": "Invalid run id."}, status_code=400)
         path = W.P.RUNS_DIR / f"{run}.json"
@@ -320,7 +319,7 @@ class DashboardApp:
 
     def serve(self, port: int, open_browser: bool) -> None:
         if not self.assets.available:
-            print("The dashboard has not been built yet. Run `npm install && npm run build` in dashboard/ first.")
+            print("The dashboard has not been built yet. Run `npm install && npm run build` in qradar-workflow/frontend/ first.")
         if open_browser:
             threading.Timer(1.5, lambda: webbrowser.open(f"http://127.0.0.1:{port}")).start()
         uvicorn.run(self.app, host="127.0.0.1", port=port, log_level="warning")

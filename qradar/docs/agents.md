@@ -1,7 +1,7 @@
 # Agents
 
 Q-Radar has six agents, defined as `AgentSpec` entries in
-[agents.py](../backend/qradar_core/agents.py) (`AGENTS`). Every agent has a prompt, a set of tools and an
+[agents.py](../qradar_core/agents.py) (`AGENTS`). Every agent has a prompt, a set of tools and an
 offline stand-in. Four agents call a model in the pipeline; two run as plain code (see the table).
 
 > **Name check:** Q-Radar is a labour-market radar for Qualogy. It has no connection to IBM QRadar (SIEM): there are no
@@ -13,14 +13,15 @@ offline stand-in. Four agents call a model in the pipeline; two run as plain cod
 | Agent (Foundry name) | Runs as in the pipeline | Tools | Output (JSON) |
 |---|---|---|---|
 | Orchestrator (`qradar-orchestrator-agent`) | LLM, one decision per loop pass; the rest of the flow is Python | none | `next_steps`, `extra_research` |
-| Market Research (`qradar-market-research-agent`) | **Code** (`MarketCollector`); agent only in `python -m qradar_core.agents` | `search_vacancies`, `search_tenders`, `dedupe` | `queries_used`, `sources`, `coverage_notes` |
+| Market Research (`qradar-market-research-agent`) | **Code** (`MarketCollector`); agent only in `python challenge-1-build/agents.py` | `search_vacancies`, `search_tenders`, `dedupe` | `queries_used`, `sources`, `coverage_notes` |
 | Trend Analysis (`qradar-trend-analysis-agent`) | LLM | `get_unclassified`, `submit_classifications`, `compute_demand_stats` | `interpretation`, `uncertainty_notes`, `classified` |
 | Financial (`qradar-financial-agent`) | **Code** (`IterationAnalysis.ensure_margins`) | `estimate_margin` | `notes`, `label` |
 | Validation (`qradar-validation-agent`) | LLM (layer 2) after code (layer 1) | none | `pass`, `issues`, `needs_more_research`, `judgement` |
 | Strategy (`qradar-strategy-agent`) | LLM, then a code post-check | none | `recommendations`, `rationale`, `sources`, `confidence` |
 
 All six are still deployed to Foundry (`ensure_agents`), so the portal shows them; the prompts of the two code steps are
-unchanged. The reason they run as code is in [deploy.md](./deploy.md) and the root `CLAUDE.md`.
+unchanged. The reason they run as code is in [challenge 4](../challenge-4-deploy/README.md) and the root
+`CLAUDE.md`.
 
 ## How they work together
 
@@ -156,5 +157,6 @@ Orchestrator (Python)  ->  Market Research  ->  Trend Analysis  ->  Financial  -
 
 ## Related
 
-[build.md](./build.md) (tools, data, claims) · [deploy.md](./deploy.md) (loop and report) ·
-[monitor.md](./monitor.md) (spans per agent) · [workflow.md](./workflow.md) (graph and dashboard)
+[challenge 1](../challenge-1-build/README.md) (tools, data, claims) ·
+[challenge 2](../challenge-2-monitor/README.md) (spans per agent) ·
+[challenge 4](../challenge-4-deploy/README.md) (loop, report, graph and dashboard)

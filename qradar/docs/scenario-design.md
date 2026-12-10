@@ -88,12 +88,12 @@ Only structured JSON and IDs flow between agents, never free-text numbers.
 5. **Per-component traceability and evaluation** (see below).
 
 Evidence status: the pipeline, validation and post-check are built and tested offline with deterministic stand-ins for
-the LLM decisions. The baseline comparison was run once on Foundry (see [evaluate.md](./evaluate.md)); the time saving
+the LLM decisions. The baseline comparison was run once on Foundry (see [challenge 3](../challenge-3-evaluate/README.md)); the time saving
 versus manual research is not measured.
 
 A simplified linear variant exists as a Foundry portal workflow, which may no longer be creatable (see
-[deploy.md](./deploy.md)). The full Python orchestration is the real Q-Radar; the documented migration path is Microsoft
-Agent Framework, which [workflow.md](./workflow.md) already uses.
+[challenge 4](../challenge-4-deploy/README.md)). The full Python orchestration is the real Q-Radar; the documented
+migration path is Microsoft Agent Framework, which the workflow in challenge 4 already uses.
 
 ## 4. Production readiness
 
@@ -103,7 +103,7 @@ better, and every figure can be traced.
 ### Observability (built offline; export to App Insights not run on Foundry)
 
 Every run is one OpenTelemetry trace with spans for the run, iterations, agents, tool calls, validation, claims and
-recommendations. A claim carries the `call_id` of the tool that produced it. See [monitor.md](./monitor.md).
+recommendations. A claim carries the `call_id` of the tool that produced it. See [challenge 2](../challenge-2-monitor/README.md).
 
 | Area | What to watch |
 |---|---|
@@ -116,7 +116,7 @@ These are recorded in every run report (`metrics.per_agent`); dashboards and ale
 advice, open the trace, take the claim and follow its `call_id`: this separates "the model decided badly" from "the data
 was thin" from "a tool failed". Agent versions store a hash of prompt, tools and settings, so a change is tied to a version.
 
-### Evaluation (details in [evaluate.md](./evaluate.md))
+### Evaluation (details in [challenge 3](../challenge-3-evaluate/README.md))
 
 20 hand-labelled cases (classification, duplicates, error cases, attacks) plus a synthetic set with known ground truth.
 

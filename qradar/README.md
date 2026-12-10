@@ -36,34 +36,73 @@ flowchart TD
 
 Details: [scenario-design.md](./docs/scenario-design.md).
 
-## Quick start
+> **Not IBM QRadar.** Despite the name, this project has no connection to IBM QRadar (SIEM). It reads job vacancies and
+> tenders, not offenses, events or AQL queries, and needs no QRadar access or token.
 
-Offline (no Azure, no cost; deterministic stand-ins for the LLM decisions, seeded mock data):
+## Prerequisites
 
-```bash
-cd qradar/backend
+| Need | For | Notes |
+|---|---|---|
+| Python 3.10+ | `backend/` (CLI, tests) | `pyproject.toml` targets py310 |
+| Python 3.13+ and [uv](https://docs.astral.sh/uv/) | `workflow/` (Agent Framework workflow, dashboard API) | `requires-python = ">=3.13"`; run uv as `python -m uv` if it is not on PATH |
+| Node.js and npm | `frontend/` (dashboard) | Required version not pinned in the repo |
+| Azure subscription, `az login`, Azure CLI on PATH | Foundry backend only | Roles **Contributor** and **Foundry User**; see [setup.md](./docs/setup.md) |
+
+Everything runs offline without Azure or API keys. Settings come from a git-ignored `.env`
+(template: [infra/.env.template](./infra/.env.template)). `backend/` finds the nearest parent folder with a `.env`
+(normally `qradar/.env`, written by `infra/deploy.sh`); `workflow/` reads `qradar/workflow/.env`.
+
+| Variable | Used for |
+|---|---|
+| `PROJECT_CONNECTION_STRING`, `MODEL_DEPLOYMENT_NAME` | Foundry project endpoint and model (backend). The workflow maps `FOUNDRY_PROJECT_ENDPOINT` and `AZURE_AI_MODEL_DEPLOYMENT_NAME` to these |
+| `APPLICATIONINSIGHTS_CONNECTION_STRING`, `AZURE_EXPERIMENTAL_ENABLE_GENAI_TRACING` | Tracing to Application Insights ([monitor.md](./docs/monitor.md)) |
+| `QRADAR_BACKEND`, `QRADAR_DATA_MODE`, `QRADAR_*` budgets | Backend, data source and limits ([setup.md](./docs/setup.md#deploy)) |
+| `ADZUNA_APP_ID`, `ADZUNA_APP_KEY`, `TENDERNED_API_URL` | Optional live data (empty means mock or cache) |
+
+## Install and run (Windows PowerShell)
+
+Backend, offline (no Azure, no cost; deterministic stand-ins for the LLM decisions, seeded mock data). Run from the
+repository root:
+
+```powershell
+cd qradar\backend
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-python -m cli.deploy --offline --inject-error   # full run; the deliberate error must be caught by validation
-python -m qradar_core.agents --offline          # Market Research + Trend Analysis only
-python -m cli.monitor --local                   # claim -> tool-call trace, spans in backend/traces/
-python -m cli.evaluate --offline                # hard metrics
-pytest -q
-ruff check .
+pip install ruff                                  # only needed for the lint command below
+python -m cli.deploy --offline --inject-error     # full run; the deliberate error must be caught by validation
+python -m qradar_core.agents --offline            # Market Research + Trend Analysis only
+python -m cli.monitor --local                     # claim -> tool-call trace, spans in backend\traces\
+python -m cli.evaluate --offline                  # hard metrics
 ```
 
-Dashboard (live workflow graph, advice, tokens and cost, guardrails), see [workflow.md](./docs/workflow.md):
+**Check that it works:** `python -m pytest -q` ends with all tests passed (about 300, offline, about a minute or two)
+and the `deploy` run prints `Demo error  : value CAUGHT, missing source CAUGHT` (expected output in
+[deploy.md](./docs/deploy.md)). `ruff check .` should be clean.
 
-```bash
-cd qradar/frontend && npm install && npm run build
-cd ../workflow && .venv/Scripts/python.exe qradar_dashboard.py     # http://127.0.0.1:8091
+Workflow and dashboard (live workflow graph, advice, tokens and cost, guardrails; see [workflow.md](./docs/workflow.md)):
+
+```powershell
+cd qradar\workflow
+python -m uv sync --frozen
+python -m uv pip install --python .venv\Scripts\python.exe --prerelease=allow -r requirements-qradar.txt
+cd ..\frontend
+npm install
+npm run build
+cd ..\workflow
+.venv\Scripts\python.exe qradar_dashboard.py      # http://127.0.0.1:8091
 ```
+
+**Check:** the page opens, a question lights up the graph node by node and ends with advice. `.venv\Scripts\python.exe
+-m pytest tests -q` should pass (16 tests); `npm test` in `frontend/` runs the vitest suite.
 
 With Microsoft Foundry (creates Azure resources and spends tokens): follow [setup.md](./docs/setup.md), then
-`python -m cli.deploy` from `qradar/backend`. Raise the model's TPM capacity first, otherwise you get 429 errors.
+`python -m cli.deploy` from `qradar\backend`. Raise the model's TPM capacity first, otherwise you get 429 errors.
 
 ## Guides
 
-All in [docs/](./docs/): [setup](./docs/setup.md) (Foundry, `.env`, TPM), [build](./docs/build.md) (agents, tools, data),
+All in [docs/](./docs/): [agents](./docs/agents.md) (purpose, input, output and edge cases per agent),
+[setup](./docs/setup.md) (Foundry, `.env`, TPM), [build](./docs/build.md) (tools, data),
 [monitor](./docs/monitor.md) (tracing), [evaluate](./docs/evaluate.md) (metrics, judge, baseline),
 [deploy](./docs/deploy.md) (orchestration, feedback loop), [workflow](./docs/workflow.md) (Agent Framework and dashboard),
 [wrapup](./docs/wrapup.md) (next steps, cleanup), [scenario-design](./docs/scenario-design.md) (design).

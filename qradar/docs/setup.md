@@ -44,6 +44,10 @@ writes `qradar/.env`. The programs find that file themselves (`qradar_core/env.p
 | `QRADAR_OFFLINE_FALLBACK` | `true` | Per-step deterministic fallback on a Foundry error (warning in the report) |
 | `QRADAR_JSON_MODE` | `true` | Ask for JSON objects; falls back if the model does not support it |
 
+The workflow and dashboard in `qradar/workflow/` read their own `qradar/workflow/.env` with
+`FOUNDRY_PROJECT_ENDPOINT` and `AZURE_AI_MODEL_DEPLOYMENT_NAME`, which `qradar_workflow.py` maps to
+`PROJECT_CONNECTION_STRING` and `MODEL_DEPLOYMENT_NAME` ([workflow.md](./workflow.md#backend)).
+
 The template also has Part B workflow settings (`WORKFLOW_AGENT_NAME`, `QRADAR_WORKFLOW_POLL_S`), see
 [deploy.md](./deploy.md). Never put keys in code or git; `.env` is git-ignored.
 

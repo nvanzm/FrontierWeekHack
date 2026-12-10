@@ -14,7 +14,7 @@ feedback loop) and serves the React **dashboard** from `qradar/frontend/` that s
 
 ```bash
 cd qradar/workflow
-uv sync --frozen        # on this Windows machine: python -m uv ...
+uv sync --frozen        # needs Python 3.13+; if uv is not on PATH use: python -m uv sync --frozen
 uv pip install --python .venv/Scripts/python.exe --prerelease=allow -r requirements-qradar.txt
 
 cd ../frontend && npm install && npm run build      # once, and after frontend changes

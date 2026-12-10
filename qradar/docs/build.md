@@ -1,15 +1,10 @@
 # Build: agents, tools and data
 
 Six agents (an orchestrator and five specialists) are defined in
-[agents.py](../backend/qradar_core/agents.py). The first two do the data work:
-
-- **Market Research Agent:** collects and de-duplicates vacancies and contract-staff tenders. The production pipeline
-  runs this step as code (`MarketCollector`); the agent is still deployed and runs end to end with
-  `python -m qradar_core.agents`.
-- **Trend Analysis Agent:** classifies postings into a fixed taxonomy and has demand and growth computed per role.
-
-The others (Financial, Validation, Strategy, Orchestrator) are orchestrated in [deploy.md](./deploy.md); the Financial
-step also runs as code in the pipeline.
+[agents.py](../backend/qradar_core/agents.py). Purpose, input, output and edge cases per agent are in
+[agents.md](./agents.md); this guide covers the tools, data and code layout behind them. The two agents that do the
+data work are demonstrated by `python -m qradar_core.agents` (below); the full orchestration is in
+[deploy.md](./deploy.md).
 
 ## Code layout
 

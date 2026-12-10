@@ -32,6 +32,7 @@ All paths teach the same Foundry concepts — pick the one that resonates with y
 | 🏭 **Factory** | Detect machine anomalies and diagnose faults at TireForge Industries | [Factory Lab](./factory/README.md) |
 | 📋 **Claims** | Triage incoming claims and recommend actions at ClaimSight Insurance | [Claims Lab](./claims/README.md) |
 | 📞 **Call Center** | Classify call intents and advise resolutions at NovaTel Communications | [Call Center Lab](./callcenter/README.md) |
+| 📡 **Q-Radar** (custom) | Multi-agent radar of the Dutch IT labour market for Qualogy (hire, upskill or monitor advice). Not related to IBM QRadar | [Q-Radar](./qradar/README.md) |
 
 All scenarios follow the same 5-challenge structure:
 

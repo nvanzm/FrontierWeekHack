@@ -521,6 +521,13 @@ class AgentResult:
 
 
 class AgentRunner:
+    """
+    Runs an AgentSpec on one of two backends: "foundry" (Responses API with a manual function-call loop, token usage
+    collected per agent) or "offline" (deterministic stand-ins, no Azure). "auto" picks foundry when
+    PROJECT_CONNECTION_STRING is set. On a Foundry error the offline stand-in runs instead when QRADAR_OFFLINE_FALLBACK
+    is true (the default), with a warning in the run context.
+    """
+
     def __init__(self, backend: str | None = None):
         backend = (backend or os.getenv("QRADAR_BACKEND") or "auto").lower()
         if backend == "auto":

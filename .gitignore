@@ -11,6 +11,9 @@ venv/
 dist/
 build/
 
+qradar/challenge-4-deploy/runs
+qradar/challenge-2-monitor/traces
+
 # Environment variables
 .env
 *.env.local
@@ -33,3 +36,5 @@ site/
 
 # Workshop solutions
 challenge-*/sdk-track/solutions/
+qradar/challenge-3-evaluate/results/latest.json
+qradar/challenge-1-build/data/source_check.json
